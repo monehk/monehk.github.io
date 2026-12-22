@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py icon3d(): 3D 小徽标（蓝盾 / 沙漏）：行内排在文字前面，尺寸由 .ic3d 与各处的 class 决定。
+const p = Astro.props;
+---
+<svg class={`ic3d${p.class_}`} aria-hidden="true"><use href={`#i-${p.key}`}/></svg>

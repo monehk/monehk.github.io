@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py fav_html(): 站点图标：构建时已落地的用 <img>（WebP）；个别域名下载不到就直接给字母块，避免页面上出现 404。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<img class="fav" src={`/assets/fav/${p.name}.webp`} width={p.size} height={p.size} alt={p.logo_alt} loading="lazy" decoding="async" data-fallback={p.monogram} onerror="window.__favFallback&&window.__favFallback(this)"><span class="fav-fallback" style="display:none" aria-hidden="true"><H n={p.monogram_2} /></span>

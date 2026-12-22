@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py gd_toc_html(): 「本文目录」：<details>，手机默认收起（summary 写节数），桌面由紧随其后的脚本展开。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<details class={`gd-toc${p.class_}`} id="gd-toc"><summary class="gd-toc-k"><span>{p.ui_gd_toc}</span><H n={p.n_html} /></summary><nav aria-label={p.aria}><ol><H n={p.lis} /></ol></nav></details><H n={p.GD_TOC_JS} />

@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py module_html(): 一个分区。cat_slug 给出时，底部渲染「查看全部 N 条 · 分类名 →」指向分类目录页。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="see-all has-more" href={`/${p.cat_path}`} {...p.attrs}><span class="sa-go"><H n={p.ui_see_all_n} /></span></a>

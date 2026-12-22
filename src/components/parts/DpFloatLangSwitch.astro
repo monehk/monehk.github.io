@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py dp_float_html()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="lang-switch dp-lang" id="lang-switch" href={p.switch_href} hreflang={p.switch_lang} {...p.attrs}><span lang={p.switch_lang}><H n={p.ui_dp_switch} /></span></a><H n={p.totop_html} />

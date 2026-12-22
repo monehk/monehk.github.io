@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py security_meta(): 所有页面 <head> 前部：referrer 策略 + CSP（meta 下发，静态托管没有响应头）。
+const p = Astro.props;
+---
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content={p.SECURITY_CSP}>

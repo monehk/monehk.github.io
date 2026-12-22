@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py esim_qr_html_v2_embed(): eSIM 详情页嵌入的紧凑版（2026-12-09 站长：换新设计）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="esimqr esimqr-v2 is-embed" data-esimqr data-v2 data-mode="compact" data-lang={p.lang} data-max={p.mx} data-tpl={`/assets/img/esimqr/card-template.webp?v=${p.tpl_v}`} data-logo={`/assets/img/esimqr/logo.webp?v=${p.logo_v}`} data-dark={p.qr_dark} data-accent={p.qr_accent} data-bg={p.qr_bg} data-default={p.default_text}><div class="eq2-embed"><div class="eq2-panel is-embed"><H n={p.pane_esim} /><div class="eq2-out" data-out hidden><div class="eq2-bar"><h2 data-out-h></h2><button type="button" class="eq2-act" data-act="zip" hidden>{p.zip}</button></div><ol class="eq2-grid" data-grid></ol></div><p class="eq2-privline"><H n={p.eq2_ico} /><span>{p.priv}</span></p></div></div><div class="esimqr-big" data-big hidden><div class="esimqr-big-in"><button type="button" class="esimqr-big-x" data-act="big-close" aria-label={p.aria_label}>×</button><canvas width="600" height="600"></canvas><div class="esimqr-actions"><button type="button" class="esimqr-btn" data-act="big-dl">{p.dl}</button><button type="button" class="esimqr-btn ghost" data-act="big-copy">{p.copy}</button></div></div></div><div class="eq2-toast" data-toast role="status" aria-live="polite"></div></div>

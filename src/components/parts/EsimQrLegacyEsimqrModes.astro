@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py esim_qr_html_legacy(): 旧版工具（分段控件 + 分开填表单 + 批量清单）。
+const p = Astro.props;
+---
+<div class="esimqr-modes" role="group" aria-label={p.mode_aria}><button type="button" class="esimqr-mode is-on" data-emode="esim" aria-pressed="true">{p.mode_esim}</button><button type="button" class="esimqr-mode" data-emode="plain" aria-pressed="false">{p.mode_plain}</button></div>

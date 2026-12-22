@@ -1,0 +1,2882 @@
+{
+ "ArchiveCatChip": {
+  "props": {
+   "cat_path": "text",
+   "icon": "html",
+   "label": "text"
+  }
+ },
+ "ArchiveCatEmpty": {
+  "props": {
+   "ui_cat_empty": "html"
+  }
+ },
+ "ArchivePage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "DP_FAV_JS": "html",
+   "HREFLANG_ZH": "attr_raw",
+   "OG_IMAGE_VER": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "SUBMIT_ENDPOINT": "attr_raw",
+   "adsense_head": "html",
+   "archive_url": "attr_raw",
+   "archive_url_2": "attr_raw",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "canon": "attr_raw",
+   "chips": "html",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "data_lang": "attr_raw",
+   "desc": "text",
+   "dp_float_html": "html",
+   "dp_guides_pill": "html",
+   "h1": "text",
+   "home": "attr_raw",
+   "icon": "html",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "lang": "attr_raw",
+   "lead": "text",
+   "legal_footer": "html",
+   "og_image": "attr_raw",
+   "og_locale": "attr_raw",
+   "og_locale_alt": "attr_raw",
+   "rows": "html",
+   "script": "raw",
+   "script_2": "raw",
+   "security_meta": "html",
+   "seo_title": "text",
+   "site_name": "attr_raw",
+   "sprite_svg": "html",
+   "top_tg_html": "html",
+   "ui_archive_count": "html",
+   "ui_archive_home_link": "html",
+   "ui_archive_sort_note": "html",
+   "ui_cat_aria": "text",
+   "ui_cat_other": "html",
+   "ui_dp_crumb_home": "html",
+   "ui_foot_brand": "html"
+  }
+ },
+ "BoldAmountsStrong": {
+  "props": {
+   "group": "html"
+  }
+ },
+ "CalendarBadgeCal": {
+  "props": {
+   "head": "attr_raw",
+   "ink": "attr_raw",
+   "num": "html"
+  }
+ },
+ "CardArticle": {
+  "props": {
+   "COST_SLUG": "text",
+   "added_at": "text",
+   "added_day": "text",
+   "category": "text",
+   "classes": "attr_raw",
+   "cost": "text",
+   "cost_cls": "attr_raw",
+   "data_verified": "attr_raw",
+   "deal_id": "attr_raw",
+   "detail": "html",
+   "end": "text",
+   "fav_html": "html",
+   "go_html": "html",
+   "hl_zh": "html",
+   "row3_html": "html",
+   "title_html": "html",
+   "value_expected": "attr_raw"
+  }
+ },
+ "CardDetailBody": {
+  "props": {
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "cf_badge": "text",
+   "cf_ex": "text",
+   "content": "text",
+   "deal_path": "attr_raw",
+   "detail_tags": "html",
+   "how_html": "html",
+   "icon": "html",
+   "period": "html",
+   "region_value_html": "html",
+   "risk": "text",
+   "text": "text",
+   "text_2": "text",
+   "text_3": "text",
+   "title_text": "text",
+   "ui_cf_foot": "attr_raw",
+   "ui_cf_full": "html",
+   "ui_dp_how": "html",
+   "ui_dp_permalink": "html",
+   "ui_f_link": "html",
+   "ui_f_period": "html",
+   "ui_f_regions": "html",
+   "ui_f_what": "html",
+   "url_dd": "html",
+   "vote_bar": "html"
+  }
+ },
+ "CardGo": {
+  "props": {
+   "go_short": "html"
+  }
+ },
+ "CardGo2": {
+  "props": {
+   "attrs": "spread",
+   "go_full": "html",
+   "go_short": "html",
+   "icon": "html",
+   "link": "text",
+   "link_rel": "attr_raw"
+  }
+ },
+ "CardRtag": {
+  "props": {
+   "region_tag": "text"
+  }
+ },
+ "CatGuideCardCatArch": {
+  "props": {
+   "href": "attr_raw",
+   "value": "html",
+   "value_2": "html"
+  }
+ },
+ "CatGuideCardCatGuide": {
+  "props": {
+   "desc": "text",
+   "guide_path": "text",
+   "icon": "html",
+   "icon_2": "html",
+   "kicker": "text",
+   "title": "text"
+  }
+ },
+ "CatRowAffTag": {
+  "props": {
+   "aff_badge": "text"
+  }
+ },
+ "CatRowCatRegion": {
+  "props": {
+   "regions": "text"
+  }
+ },
+ "CatRowCatRegion2": {
+  "props": {
+   "cn_html": "html",
+   "regions": "text"
+  }
+ },
+ "CatRowI": {
+  "props": {
+   "region_tag": "text"
+  }
+ },
+ "CatRowLi": {
+  "props": {
+   "aff_tag": "html",
+   "caut_html": "html",
+   "cost_cls": "attr_raw",
+   "cost_label": "text",
+   "deal_path": "text",
+   "dl": "text",
+   "fav_html": "html",
+   "highlight": "text",
+   "hot": "attr_raw",
+   "region_line": "html",
+   "tag": "html",
+   "title": "text"
+  }
+ },
+ "CatSearchPartsModal": {
+  "props": {
+   "icon": "html",
+   "script": "raw",
+   "title": "text",
+   "ui_close": "text",
+   "ui_mod_empty": "text",
+   "ui_search_ph": "text"
+  }
+ },
+ "Category": {
+  "props": {
+   "archive_line": "html",
+   "faq_html": "html",
+   "latest_html": "html",
+   "lead": "text"
+  }
+ },
+ "CategoryCatArch": {
+  "props": {
+   "archive_path": "text",
+   "icon": "html",
+   "ui_cat_archive_link": "html",
+   "ui_cat_archive_note": "html"
+  }
+ },
+ "CategoryCatChip": {
+  "props": {
+   "cat_path": "text",
+   "icon": "html",
+   "label": "text"
+  }
+ },
+ "CategoryCatEmpty": {
+  "props": {
+   "ui_cat_empty": "html"
+  }
+ },
+ "CategoryCatFaq": {
+  "props": {
+   "dt_dd": "html",
+   "ui_cat_faq_h2": "html"
+  }
+ },
+ "CategoryCatH2Lead": {
+  "props": {
+   "lead": "text",
+   "more_rows": "html"
+  }
+ },
+ "CategoryCatH2N": {
+  "props": {
+   "len": "html"
+  }
+ },
+ "CategoryCatJump": {
+  "props": {
+   "aria_label": "text",
+   "aria_label_2": "text",
+   "jump_lis": "html"
+  }
+ },
+ "CategoryCatLatest": {
+  "props": {
+   "latest_lis": "html",
+   "ui_cat_latest_h2": "html",
+   "ui_cat_latest_note": "html"
+  }
+ },
+ "CategoryCatList": {
+  "props": {
+   "rows": "html"
+  }
+ },
+ "CategoryCatSec": {
+  "props": {
+   "archive_line": "html",
+   "cat_guide_card": "html",
+   "faq_html": "html",
+   "h2": "text",
+   "latest_html": "html",
+   "lead": "text",
+   "mk": "text",
+   "more_body": "html",
+   "more_head_n": "html"
+  }
+ },
+ "CategoryCatSec2": {
+  "props": {
+   "h2": "text",
+   "key": "text",
+   "lead": "text",
+   "len": "html",
+   "sec_rows": "html"
+  }
+ },
+ "CategoryDt": {
+  "props": {
+   "a": "text",
+   "q": "text"
+  }
+ },
+ "CategoryLi": {
+  "props": {
+   "added_day": "text",
+   "deal_path": "text",
+   "t_text": "text"
+  }
+ },
+ "CategoryLi2": {
+  "props": {
+   "cls": "attr_raw",
+   "lbl_html": "html",
+   "n_aria": "attr_raw",
+   "sec_title": "text",
+   "skey": "text"
+  }
+ },
+ "CategoryScript": {
+  "props": {
+   "script": "raw"
+  }
+ },
+ "Caut": {
+  "props": {
+   "cls": "attr_raw",
+   "zh": "text"
+  }
+ },
+ "ClosingTabHotTabUnit": {
+  "props": {
+   "aria_selected": "attr_raw",
+   "closing": "html",
+   "cls": "attr_raw",
+   "info_btn": "html",
+   "suffix": "attr_raw",
+   "tabindex": "attr_raw",
+   "ui": "html"
+  }
+ },
+ "CnBadgeCnOk": {
+  "props": {
+   "label": "text",
+   "tip": "text"
+  }
+ },
+ "CnBadgeCnOk2": {
+  "props": {
+   "label": "text",
+   "tip": "text"
+  }
+ },
+ "CnBadgeSep": {
+  "props": {
+   "label": "text",
+   "tip": "text"
+  }
+ },
+ "CommunityIconSvgTopTgI": {
+  "props": {}
+ },
+ "DeadlineDeadline": {
+  "props": {
+   "dz": "html",
+   "hg": "html"
+  }
+ },
+ "Deal": {
+  "props": {
+   "added_txt": "text",
+   "ui_f_added": "html"
+  }
+ },
+ "Deal2": {
+  "props": {
+   "ui_f_last_verified": "html",
+   "verified_txt": "text"
+  }
+ },
+ "Deal3": {
+  "props": {
+   "clean_source_label": "text",
+   "ui_f_source": "html"
+  }
+ },
+ "DealA": {
+  "props": {
+   "cat_href": "attr_raw",
+   "cat_label": "html"
+  }
+ },
+ "DealB": {
+  "props": {
+   "value": "text"
+  }
+ },
+ "DealBlockDpSec": {
+  "props": {
+   "body": "html",
+   "class_": "attr_raw",
+   "title": "html"
+  }
+ },
+ "DealCatFaq": {
+  "props": {
+   "qa_html": "html",
+   "ui_cat_faq_h2": "html"
+  }
+ },
+ "DealDpAffNote": {
+  "props": {
+   "icon": "html",
+   "ui_aff_note": "text"
+  }
+ },
+ "DealDpAlt": {
+  "props": {
+   "alt_items": "html",
+   "cat_href": "attr_raw",
+   "icon": "html",
+   "icon_2": "html",
+   "ui_alt_aria": "text",
+   "ui_alt_head": "html",
+   "ui_cat_open": "html"
+  }
+ },
+ "DealDpBtn": {
+  "props": {
+   "ui_see_official": "html"
+  }
+ },
+ "DealDpBtn2": {
+  "props": {
+   "icon": "html",
+   "src": "text",
+   "ui_dp_source_post": "html"
+  }
+ },
+ "DealDpBtn3": {
+  "props": {
+   "icon": "html",
+   "link_rel": "attr_raw",
+   "main_href": "text",
+   "ui_dp_official": "html"
+  }
+ },
+ "DealDpChip": {
+  "props": {
+   "cell": "html",
+   "label": "text"
+  }
+ },
+ "DealDpChips": {
+  "props": {
+   "attrs": "spread",
+   "chips": "html"
+  }
+ },
+ "DealDpCur": {
+  "props": {
+   "cat_label": "html"
+  }
+ },
+ "DealDpFacts": {
+  "props": {
+   "minor_html": "html"
+  }
+ },
+ "DealDpFnote": {
+  "props": {
+   "n_": "text"
+  }
+ },
+ "DealDpFnote2": {
+  "props": {
+   "n_": "text"
+  }
+ },
+ "DealDpLead": {
+  "props": {
+   "highlight": "text"
+  }
+ },
+ "DealDpLead2": {
+  "props": {
+   "answer": "text"
+  }
+ },
+ "DealDpList": {
+  "props": {
+   "deal_li6s": "html"
+  }
+ },
+ "DealDpMdup": {
+  "props": {
+   "dp_note_html": "html",
+   "label": "text"
+  }
+ },
+ "DealDpMore": {
+  "props": {
+   "rel_items": "html",
+   "ui_dp_more": "html",
+   "ui_dp_related_aria": "text"
+  }
+ },
+ "DealDpNote": {
+  "props": {
+   "icon": "html",
+   "ui_dp_archived": "html"
+  }
+ },
+ "DealDpPlats": {
+  "props": {
+   "plat_badges": "html"
+  }
+ },
+ "DealDpReq": {
+  "props": {
+   "lis": "html",
+   "ui_dp_req": "html"
+  }
+ },
+ "DealDpRg": {
+  "props": {
+   "region_value_html": "html",
+   "ui_f_regions": "html"
+  }
+ },
+ "DealDpSteps": {
+  "props": {
+   "steps_html": "html"
+  }
+ },
+ "DealDpUnk": {
+  "props": {
+   "colon": "html",
+   "notes": "html",
+   "ui_dp_unconfirmed": "text"
+  }
+ },
+ "DealDpUnk2": {
+  "props": {
+   "colon": "html",
+   "extra": "html",
+   "ui_dp_unconfirmed": "text",
+   "unknown": "text"
+  }
+ },
+ "DealDpUnkMx": {
+  "props": {
+   "deal_dp_fnote2s": "html",
+   "sep": "text"
+  }
+ },
+ "DealDpVf": {
+  "props": {
+   "ui_hand_tested": "html"
+  }
+ },
+ "DealDpVf2": {
+  "props": {
+   "ui_unverified": "html"
+  }
+ },
+ "DealDpVf3": {
+  "props": {
+   "icon3d": "html",
+   "ui_verified": "html"
+  }
+ },
+ "DealDpVote": {
+  "props": {
+   "vote_bar": "html"
+  }
+ },
+ "DealDpYes": {
+  "props": {
+   "label": "text",
+   "value": "text"
+  }
+ },
+ "DealDpYesAll": {
+  "props": {
+   "short": "text",
+   "yes_word": "text"
+  }
+ },
+ "DealDt": {
+  "props": {
+   "a": "text",
+   "q": "text"
+  }
+ },
+ "DealDtag": {
+  "props": {
+   "ui_aff_badge": "text"
+  }
+ },
+ "DealGdLinkK": {
+  "props": {
+   "rel_kick": "text"
+  }
+ },
+ "DealGuideCardsDpGuides": {
+  "props": {
+   "cards": "html"
+  }
+ },
+ "DealGuideCardsLi": {
+  "props": {
+   "guide_path": "text",
+   "icon": "html",
+   "kicker": "text",
+   "title": "text"
+  }
+ },
+ "DealI": {
+  "props": {
+   "a_rtag": "text"
+  }
+ },
+ "DealLi": {
+  "props": {
+   "a_dl": "text",
+   "a_tag": "html",
+   "a_title": "text",
+   "deal_path": "text"
+  }
+ },
+ "DealLi2": {
+  "props": {
+   "deal_path": "text",
+   "icon": "html",
+   "rel_kick_html": "html",
+   "rel_title": "text"
+  }
+ },
+ "DealLi3": {
+  "props": {
+   "dp_note_html": "html",
+   "label": "text"
+  }
+ },
+ "DealLi4": {
+  "props": {
+   "cost_cls": "attr_raw",
+   "cost_label": "text",
+   "ui_dp_facts_cost": "html"
+  }
+ },
+ "DealLi5": {
+  "props": {
+   "dp_when": "html",
+   "ui_dp_facts_period": "html"
+  }
+ },
+ "DealLi6": {
+  "props": {
+   "r": "text"
+  }
+ },
+ "DealLi7": {
+  "props": {
+   "bold_amounts": "html"
+  }
+ },
+ "DealLi8": {
+  "props": {
+   "ui_see_official": "text"
+  }
+ },
+ "DealLi9": {
+  "props": {
+   "s": "text"
+  }
+ },
+ "DealP": {
+  "props": {
+   "risk": "text"
+  }
+ },
+ "DealRtag": {
+  "props": {
+   "h1_region_tag": "text"
+  }
+ },
+ "DetailTagsDcheck": {
+  "props": {
+   "ui_unverified": "html"
+  }
+ },
+ "DetailTagsDcheck2": {
+  "props": {
+   "icon3d": "html",
+   "ui_verified": "html"
+  }
+ },
+ "DetailTagsDetailTags": {
+  "props": {
+   "cat_zh": "text",
+   "check": "html"
+  }
+ },
+ "DpBodySectionsFlushDpSec": {
+  "props": {
+   "head": "text",
+   "parts": "html"
+  }
+ },
+ "DpBodySectionsFlushP": {
+  "props": {
+   "dp_inline": "html"
+  }
+ },
+ "DpDays": {
+  "props": {
+   "cls": "attr_raw",
+   "tip": "text",
+   "txt": "text"
+  }
+ },
+ "DpFloatLangSwitch": {
+  "props": {
+   "attrs": "spread",
+   "switch_href": "attr_raw",
+   "switch_lang": "attr_raw",
+   "totop_html": "html",
+   "ui_dp_switch": "html"
+  }
+ },
+ "DpGuidesPill": {
+  "props": {
+   "guides_icon": "html",
+   "label": "text",
+   "short": "text"
+  }
+ },
+ "DpGuidesPillTopGuides": {
+  "props": {
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "guides_index_path": "text",
+   "inner": "html"
+  }
+ },
+ "DpGuidesPillTopGuides2": {
+  "props": {
+   "inner": "html"
+  }
+ },
+ "DpInlineGdChLink": {
+  "props": {
+   "href": "text",
+   "label": "html"
+  }
+ },
+ "DpInlineGdChLink2": {
+  "props": {
+   "href": "text",
+   "label": "html"
+  }
+ },
+ "DpNote": {
+  "props": {
+   "body": "text",
+   "body_2": "text",
+   "body_3": "text",
+   "group": "text",
+   "lead": "text"
+  }
+ },
+ "DpWhenB": {
+  "props": {
+   "dp_period": "html",
+   "sub_html": "html"
+  }
+ },
+ "DpWhenB2": {
+  "props": {
+   "dp_period": "html"
+  }
+ },
+ "DpWhenDpDl": {
+  "props": {
+   "hg": "html",
+   "ui_dp_from": "text",
+   "ui_ongoing": "text"
+  }
+ },
+ "DpWhenDpDl2": {
+  "props": {
+   "dp_deadline": "text",
+   "hg": "html"
+  }
+ },
+ "DpWhenDpDl3": {
+  "props": {
+   "hg": "html",
+   "ui_ongoing": "text"
+  }
+ },
+ "DpWhenDpDlSub": {
+  "props": {
+   "sub": "text"
+  }
+ },
+ "Eq2IcoCircle": {
+  "props": {}
+ },
+ "Eq2IcoCircle2": {
+  "props": {}
+ },
+ "Eq2IcoPath": {
+  "props": {}
+ },
+ "Eq2IcoPath2": {
+  "props": {}
+ },
+ "Eq2IcoPath3": {
+  "props": {}
+ },
+ "Eq2IcoPath4": {
+  "props": {}
+ },
+ "Eq2IcoPath5": {
+  "props": {}
+ },
+ "Eq2IcoPath6": {
+  "props": {}
+ },
+ "Eq2IcoPath7": {
+  "props": {}
+ },
+ "Eq2IcoSvg": {
+  "props": {
+   "cls": "attr_raw",
+   "p_": "html"
+  }
+ },
+ "EsimBrandDatesCmpNote": {
+  "props": {
+   "items": "html"
+  }
+ },
+ "EsimCountryCmpHead": {
+  "props": {
+   "rank_rows": "html"
+  }
+ },
+ "EsimCountryCmpHead2": {
+  "props": {
+   "size_rows": "html"
+  }
+ },
+ "EsimCountryCmpNote": {
+  "props": {
+   "r_items": "html"
+  }
+ },
+ "EsimCountryCmpNote2": {
+  "props": {}
+ },
+ "EsimCountryCmpStat": {
+  "props": {
+   "E": "html",
+   "class_": "attr_raw",
+   "note": "html",
+   "value": "html"
+  }
+ },
+ "EsimCountryDpSec": {
+  "props": {
+   "deals_html": "html"
+  }
+ },
+ "EsimCountryDpSec2": {
+  "props": {
+   "g_items": "html",
+   "hub_note": "html"
+  }
+ },
+ "EsimCountryDpSec3": {
+  "props": {
+   "c_items": "html",
+   "esim_country_cmp_note": "html",
+   "hub_note": "html"
+  }
+ },
+ "EsimCountryDpSec4": {
+  "props": {
+   "g_items": "html",
+   "hub_note": "html",
+   "name_e": "html"
+  }
+ },
+ "EsimCountryDpSec5": {
+  "props": {
+   "trip_items": "html"
+  }
+ },
+ "EsimCountryDt": {
+  "props": {
+   "E": "html",
+   "E_2": "html"
+  }
+ },
+ "EsimCountryLi": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html"
+  }
+ },
+ "EsimCountryLi2": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html"
+  }
+ },
+ "EsimCountryLi3": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html"
+  }
+ },
+ "EsimCountryLi4": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html"
+  }
+ },
+ "EsimCountryLi5": {
+  "props": {
+   "d": "attr_raw",
+   "d_2": "html",
+   "name_e": "html",
+   "slug_e": "attr_raw"
+  }
+ },
+ "EsimCountryLi6": {
+  "props": {
+   "E": "html"
+  }
+ },
+ "EsimCountryPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "E": "html",
+   "E_2": "attr_raw",
+   "E_3": "attr_raw",
+   "E_4": "html",
+   "E_5": "html",
+   "E_6": "html",
+   "E_7": "html",
+   "OG_IMAGE_EN": "attr_raw",
+   "OG_IMAGE_VER": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "STALE_DAYS": "html",
+   "ads_html": "html",
+   "adsense_head": "html",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "asset_ver_3": "attr_raw",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "dp_guides_pill": "html",
+   "esim_country_dp_sec": "html",
+   "faq_html": "html",
+   "fresh_line": "html",
+   "head_note": "html",
+   "icon": "html",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "lead": "html",
+   "legal_footer": "html",
+   "len": "html",
+   "manual_note": "html",
+   "manual_rows": "html",
+   "notes_html": "html",
+   "peer_links": "html",
+   "rank_block": "html",
+   "script": "raw",
+   "security_meta": "html",
+   "size_block": "html",
+   "sprite_svg": "html",
+   "stats_html": "html",
+   "totop_html": "html",
+   "ui_foot_brand": "html",
+   "unl_block": "html",
+   "unl_block_2": "html",
+   "url": "attr_raw",
+   "vector_defs": "html",
+   "verdict": "html"
+  }
+ },
+ "EsimCountryStrong": {
+  "props": {
+   "upper": "html",
+   "verdict_bits": "html"
+  }
+ },
+ "EsimDealCardsCatList": {
+  "props": {
+   "rows": "html"
+  }
+ },
+ "EsimDurationCmpHead": {
+  "props": {
+   "simple_rows": "html"
+  }
+ },
+ "EsimDurationCmpHead2": {
+  "props": {
+   "body_rows": "html"
+  }
+ },
+ "EsimDurationCmpNote": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html",
+   "days": "html"
+  }
+ },
+ "EsimDurationCmpNote2": {
+  "props": {
+   "typical": "html"
+  }
+ },
+ "EsimDurationDt": {
+  "props": {
+   "E": "html",
+   "E_2": "html"
+  }
+ },
+ "EsimDurationLi": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html",
+   "d": "attr_raw",
+   "d_2": "html"
+  }
+ },
+ "EsimDurationLi2": {
+  "props": {
+   "label": "html"
+  }
+ },
+ "EsimDurationLi3": {
+  "props": {
+   "E": "html",
+   "data_gb": "html",
+   "label": "html",
+   "money": "html",
+   "validity_days": "html"
+  }
+ },
+ "EsimDurationPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "E": "html",
+   "E_2": "attr_raw",
+   "E_3": "attr_raw",
+   "E_4": "attr_raw",
+   "E_5": "html",
+   "SITE_WEB_NAME": "attr_raw",
+   "adsense_head": "html",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "asset_ver_3": "attr_raw",
+   "brand_dates": "html",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "days": "html",
+   "dp_guides_pill": "html",
+   "esim_duration_cmp_head": "html",
+   "esim_duration_dts": "html",
+   "esim_duration_lis": "html",
+   "esim_duration_strong": "html",
+   "human_day": "html",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "legal_footer": "html",
+   "len": "html",
+   "matrix_html": "html",
+   "profiles_html": "html",
+   "script": "raw",
+   "security_meta": "html",
+   "sprite_svg": "html",
+   "totop_html": "html",
+   "typical_html": "html",
+   "ui_foot_brand": "html",
+   "url": "attr_raw",
+   "vector_defs": "html"
+  }
+ },
+ "EsimDurationStrong": {
+  "props": {
+   "E": "html",
+   "data_gb": "html",
+   "days": "html",
+   "money": "html"
+  }
+ },
+ "EsimFavFav": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "attr_raw"
+  }
+ },
+ "EsimHeadNoteCatCount": {
+  "props": {
+   "brands": "html",
+   "day": "html",
+   "plans": "html",
+   "x": "html"
+  }
+ },
+ "EsimHeadNoteCatDot": {
+  "props": {
+   "STALE_DAYS": "html",
+   "stale": "html",
+   "value": "html"
+  }
+ },
+ "EsimHubCardLi": {
+  "props": {
+   "E": "attr_raw",
+   "E_2": "html",
+   "E_3": "html",
+   "brands_n": "html",
+   "len": "html"
+  }
+ },
+ "EsimHubCatEmpty": {
+  "props": {}
+ },
+ "EsimHubDpSec": {
+  "props": {
+   "multi_html": "html"
+  }
+ },
+ "EsimHubPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "E": "html",
+   "E_2": "attr_raw",
+   "E_3": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "adsense_head": "html",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "asset_ver_3": "attr_raw",
+   "body": "html",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "dp_guides_pill": "html",
+   "esim_hub_dp_sec": "html",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "legal_footer": "html",
+   "len": "html",
+   "script": "raw",
+   "security_meta": "html",
+   "sprite_svg": "html",
+   "totop_html": "html",
+   "ui_foot_brand": "html",
+   "url": "attr_raw",
+   "value": "html",
+   "vector_defs": "html"
+  }
+ },
+ "EsimPerDay": {
+  "props": {
+   "money": "html"
+  }
+ },
+ "EsimPerGb": {
+  "props": {
+   "money": "html"
+  }
+ },
+ "EsimPlanCellB": {
+  "props": {
+   "data_gb": "html"
+  }
+ },
+ "EsimPlanCellB2": {
+  "props": {}
+ },
+ "EsimPlanCellCmpPlan": {
+  "props": {
+   "E": "html",
+   "data": "html",
+   "note": "html"
+  }
+ },
+ "EsimPlanCellCmpSrc": {
+  "props": {
+   "money": "html"
+  }
+ },
+ "EsimPlanCellCmpSrc2": {
+  "props": {}
+ },
+ "EsimProvCellCmpProv": {
+  "props": {
+   "E": "html",
+   "esim_prov_cell_small": "html",
+   "fav": "html",
+   "src_tag": "html",
+   "stale_tag": "html"
+  }
+ },
+ "EsimProvCellSmall": {
+  "props": {
+   "E": "html"
+  }
+ },
+ "EsimQrEmbedBoxEq2Box": {
+  "props": {
+   "clear": "text",
+   "eq2_ico": "html",
+   "field_name": "attr_raw",
+   "ph": "text",
+   "rows": "attr_raw"
+  }
+ },
+ "EsimQrEmbedEq2Go": {
+  "props": {
+   "eq2_ico": "html",
+   "v2_go": "text"
+  }
+ },
+ "EsimQrEmbedEq2Pane": {
+  "props": {
+   "F": "html",
+   "F_2": "html",
+   "F_3": "html",
+   "F_4": "html",
+   "adv": "text",
+   "box": "html",
+   "clear": "text",
+   "go": "html",
+   "num": "text",
+   "paste": "text",
+   "step1": "text",
+   "v2_idle": "text"
+  }
+ },
+ "EsimQrEmbedEsimqr": {
+  "props": {
+   "aria_label": "attr_raw",
+   "copy": "text",
+   "default_text": "text",
+   "dl": "text",
+   "eq2_ico": "html",
+   "lang": "attr_raw",
+   "logo_v": "attr_raw",
+   "mx": "attr_raw",
+   "pane_esim": "html",
+   "priv": "text",
+   "qr_accent": "text",
+   "qr_bg": "text",
+   "qr_dark": "text",
+   "tpl_v": "attr_raw",
+   "zip": "text"
+  }
+ },
+ "EsimQrEmbedFEq2F": {
+  "props": {
+   "attrs": "spread",
+   "label": "text",
+   "name": "attr_raw",
+   "ph": "text"
+  }
+ },
+ "EsimQrLegacy": {
+  "props": {
+   "aria_label": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "batch": "html",
+   "cls": "attr_raw",
+   "copy": "text",
+   "dl": "text",
+   "hist": "html",
+   "im_qr_legacy_esimqr_hint": "html",
+   "keep": "html",
+   "modeswitch": "html",
+   "priv": "html",
+   "single": "html",
+   "tabs": "html"
+  }
+ },
+ "EsimQrLegacyEsimqrFcard": {
+  "props": {
+   "esimqr_field": "html"
+  }
+ },
+ "EsimQrLegacyEsimqrFcard2": {
+  "props": {
+   "esimqr_field": "html",
+   "esimqr_field_2": "html"
+  }
+ },
+ "EsimQrLegacyEsimqrHint": {
+  "props": {
+   "msg_hint": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrHist": {
+  "props": {
+   "hist": "text",
+   "hist_empty": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrIco": {
+  "props": {}
+ },
+ "EsimQrLegacyEsimqrKeep": {
+  "props": {
+   "keep": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrLegend": {
+  "props": {
+   "legend_caption": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrModes": {
+  "props": {
+   "mode_aria": "text",
+   "mode_esim": "text",
+   "mode_plain": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrPane": {
+  "props": {
+   "bulk": "text",
+   "bulk_ph": "text",
+   "clear": "text",
+   "gen": "text",
+   "legend_bulk": "text",
+   "list_tip": "text",
+   "qr_icon": "html",
+   "value": "html",
+   "value_2": "html",
+   "zip": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrPriv": {
+  "props": {
+   "priv": "text",
+   "priv_more": "text"
+  }
+ },
+ "EsimQrLegacyEsimqrSingleBody": {
+  "props": {
+   "canvas_alt": "text",
+   "clear": "text",
+   "copy": "text",
+   "dl": "text",
+   "esimqr_field": "html",
+   "esimqr_field_2": "html",
+   "esimqr_field_3": "html",
+   "go": "text",
+   "legend_esim": "text",
+   "legend_plain": "text",
+   "plain_ph": "text",
+   "plain_text": "text",
+   "qr_icon": "html",
+   "share": "text",
+   "value": "html",
+   "x": "html"
+  }
+ },
+ "EsimQrLegacyEsimqrTabs": {
+  "props": {
+   "mx": "html",
+   "tab_batch": "text",
+   "tab_single": "text"
+  }
+ },
+ "EsimQrSectionDpSec": {
+  "props": {
+   "body": "html",
+   "href": "text",
+   "sec_h": "text",
+   "sec_lead": "text",
+   "sec_link": "text"
+  }
+ },
+ "EsimQrV2BoxEq2Box": {
+  "props": {
+   "clear": "text",
+   "eq2_ico": "html",
+   "field_name": "attr_raw",
+   "ph": "text",
+   "rows": "attr_raw"
+  }
+ },
+ "EsimQrV2Eq2Pane": {
+  "props": {
+   "F": "html",
+   "box": "html",
+   "clear": "text",
+   "eq2_ico": "html",
+   "pline": "text",
+   "step_plain": "text",
+   "themes": "text",
+   "v2_go": "text"
+  }
+ },
+ "EsimQrV2Eq2Pane2": {
+  "props": {
+   "F": "html",
+   "F_2": "html",
+   "box": "html",
+   "clear": "text",
+   "eq2_ico": "html",
+   "num": "text",
+   "paste": "text",
+   "step1": "text",
+   "v2_go": "text",
+   "v2_idle": "text"
+  }
+ },
+ "EsimQrV2Esimqr": {
+  "props": {
+   "aria_label": "attr_raw",
+   "canvas_alt": "text",
+   "copy": "text",
+   "default_badge": "text",
+   "default_text": "text",
+   "dl": "text",
+   "eq2_ico": "html",
+   "eq2_ico_2": "html",
+   "feats": "html",
+   "hist": "text",
+   "hist_empty": "text",
+   "keep": "text",
+   "lang": "attr_raw",
+   "logo_v": "attr_raw",
+   "mode_aria": "text",
+   "mode_esim": "text",
+   "mode_plain": "text",
+   "mx": "attr_raw",
+   "pane_esim": "html",
+   "pane_plain": "html",
+   "plane_v": "attr_raw",
+   "qr_accent": "text",
+   "qr_bg": "text",
+   "qr_dark": "text",
+   "share": "text",
+   "slogan": "text",
+   "tpl_v": "attr_raw",
+   "v2_multi_ph": "text",
+   "v2_side_tip": "text",
+   "zip": "text"
+  }
+ },
+ "EsimQrV2FEq2F": {
+  "props": {
+   "attrs": "spread",
+   "kind": "attr_raw",
+   "label": "text",
+   "name": "attr_raw",
+   "ph": "text"
+  }
+ },
+ "EsimQrV2Li": {
+  "props": {
+   "eq2_ico": "html",
+   "ui": "text"
+  }
+ },
+ "EsimRow": {
+  "props": {
+   "cls": "attr_raw",
+   "cols": "html",
+   "money": "html",
+   "plan_cell": "html",
+   "prov_cell": "html",
+   "unit_html": "html"
+  }
+ },
+ "EsimRowCmpRank": {
+  "props": {
+   "rank": "html"
+  }
+ },
+ "EsimSrcTagCmpSrc": {
+  "props": {
+   "label": "html"
+  }
+ },
+ "EsimStaleTagCmpSrc": {
+  "props": {
+   "label": "html"
+  }
+ },
+ "EsimUnlBlockCmpHead": {
+  "props": {
+   "E": "html",
+   "out": "html"
+  }
+ },
+ "EsimUnlBlockCmpNote": {
+  "props": {}
+ },
+ "EsimqrFieldEsimqrField": {
+  "props": {
+   "class_": "attr_raw",
+   "label": "text",
+   "name": "attr_raw",
+   "ph": "text"
+  }
+ },
+ "EsimqrHeadLink": {
+  "props": {
+   "asset_ver": "attr_raw"
+  }
+ },
+ "FavFav": {
+  "props": {
+   "logo_alt": "attr_raw",
+   "monogram": "attr_raw",
+   "monogram_2": "html",
+   "name": "attr_raw",
+   "size": "attr_raw"
+  }
+ },
+ "FavFavFallback": {
+  "props": {
+   "monogram": "html"
+  }
+ },
+ "FlushOlDpSteps": {
+  "props": {
+   "flush_ol_lis": "html"
+  }
+ },
+ "FlushOlLi": {
+  "props": {
+   "dp_inline": "html"
+  }
+ },
+ "FlushUlDpList": {
+  "props": {
+   "flush_ul_lis": "html"
+  }
+ },
+ "FlushUlLi": {
+  "props": {
+   "dp_inline": "html"
+  }
+ },
+ "GameLiGtcG": {
+  "props": {
+   "attrs": "spread",
+   "ended": "attr_raw",
+   "gd_strong": "html"
+  }
+ },
+ "GameLiGtcG2": {
+  "props": {
+   "attrs": "spread",
+   "gd_bold": "html"
+  }
+ },
+ "GameTocChipGtcN": {
+  "props": {
+   "n_": "html"
+  }
+ },
+ "GameTocDayGtcDh": {
+  "props": {
+   "chip": "html",
+   "items": "html",
+   "lab": "html"
+  }
+ },
+ "GameTocGtc": {
+  "props": {
+   "aria": "attr_raw",
+   "years": "html"
+  }
+ },
+ "GameTocGtcY": {
+  "props": {
+   "attrs": "spread",
+   "chip": "html",
+   "lab": "html",
+   "months": "html"
+  }
+ },
+ "GameTocLeafA": {
+  "props": {
+   "href": "attr_raw",
+   "title": "html"
+  }
+ },
+ "GameTocLeafDel": {
+  "props": {
+   "title": "html"
+  }
+ },
+ "GameTocLeafGtcE": {
+  "props": {
+   "value": "html"
+  }
+ },
+ "GameTocLeafLi": {
+  "props": {
+   "end": "html",
+   "name": "html"
+  }
+ },
+ "GameTocMonthGtcM": {
+  "props": {
+   "chip": "html",
+   "days": "html",
+   "lab": "html"
+  }
+ },
+ "GdBlockA": {
+  "props": {
+   "gd": "text",
+   "href": "text"
+  }
+ },
+ "GdBlockBGdBrand": {
+  "props": {
+   "deal_path": "text",
+   "lab": "html"
+  }
+ },
+ "GdBlockGdAns": {
+  "props": {
+   "gd": "text",
+   "gd_inline": "html"
+  }
+ },
+ "GdBlockGdAnswers": {
+  "props": {
+   "rows": "html"
+  }
+ },
+ "GdBlockGdBrand": {
+  "props": {
+   "deal_path": "text",
+   "name": "html"
+  }
+ },
+ "GdBlockGdBubble": {
+  "props": {
+   "en": "text",
+   "tr": "html",
+   "who": "attr_raw"
+  }
+ },
+ "GdBlockGdBubbleTr": {
+  "props": {
+   "zh": "text"
+  }
+ },
+ "GdBlockGdChat": {
+  "props": {
+   "bubbles": "html",
+   "gd": "text"
+  }
+ },
+ "GdBlockGdDlg": {
+  "props": {
+   "class_": "attr_raw",
+   "gd_block_gd_dlg_tr": "html",
+   "gd_strong": "html",
+   "who": "text"
+  }
+ },
+ "GdBlockGdDlgBox": {
+  "props": {
+   "cap_html": "html",
+   "turns": "html"
+  }
+ },
+ "GdBlockGdDlgCap": {
+  "props": {
+   "cap": "text"
+  }
+ },
+ "GdBlockGdDlgTr": {
+  "props": {
+   "gd_strong": "html"
+  }
+ },
+ "GdBlockGdFig": {
+  "props": {
+   "gd": "text",
+   "gd_2": "text",
+   "h": "attr_raw",
+   "src": "text",
+   "w": "attr_raw"
+  }
+ },
+ "GdBlockGdH3": {
+  "props": {
+   "attrs": "spread",
+   "gd_strong": "html"
+  }
+ },
+ "GdBlockGdLinkK": {
+  "props": {
+   "kick": "text"
+  }
+ },
+ "GdBlockGdLinks": {
+  "props": {
+   "lis": "html"
+  }
+ },
+ "GdBlockGdLinks2": {
+  "props": {
+   "lis": "html"
+  }
+ },
+ "GdBlockGdSaid": {
+  "props": {
+   "gd": "text"
+  }
+ },
+ "GdBlockGdSponsor": {
+  "props": {
+   "gd": "text",
+   "icon": "html",
+   "note": "text",
+   "sp_href": "text",
+   "tag": "text"
+  }
+ },
+ "GdBlockGdStep": {
+  "props": {
+   "gd_inline": "html",
+   "i": "html",
+   "say": "html"
+  }
+ },
+ "GdBlockGdSteps": {
+  "props": {
+   "lis": "html"
+  }
+ },
+ "GdBlockGdTableNote": {
+  "props": {
+   "gd": "text",
+   "key": "attr_raw",
+   "li_html": "html"
+  }
+ },
+ "GdBlockGdTip": {
+  "props": {
+   "cls": "attr_raw",
+   "gd": "text",
+   "gd_inline": "html",
+   "icon": "html"
+  }
+ },
+ "GdBlockGtcFaq": {
+  "props": {
+   "rows": "html"
+  }
+ },
+ "GdBlockGtcQa": {
+  "props": {
+   "gd": "text",
+   "gd_inline": "html"
+  }
+ },
+ "GdBlockLi": {
+  "props": {
+   "gd": "text",
+   "href": "text",
+   "icon": "html",
+   "kick_html": "html",
+   "mod": "attr_raw"
+  }
+ },
+ "GdBlockLi2": {
+  "props": {
+   "gd_inline": "html"
+  }
+ },
+ "GdBlockLi3": {
+  "props": {
+   "b_html": "html",
+   "gd_inline": "html"
+  }
+ },
+ "GdBlockRefLiGdLinkT": {
+  "props": {
+   "title": "html"
+  }
+ },
+ "GdBlockRefLiGdLinkT2": {
+  "props": {
+   "href": "text",
+   "rel": "attr_raw",
+   "title": "html"
+  }
+ },
+ "GdBlockRefLiGdSponsorTag": {
+  "props": {}
+ },
+ "GdBlockRefLiLi": {
+  "props": {
+   "desc": "text",
+   "head": "html",
+   "tag": "html"
+  }
+ },
+ "GdBlockStrong": {
+  "props": {
+   "name": "html"
+  }
+ },
+ "GdBlockUl": {
+  "props": {
+   "cls": "attr_raw",
+   "lis": "html"
+  }
+ },
+ "GdBoldB": {
+  "props": {
+   "group": "text"
+  }
+ },
+ "GdInlineGdPara": {
+  "props": {
+   "x": "text"
+  }
+ },
+ "GdMetaGdDot": {
+  "props": {}
+ },
+ "GdMetaGdMeta": {
+  "props": {
+   "checked": "html",
+   "dot": "html",
+   "gd_date_label": "text",
+   "guide_byline": "text",
+   "published": "text",
+   "topic": "text"
+  }
+ },
+ "GdMetaGdMetaN": {
+  "props": {
+   "dot": "html",
+   "ui_gd_updated": "html"
+  }
+ },
+ "GdPsP": {
+  "props": {
+   "cls": "attr_raw",
+   "gd_strong": "html"
+  }
+ },
+ "GdSpecLiB": {
+  "props": {
+   "label": "text",
+   "value": "html"
+  }
+ },
+ "GdSpecLiBr": {
+  "props": {}
+ },
+ "GdSpecLiBr2": {
+  "props": {
+   "lines": "html"
+  }
+ },
+ "GdSpecLiLi": {
+  "props": {
+   "body": "html",
+   "name_html": "html"
+  }
+ },
+ "GdStrongA": {
+  "props": {
+   "href": "text",
+   "label": "html"
+  }
+ },
+ "GdStrongA2": {
+  "props": {
+   "href": "text",
+   "label": "html"
+  }
+ },
+ "GdTocGdToc": {
+  "props": {
+   "GD_TOC_JS": "html",
+   "aria": "text",
+   "class_": "attr_raw",
+   "lis": "html",
+   "n_html": "html",
+   "ui_gd_toc": "text"
+  }
+ },
+ "GdTocGdTocN": {
+  "props": {
+   "sub_bits": "text"
+  }
+ },
+ "GdTocGdTocN2": {
+  "props": {
+   "cnt": "text",
+   "text": "html"
+  }
+ },
+ "GdTocGdTocN3": {
+  "props": {
+   "cnt": "text",
+   "x": "html"
+  }
+ },
+ "GdTocHeadLink": {
+  "props": {
+   "asset_ver": "attr_raw"
+  }
+ },
+ "GdTocOneA": {
+  "props": {
+   "it": "text",
+   "it_2": "text"
+  }
+ },
+ "GdTocOneGdTocG": {
+  "props": {
+   "class_": "attr_raw",
+   "href": "html",
+   "icon": "html",
+   "lis": "html",
+   "sid": "attr_raw"
+  }
+ },
+ "GdTocOneLi": {
+  "props": {
+   "k": "text",
+   "k_2": "text"
+  }
+ },
+ "GdTocOneLi2": {
+  "props": {
+   "href": "html"
+  }
+ },
+ "GdTocOneLi3": {
+  "props": {
+   "href": "html",
+   "strip": "attr_raw"
+  }
+ },
+ "GiCardGdIxX": {
+  "props": {
+   "excerpt": "text"
+  }
+ },
+ "GiCardLi": {
+  "props": {
+   "gd": "text",
+   "gd_date_label": "text",
+   "gi_card_gd_ix_x": "html",
+   "guide_path": "text",
+   "icon": "html",
+   "iso": "text",
+   "title": "text",
+   "ui_gi_read": "html"
+  }
+ },
+ "GiFilterPartsGiF": {
+  "props": {
+   "GI_FILTER_LABEL": "text",
+   "c": "attr_raw"
+  }
+ },
+ "GiFilterPartsGiF2": {
+  "props": {
+   "all_l": "html"
+  }
+ },
+ "GiFilterPartsGiFBr": {
+  "props": {}
+ },
+ "GiFilterPartsGiFilter": {
+  "props": {
+   "aria": "attr_raw",
+   "btns": "html"
+  }
+ },
+ "GiFilterPartsIdxFail": {
+  "props": {
+   "ui_gi_filter_fail": "text",
+   "ui_idx_retry": "text"
+  }
+ },
+ "GiFilterPartsScript": {
+  "props": {
+   "script": "raw"
+  }
+ },
+ "GiPagerGdPager": {
+  "props": {
+   "aria": "attr_raw",
+   "nxt": "html",
+   "parts": "html",
+   "prev": "html"
+  }
+ },
+ "GiPagerGdPgGap": {
+  "props": {}
+ },
+ "GiPagerGdPgN": {
+  "props": {
+   "icon": "html"
+  }
+ },
+ "GiPagerGdPgN2": {
+  "props": {
+   "gi_page_path": "text",
+   "icon": "html",
+   "next_l": "attr_raw"
+  }
+ },
+ "GiPagerGdPgN3": {
+  "props": {
+   "icon": "html"
+  }
+ },
+ "GiPagerGdPgN4": {
+  "props": {
+   "gi_page_path": "text",
+   "icon": "html",
+   "prev_l": "attr_raw"
+  }
+ },
+ "GiPagerGdPgN5": {
+  "props": {
+   "gi_page_path": "text",
+   "n_": "html"
+  }
+ },
+ "GiPagerGdPgN6": {
+  "props": {
+   "n_": "html"
+  }
+ },
+ "GiSearchPartsModal": {
+  "props": {
+   "close": "text",
+   "empty": "text",
+   "gi_url": "attr_raw",
+   "icon": "html",
+   "ph": "text",
+   "script": "raw",
+   "title": "text"
+  }
+ },
+ "GiSearchPartsSearchBtn": {
+  "props": {
+   "icon": "html",
+   "ph": "text",
+   "title": "text"
+  }
+ },
+ "GuideA": {
+  "props": {
+   "deal_path": "text",
+   "gd": "text",
+   "icon": "html"
+  }
+ },
+ "GuideFindPartsGfBar": {
+  "props": {
+   "close_l": "text",
+   "icon": "html",
+   "next_l": "text",
+   "ph": "text",
+   "prev_l": "text",
+   "script": "raw"
+  }
+ },
+ "GuideGdCaveat": {
+  "props": {
+   "gd": "text",
+   "gd_2": "text",
+   "icon": "html"
+  }
+ },
+ "GuideGdCta": {
+  "props": {
+   "cta_deal_html": "html",
+   "cta_main_html": "html",
+   "ui_cat_aria": "text"
+  }
+ },
+ "GuideGdCtaMain": {
+  "props": {
+   "cat_path": "text",
+   "gd": "text"
+  }
+ },
+ "GuideGdSec": {
+  "props": {
+   "caveats_html": "html",
+   "gd": "text",
+   "key": "text"
+  }
+ },
+ "GuideGdSec2": {
+  "props": {
+   "appx": "attr_raw",
+   "body": "html",
+   "h2": "text",
+   "lead_html": "html",
+   "sid": "attr_raw"
+  }
+ },
+ "GuideGdSecLead": {
+  "props": {
+   "sec_lead": "text"
+  }
+ },
+ "GuideGdSrcNote": {
+  "props": {
+   "read_note": "text"
+  }
+ },
+ "GuideGdTip": {
+  "props": {
+   "gd": "text",
+   "guide_p": "html",
+   "icon": "html"
+  }
+ },
+ "GuideP": {
+  "props": {
+   "gd_inline": "html"
+  }
+ },
+ "GuidesIconTopGuidesI": {
+  "props": {}
+ },
+ "GuidesIndexLink": {
+  "props": {
+   "SITE_URL": "attr_raw"
+  }
+ },
+ "GuidesIndexLink2": {
+  "props": {
+   "SITE_URL": "attr_raw"
+  }
+ },
+ "GuidesIndexLink3": {
+  "props": {
+   "HREFLANG_ZH": "attr_raw",
+   "en_u": "attr_raw",
+   "zh_u": "attr_raw"
+  }
+ },
+ "GuidesIndexLink4": {
+  "props": {
+   "HREFLANG_ZH": "attr_raw",
+   "guides_index_url": "attr_raw",
+   "guides_index_url_2": "attr_raw"
+  }
+ },
+ "Home": {
+  "props": {}
+ },
+ "HomeA": {
+  "props": {
+   "anchor": "attr_raw",
+   "attrs": "spread",
+   "icon": "html",
+   "ui": "html"
+  }
+ },
+ "HomeB": {
+  "props": {}
+ },
+ "HomeClosingCal": {
+  "props": {
+   "attrs": "spread",
+   "calendar_badge": "html"
+  }
+ },
+ "HomeHotBoard": {
+  "props": {
+   "attrs": "spread",
+   "closing": "html",
+   "closing_tab": "html",
+   "closing_tab_2": "html",
+   "fresh": "html",
+   "hot_tab": "html",
+   "hot_tab_2": "html",
+   "hot_tab_3": "html",
+   "hot_tab_4": "html",
+   "hot_tab_5": "html",
+   "hot_tab_6": "html",
+   "lottery": "html",
+   "rank": "html"
+  }
+ },
+ "HotTabButton": {
+  "props": {
+   "anchor": "attr_raw",
+   "aria_selected": "attr_raw",
+   "cls": "attr_raw",
+   "suffix": "attr_raw",
+   "tab_counts": "html",
+   "tabindex": "attr_raw",
+   "ui": "html"
+  }
+ },
+ "HowMerged": {
+  "props": {
+   "bold_amounts": "html",
+   "end": "html",
+   "label": "html",
+   "text": "html"
+  }
+ },
+ "HowMergedHowNote": {
+  "props": {
+   "bold_amounts": "html",
+   "label": "html"
+  }
+ },
+ "HowMergedHowSteps": {
+  "props": {
+   "lis": "html",
+   "note": "html"
+  }
+ },
+ "HowMergedLi": {
+  "props": {
+   "text": "html"
+  }
+ },
+ "Icon3dIc3d": {
+  "props": {
+   "class_": "attr_raw",
+   "key": "attr_raw"
+  },
+  "use_props": [
+   "key"
+  ]
+ },
+ "IconI": {
+  "props": {
+   "class_": "attr_raw",
+   "key": "attr_raw"
+  },
+  "use_props": [
+   "key"
+  ]
+ },
+ "IcpFooterFootIcp": {
+  "props": {
+   "ICP_BEIAN_HREF": "text",
+   "ICP_BEIAN_TEXT": "text"
+  }
+ },
+ "JumpCard": {
+  "props": {
+   "rank": "html",
+   "rank_cls": "attr_raw"
+  }
+ },
+ "JumpCardJump": {
+  "props": {
+   "COST_SLUG": "text",
+   "added_at": "text",
+   "added_day": "text",
+   "card_title": "text",
+   "cat_tag_html": "html",
+   "category": "text",
+   "data_verified": "attr_raw",
+   "deal_id": "attr_raw",
+   "end": "text",
+   "icon": "html",
+   "meta_zh": "text",
+   "rank_html": "html",
+   "thumb_html": "html",
+   "title_zh": "text",
+   "value_expected": "attr_raw"
+  }
+ },
+ "JumpCardJumpCat": {
+  "props": {
+   "cat_label": "html"
+  }
+ },
+ "JumpCardJumpTag": {
+  "props": {
+   "cat_label": "html"
+  }
+ },
+ "JumpCardJumpThumb": {
+  "props": {
+   "fav_html": "html",
+   "tag_html": "html"
+  }
+ },
+ "LbButton": {
+  "props": {
+   "icon_html": "html",
+   "label": "text",
+   "lb_button_lb_note": "html"
+  }
+ },
+ "LbButtonLbBtn": {
+  "props": {
+   "inner": "html"
+  }
+ },
+ "LbButtonLbBtn2": {
+  "props": {
+   "inner": "html",
+   "url": "text"
+  }
+ },
+ "LbButtonLbNote": {
+  "props": {
+   "note": "text"
+  }
+ },
+ "LegalA": {
+  "props": {
+   "U": "text",
+   "legal_path": "text"
+  }
+ },
+ "LegalFooterA": {
+  "props": {
+   "legal_path": "text",
+   "links_nav": "text"
+  }
+ },
+ "LegalFooterA2": {
+  "props": {
+   "U": "text",
+   "legal_path": "text"
+  }
+ },
+ "LegalFooterFootCookie": {
+  "props": {
+   "attrs": "spread",
+   "ui_cookie_settings": "text"
+  }
+ },
+ "LegalFooterFootLegal": {
+  "props": {
+   "attrs": "spread",
+   "links": "html",
+   "tail": "html"
+  }
+ },
+ "LegalFooterFootLegalSep": {
+  "props": {}
+ },
+ "LegalPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "HREFLANG_ZH": "attr_raw",
+   "OG_IMAGE_VER": "attr_raw",
+   "SITE_URL": "attr_raw",
+   "SITE_URL_2": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "adsense_head": "html",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "canon": "attr_raw",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "content": "attr_raw",
+   "content_2": "attr_raw",
+   "data_lang": "attr_raw",
+   "desc": "text",
+   "dp_float_html": "html",
+   "dp_guides_pill": "html",
+   "h1": "text",
+   "home": "attr_raw",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "lang": "attr_raw",
+   "lead": "text",
+   "legal_as": "html",
+   "legal_footer": "html",
+   "og_image": "attr_raw",
+   "script": "raw",
+   "sections": "html",
+   "security_meta": "html",
+   "site_name": "attr_raw",
+   "sprite_svg": "html",
+   "title": "text",
+   "ui_dp_back": "html",
+   "ui_dp_crumb_home": "html",
+   "ui_foot_brand": "html",
+   "ui_legal_nav_aria": "text",
+   "ui_legal_updated": "html",
+   "vector_defs": "html"
+  }
+ },
+ "LinkbioPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "HREFLANG_ZH": "attr_raw",
+   "LB_CSS": "html",
+   "OG_IMAGE_VER": "attr_raw",
+   "SITE_URL": "attr_raw",
+   "SITE_URL_2": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "adsense_head": "html",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "asset_ver_3": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "buttons": "html",
+   "canon": "attr_raw",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "content": "attr_raw",
+   "content_2": "attr_raw",
+   "data_lang": "attr_raw",
+   "desc": "text",
+   "dp_float_html": "html",
+   "dp_guides_pill": "html",
+   "home": "attr_raw",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "lang": "attr_raw",
+   "lead": "text",
+   "legal_footer": "html",
+   "logo_alt": "text",
+   "name": "text",
+   "og_image": "attr_raw",
+   "script": "raw",
+   "security_meta": "html",
+   "site_name": "attr_raw",
+   "sprite_svg": "html",
+   "title": "text",
+   "ui_foot_brand": "html",
+   "vector_defs": "html"
+  }
+ },
+ "LinksCardFlCard": {
+  "props": {
+   "desc": "text",
+   "display": "text",
+   "logo": "text",
+   "monogram": "html",
+   "name": "text",
+   "tag": "text",
+   "url": "text"
+  }
+ },
+ "LinksDd": {
+  "props": {
+   "val": "text"
+  }
+ },
+ "LinksDd2": {
+  "props": {
+   "cls": "attr_raw",
+   "val": "text"
+  }
+ },
+ "LinksDt": {
+  "props": {
+   "label": "text",
+   "links_dd2": "html"
+  }
+ },
+ "LinksFieldFlF": {
+  "props": {
+   "ctl": "html",
+   "fid": "attr_raw",
+   "hints": "text",
+   "labels": "text"
+  }
+ },
+ "LinksFieldInput": {
+  "props": {
+   "fid": "attr_raw",
+   "maxlen": "attr_raw",
+   "phs": "text"
+  }
+ },
+ "LinksFieldTextarea": {
+  "props": {
+   "fid": "attr_raw",
+   "maxlen": "attr_raw",
+   "phs": "text"
+  }
+ },
+ "LinksLi": {
+  "props": {
+   "step": "text"
+  }
+ },
+ "LinksPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "DP_FAV_JS": "html",
+   "HREFLANG_ZH": "attr_raw",
+   "LINKS_CSS": "html",
+   "OG_IMAGE_VER": "attr_raw",
+   "SITE_URL": "attr_raw",
+   "SITE_URL_2": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "adsense_head": "html",
+   "apply_btn": "text",
+   "apply_h": "text",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "asset_ver_3": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "canon": "attr_raw",
+   "cards": "html",
+   "close": "text",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "content": "attr_raw",
+   "content_2": "attr_raw",
+   "copy_attr": "attr_raw",
+   "copy_btn": "text",
+   "copy_done": "text",
+   "copy_manual": "text",
+   "count_line": "text",
+   "data_lang": "attr_raw",
+   "desc": "text",
+   "dp_float_html": "html",
+   "dp_guides_pill": "html",
+   "empty_desc": "text",
+   "empty_name": "text",
+   "fields": "html",
+   "form_js": "html",
+   "h1": "text",
+   "home": "attr_raw",
+   "icp_footer": "html",
+   "isoformat": "attr_raw",
+   "lang": "attr_raw",
+   "lead": "text",
+   "legal_footer": "html",
+   "links_lis": "html",
+   "list_h": "text",
+   "og_image": "attr_raw",
+   "own": "html",
+   "script": "raw",
+   "script_2": "raw",
+   "security_meta": "html",
+   "send": "text",
+   "site_name": "attr_raw",
+   "site_name_2": "text",
+   "sprite_svg": "html",
+   "title": "text",
+   "ui_dp_crumb_home": "html",
+   "ui_foot_brand": "html",
+   "vector_defs": "html"
+  }
+ },
+ "ModuleModule": {
+  "props": {
+   "anchor": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "attrs_3": "spread",
+   "attrs_4": "spread",
+   "attrs_5": "spread",
+   "cards": "html",
+   "class_": "attr_raw",
+   "head_html": "html",
+   "pages": "html",
+   "peek_cls": "attr_raw",
+   "per_page": "attr_raw",
+   "per_page_lg": "attr_raw",
+   "tail": "html",
+   "ui_mod_empty": "html"
+  }
+ },
+ "ModuleModuleDesc": {
+  "props": {
+   "x": "html"
+  }
+ },
+ "ModuleModuleHead": {
+  "props": {
+   "badge_n": "attr_raw",
+   "badge_n_2": "html",
+   "desc_html": "html",
+   "icon": "html",
+   "x": "html"
+  }
+ },
+ "ModuleSeeAll": {
+  "props": {
+   "ap": "text",
+   "attrs": "spread",
+   "ui_archive_see_all": "html"
+  }
+ },
+ "ModuleSeeAll2": {
+  "props": {
+   "ap": "text",
+   "attrs": "spread",
+   "ui_see_all_n": "html"
+  }
+ },
+ "ModuleSeeAll3": {
+  "props": {
+   "attrs": "spread",
+   "cat_path": "text",
+   "ui_see_all_n": "html"
+  }
+ },
+ "ModuleSeeAll4": {
+  "props": {
+   "attrs": "spread",
+   "cat_path": "text",
+   "ui_see_all_n": "html"
+  }
+ },
+ "NotFoundFootBrand": {
+  "props": {
+   "icp_footer": "html",
+   "legal_footer": "html",
+   "ui_foot_brand": "html"
+  }
+ },
+ "NotFoundNfChip": {
+  "props": {
+   "cat_path": "text",
+   "cat_path_2": "text",
+   "en_lbl": "text",
+   "zh": "text"
+  }
+ },
+ "NotFoundPage": {
+  "props": {
+   "CONSENT_REQUIRED": "attr_raw",
+   "OG_IMAGE": "attr_raw",
+   "OG_IMAGE_VER": "attr_raw",
+   "SITE_URL": "attr_raw",
+   "SITE_WEB_NAME": "attr_raw",
+   "asset_ver": "attr_raw",
+   "asset_ver_2": "attr_raw",
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "cf_analytics_head": "html",
+   "chips": "html",
+   "consent_css_link": "html",
+   "consent_js": "html",
+   "content": "text",
+   "dp_back": "text",
+   "en_brand_aria": "text",
+   "en_foot": "html",
+   "guides_icon": "html",
+   "icon": "html",
+   "icp_footer": "html",
+   "legal_footer": "html",
+   "mod_archive": "text",
+   "nf_head_script": "html",
+   "nf_script": "html",
+   "script": "raw",
+   "security_meta": "html",
+   "sprite_svg": "html",
+   "top_guides": "text",
+   "top_guides_2": "text",
+   "top_guides_aria": "text",
+   "top_guides_aria_2": "text",
+   "top_guides_short": "text",
+   "top_guides_short_2": "text",
+   "ui_dp_back": "html",
+   "ui_foot_brand": "html",
+   "v": "text",
+   "v_2": "text",
+   "v_3": "text",
+   "v_4": "text"
+  }
+ },
+ "NotFoundScript": {
+  "props": {
+   "script": "raw"
+  }
+ },
+ "NotFoundScript2": {
+  "props": {
+   "script": "raw"
+  }
+ },
+ "PeriodBlockCell": {
+  "props": {
+   "cls": "attr_raw",
+   "value": "text"
+  }
+ },
+ "PeriodBlockPd": {
+  "props": {
+   "cs": "html"
+  }
+ },
+ "PeriodBlockPdTo": {
+  "props": {
+   "to_txt": "text"
+  }
+ },
+ "PlatBadgesDpPlat": {
+  "props": {
+   "key": "attr_raw",
+   "text": "text"
+  },
+  "use_props": [
+   "key"
+  ]
+ },
+ "PlatBadgesDpPlat2": {
+  "props": {
+   "key": "attr_raw",
+   "label": "attr_raw"
+  },
+  "use_props": [
+   "key"
+  ]
+ },
+ "ProseDpList": {
+  "props": {
+   "class_": "attr_raw",
+   "lis": "html"
+  }
+ },
+ "ProseLi": {
+  "props": {
+   "bold_amounts": "html"
+  }
+ },
+ "ProseP": {
+  "props": {
+   "attrs": "spread",
+   "text": "text"
+  }
+ },
+ "RedirectPage": {
+  "props": {
+   "lang": "attr_raw",
+   "security_meta": "html",
+   "target": "text",
+   "text": "html"
+  }
+ },
+ "RegionValueRgCode": {
+  "props": {
+   "code": "text"
+  }
+ },
+ "RegionValueRgNote": {
+  "props": {
+   "note": "text"
+  }
+ },
+ "SecDpSec": {
+  "props": {
+   "attrs": "spread",
+   "sec": "text",
+   "sec_ps": "html"
+  }
+ },
+ "SecP": {
+  "props": {
+   "para": "text"
+  }
+ },
+ "SecurityMetaMeta": {
+  "props": {
+   "SECURITY_CSP": "attr_raw"
+  }
+ },
+ "SendBadgeSvg": {
+  "props": {
+   "cls": "attr_raw"
+  }
+ },
+ "ShotsFigcaption": {
+  "props": {
+   "cap": "text"
+  }
+ },
+ "ShotsGdFig": {
+  "props": {
+   "alt": "text",
+   "attrs": "spread",
+   "cap_html": "html",
+   "src": "text"
+  }
+ },
+ "Sprite": {
+  "props": {
+   "keys": "data"
+  }
+ },
+ "TelegramSvgSvg": {
+  "props": {
+   "cls": "attr_raw"
+  }
+ },
+ "TgLogoSvgTopTgI": {
+  "props": {
+   "gid": "attr_raw"
+  }
+ },
+ "TopHomeTopGuides": {
+  "props": {
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "href": "attr_raw",
+   "label": "text"
+  }
+ },
+ "TopSearchBtnSearchBtn": {
+  "props": {
+   "aria": "text",
+   "btn_id": "attr_raw",
+   "icon": "html",
+   "text": "text"
+  }
+ },
+ "TopTgTopTg": {
+  "props": {
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "community_icon_svg": "html",
+   "href": "attr_raw"
+  }
+ },
+ "TotopToTop": {
+  "props": {
+   "attrs": "spread",
+   "icon": "html",
+   "script": "raw"
+  }
+ },
+ "UrlCopyButtonButton": {
+  "props": {
+   "attrs": "spread",
+   "attrs_2": "spread",
+   "classes": "attr_raw",
+   "icon": "html",
+   "payload": "text",
+   "shown": "text"
+  }
+ },
+ "ValueTokensDvalT": {
+  "props": {
+   "b": "text"
+  }
+ },
+ "VectorDefsVdefs": {
+  "props": {}
+ },
+ "VoteBarVoteBar": {
+  "props": {
+   "deal_id": "text",
+   "down_aria": "attr_raw",
+   "up_aria": "attr_raw"
+  }
+ }
+}

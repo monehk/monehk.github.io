@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_deal_page(): 一条优惠的完整独立页：头部要点 + 全部字段 + 官方/原帖入口 + 同类内链。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li><a class="gd-link-card is-mini" href={`/${p.deal_path}`}><span class="gd-link-b"><H n={p.rel_kick_html} /><span class="gd-link-t">{p.rel_title}</span></span><H n={p.icon} /></a></li>

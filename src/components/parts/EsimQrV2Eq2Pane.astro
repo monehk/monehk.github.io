@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py esim_qr_html_v2(): 指南页里的完整工具（2026-12-09 站长新设计）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="eq2-pane" data-pane="plain" hidden><div class="eq2-step"><span class="eq2-n">1</span><h3 class="eq2-step-t">{p.step_plain}</h3></div><H n={p.box} /><div class="eq2-row"><p class="eq2-hint" data-hint="plain" role="status" aria-live="polite"></p><span class="eq2-tools"><button type="button" class="eq2-mini-btn" data-act="clear2">{p.clear}</button></span></div><div class="eq2-meta"><H n={p.F} /><div class="eq2-f is-swatches"><span>{p.themes}</span><div class="eq2-themes" data-themes></div></div></div><label class="eq2-chk"><input type="checkbox" data-f="pline"><span>{p.pline}</span></label><button type="button" class="eq2-go" data-act="go" disabled><H n={p.eq2_ico} /><span>{p.v2_go}</span></button></div>

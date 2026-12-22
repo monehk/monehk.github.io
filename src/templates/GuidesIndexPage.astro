@@ -1,5 +1,6 @@
 ---
 // Generated from scripts/build_site.py page template, then maintained here.
+import H from '../components/H.astro';
 const { m } = Astro.props;
 const RAW = [
 "<style>.gi-filter{display:none}</style>"
@@ -10,15 +11,15 @@ const RAW = [
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<Fragment set:html={m.security_meta} />
-<Fragment set:html={m.JS_CLASS_JS} />
-<title><Fragment set:html={m.seo_title} /></title>
+<H n={m.security_meta} />
+<H n={m.JS_CLASS_JS} />
+<title><H n={m.seo_title} /></title>
 <meta name="description" content={m.description}>
 <meta name="author" content={m.author}>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#FAF4EC">
 <link rel="canonical" href={m.canonical}>
-<Fragment set:html={m.gi_alt_links} />
+<H n={m.gi_alt_links} />
 <meta property="og:type" content="website">
 <meta property="og:site_name" content={m.og_site_name}>
 <meta property="og:locale" content={m.og_locale}>
@@ -45,15 +46,15 @@ const RAW = [
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="stylesheet" href={m.style_css}>
 <link rel="stylesheet" href={m.detail_css}>
-<Fragment set:html={m.consent_css_link} />
+<H n={m.consent_css_link} />
 <noscript><Fragment set:html={RAW[0]} /></noscript>
 
-<script type="application/ld+json" is:inline set:html={m.jsonld}></script>
-<Fragment set:html={m.adsense_head} />
+<script type="application/ld+json" is:inline set:html={m.jsonld.$r}></script>
+<H n={m.adsense_head} />
 </head>
 <body class="dp cat gd gd-ix">
 
-<Fragment set:html={m.sprite_svg} />
+<H n={m.sprite_svg} />
 
 <header class="topbar">
   <div class="shell topbar-in">
@@ -65,46 +66,46 @@ const RAW = [
       </picture>
     </a>
   </div>
-  <div class="top-right"><Fragment set:html={m.top_tg_html} /><Fragment set:html={m.gi_btn} /><Fragment set:html={m.top_home_html} /></div>
+  <div class="top-right"><H n={m.top_tg_html} /><H n={m.gi_btn} /><H n={m.top_home_html} /></div>
 </header>
-<Fragment set:html={m.float_html} />
+<H n={m.float_html} />
 
 <main id="top">
   <div class="shell dp-wrap">
     <nav class="dp-crumbs" {...m.crumb_attrs}>
-      <a href={m.href_home}><Fragment set:html={m.ui_dp_crumb_home} /></a>
+      <a href={m.href_home}><H n={m.ui_dp_crumb_home} /></a>
       <span class="dp-sep" aria-hidden="true">/</span>
-      <span class="dp-cur"><Fragment set:html={m.ui_gi_crumb} /></span>
+      <span class="dp-cur"><H n={m.ui_gi_crumb} /></span>
     </nav>
 
     <header class="gd-head gd-ix-head">
-      <h1 class="gd-h1"><Fragment set:html={m.h1} /></h1>
-      <p class="gd-lead"><Fragment set:html={m.lead} /></p>
-      <Fragment set:html={m.gi_filter} />
+      <h1 class="gd-h1"><H n={m.h1} /></h1>
+      <p class="gd-lead"><H n={m.lead} /></p>
+      <H n={m.gi_filter} />
     </header>
 
     <ul class="gd-ix-list" id="gi-list" {...m.attrs_al_U_gi_aria}>
-      <Fragment set:html={m.cards_html} />
+      <H n={m.cards_html} />
     </ul>
-    <ul class="gd-ix-list" id="gi-flt" {...m.attrs_al_U_gi_aria} hidden></ul><Fragment set:html={m.gi_ads_tpl} />
-    <Fragment set:html={m.pager} />
+    <ul class="gd-ix-list" id="gi-flt" {...m.attrs_al_U_gi_aria} hidden></ul><H n={m.gi_ads_tpl} />
+    <H n={m.pager} />
 
     <nav class="gd-cta" aria-label={m.aria_label_e_ui_cat_aria}>
-      <a href={m.archive_href}><Fragment set:html={m.archive_icon} /><Fragment set:html={m.ui_gi_cta_archive} /></a>
+      <a href={m.archive_href}><H n={m.archive_icon} /><H n={m.ui_gi_cta_archive} /></a>
     </nav>
   </div>
 </main>
 
 <footer>
   <div class="shell foot-line">
-    <span class="foot-brand"><Fragment set:html={m.ui_foot_brand} /></span>
-    <Fragment set:html={m.legal_footer} />
-    <Fragment set:html={m.icp_footer} />
+    <span class="foot-brand"><H n={m.ui_foot_brand} /></span>
+    <H n={m.legal_footer} />
+    <H n={m.icp_footer} />
   </div>
 </footer>
 
-<Fragment set:html={m.gi_modal} />
-<Fragment set:html={m.gi_filter_js} />
-<Fragment set:html={m.consent_js} />
+<H n={m.gi_modal} />
+<H n={m.gi_filter_js} />
+<H n={m.consent_js} />
 </body>
-</html>
+</html>{"\n"}

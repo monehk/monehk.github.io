@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py gi_pager(): 底部翻页：‹ 1 2 3 … N ›；首尾、当前页前后各一页，其余收成省略号。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="gd-pg-n is-cur" aria-current="page"><H n={p.n_} /></span>

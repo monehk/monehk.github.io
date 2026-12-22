@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py render_country()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<section class="dp-sec"><h2>Country plans, if the trip stays in one place</h2><p>A global pack is only worth it when the route crosses borders: per gigabyte it costs more than a country plan, and a country page usually has a cheaper fit for one destination.</p><ul class="cat-list"><H n={p.c_items} /></ul><H n={p.esim_country_cmp_note} /><H n={p.hub_note} /></section>

@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py top_tg_html(): 页头「社区」圆钮：站里自己的对话气泡图标（2026-12-12 点单换掉 Telegram 纸飞机）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="top-tg" href={p.href} {...p.attrs} {...p.attrs_2}><H n={p.community_icon_svg} /></a>

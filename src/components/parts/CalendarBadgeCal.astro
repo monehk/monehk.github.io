@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py calendar_badge(): 迷你日历小标：日历框里直接印数字（参考 Jun 的日历 App 图标）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<svg class="cal" viewBox="0 0 15 16" aria-hidden="true" focusable="false"><rect x="1.1" y="2.6" width="12.8" height="12.4" rx="2.6" fill="#FFFDF9" stroke={p.ink} stroke-width="1.2"/><path d="M1.1 5.2a2.6 2.6 0 0 1 2.6-2.6h7.6a2.6 2.6 0 0 1 2.6 2.6v1.1H1.1z" fill={p.head}/><rect x="4.1" y="1" width="1.5" height="2.9" rx=".75" fill={p.ink}/><rect x="9.4" y="1" width="1.5" height="2.9" rx=".75" fill={p.ink}/><text x="7.5" y="13.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="7" font-weight="700" fill={p.ink}><H n={p.num} /></text></svg>

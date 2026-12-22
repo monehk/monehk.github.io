@@ -1,0 +1,33 @@
+---
+// Filled by scripts/build_site.py main.render_page(): 整页渲染：先定语言，rail / 热榜 / 分区 / 搜索索引 / head 全部只出这一页的语言。
+import H from '../H.astro';
+const p = Astro.props;
+---
+{"\n      "}<div class="hot-board" id="hot" data-hot-board>
+        <div class="hot-tabs-mobile" role="tablist" {...p.attrs}>
+          <H n={p.hot_tab} />
+          <H n={p.hot_tab_2} />
+          <H n={p.closing_tab} />
+          <H n={p.hot_tab_3} />
+        </div>
+        <div class="hot-panel hot-panel-main">
+          <div class="hot-tablist" role="tablist">
+            <H n={p.hot_tab_4} />
+            <H n={p.hot_tab_5} />
+          </div>
+          <div class="hot-panel-body" data-panel-body>
+            <H n={p.fresh} />
+            <H n={p.rank} />
+          </div>
+        </div>
+        <div class="hot-panel hot-panel-alt">
+          <div class="hot-tablist" role="tablist">
+            <H n={p.closing_tab_2} />
+            <H n={p.hot_tab_6} />
+          </div>
+          <div class="hot-panel-body" data-panel-body>
+            <H n={p.closing} />
+            <H n={p.lottery} />
+          </div>
+        </div>
+      </div>

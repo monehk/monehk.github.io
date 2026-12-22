@@ -1,0 +1,18 @@
+---
+// Renders a view-model tree exported by scripts/view.py:
+//   string           → verbatim (already-escaped text between fragments, from the old f-strings)
+//   [ … ]            → each item in order
+//   { $r: "…" }      → verbatim text (inline <script>, ad / consent code, author-written guide HTML)
+//   { $: "Name", … } → component src/components/parts/Name.astro with the remaining keys as props
+const mods = import.meta.glob('./parts/*.astro', { eager: true }) as Record<string, { default: any }>;
+const C: Record<string, any> = {};
+for (const [k, v] of Object.entries(mods)) C[k.slice('./parts/'.length, -'.astro'.length)] = v.default;
+const { n } = Astro.props;
+const Comp = n && typeof n === 'object' && !Array.isArray(n) && n.$ ? C[n.$] : null;
+if (n && typeof n === 'object' && !Array.isArray(n) && n.$ && !Comp) throw new Error(`unknown component ${n.$}`);
+---
+{n == null || n === '' ? null
+  : typeof n === 'string' ? <Fragment set:html={n} />
+  : Array.isArray(n) ? n.map((x) => (typeof x === 'string' ? <Fragment set:html={x} /> : <Astro.self n={x} />))
+  : n.$r !== undefined ? <Fragment set:html={n.$r} />
+  : <Comp {...n} />}

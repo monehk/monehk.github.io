@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py _gd_block_html(): 文章式指南的一个内容块：段落 / 结论表 / 步骤 / 客服对话 / 提醒 / 要点 / 站内链接。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="gd-sponsor"><a class="gd-sponsor-btn" href={p.sp_href} target="_blank" rel="sponsored noopener noreferrer">{p.gd}<H n={p.icon} /></a><p class="gd-sponsor-note"><span class="gd-sponsor-tag">{p.tag}</span>{p.note}</p></div>

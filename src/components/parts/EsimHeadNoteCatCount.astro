@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py head_note()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="cat-count"><H n={p.brands} /> providers · <H n={p.plans} /> plans</span><span class="cat-dot" aria-hidden="true">·</span><span>Prices read <H n={p.day} /></span><span class="cat-dot" aria-hidden="true">·</span><span>USD per plan</span><H n={p.x} />

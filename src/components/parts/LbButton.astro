@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py lb_button(): 一个竖排大按钮：有 url 的是新标签打开的直链，没有 url 的是虚线占位灰钮。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<H n={p.icon_html} /><span class="lb-t">{p.label}</span><H n={p.lb_button_lb_note} />

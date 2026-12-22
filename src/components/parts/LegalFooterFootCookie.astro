@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py legal_footer(): 页脚那一行极简文字链接（首页 / 分类页 / 详情页 / 合规页 / 指南页共用）。
+const p = Astro.props;
+---
+<button class="foot-cookie" type="button" data-consent-open {...p.attrs}>{p.ui_cookie_settings}</button>

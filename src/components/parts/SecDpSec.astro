@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_legal_page._sec_html()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<section class="dp-sec"{...p.attrs}><h2>{p.sec}</h2><H n={p.sec_ps} /></section>

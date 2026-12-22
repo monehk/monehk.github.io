@@ -1,0 +1,24 @@
+---
+// Every page of the site except /404.html: one model per route (scripts/build_site.py → build/astro/models/).
+//   kind HomePage / CategoryPage / DealPage / GuidesIndexPage / GuidePage → src/templates/<kind>.astro
+//   kind Tree → the whole page is a component tree (archive, legal, links, /i/, redirect stubs)
+//   kind Frag → HTML fragments that are not pages (home card details → data/details/*.json), delimited by comments
+import H from '../components/H.astro';
+import HomePage from '../templates/HomePage.astro';
+import CategoryPage from '../templates/CategoryPage.astro';
+import DealPage from '../templates/DealPage.astro';
+import GuidesIndexPage from '../templates/GuidesIndexPage.astro';
+import GuidePage from '../templates/GuidePage.astro';
+import { all, load } from '../lib/models';
+
+export function getStaticPaths() {
+  return all()
+    .filter((p) => p.out !== '404.html')
+    .map((p) => ({ params: { route: p.route || undefined }, props: { file: p.file } }));
+}
+const model = load(Astro.props.file);
+const T = ({ HomePage, CategoryPage, DealPage, GuidesIndexPage, GuidePage } as Record<string, any>)[model.kind];
+---
+{model.kind === 'Tree' ? <H n={model.t} />
+  : model.kind === 'Frag' ? model.items.map(([k, t]: [string, any]) => <><Fragment set:html={`<!--clmow-frag:${k}-->`} /><H n={t} /><Fragment set:html={'<!--/clmow-frag-->'} /></>)
+  : <T m={model.m} />}

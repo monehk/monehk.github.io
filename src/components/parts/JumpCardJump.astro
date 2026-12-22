@@ -1,0 +1,18 @@
+---
+// Filled by scripts/build_site.py jump_card(): 精简跳转卡：点一下滚到 #deal-<id> 并展开，详情只存一份。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="jump" href={`#deal-${p.deal_id}`} data-jump={`deal-${p.deal_id}`}
+    data-cat={p.category} data-cost={p.COST_SLUG}
+    data-verified={p.data_verified} data-end={p.end}
+    data-added={p.added_day} data-added-at={p.added_at}
+    data-val-exp={p.value_expected} data-key={p.deal_id}>
+      <H n={p.rank_html} />
+      <H n={p.thumb_html} />
+      <span class="jump-main">
+        <span class="jump-title" data-full-title={p.title_zh}>{p.card_title}</span>
+        <span class="jump-sub"><H n={p.cat_tag_html} /><span class="jump-meta">{p.meta_zh}</span></span>
+      </span>
+      <H n={p.icon} />
+    </a>

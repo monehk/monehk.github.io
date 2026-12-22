@@ -1,0 +1,78 @@
+---
+// Filled by scripts/esim_pages.py render_hub()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-today={p.isoformat} data-consent-required={p.CONSENT_REQUIRED}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<H n={p.security_meta} />
+<title><H n={p.E} /></title>
+<meta name="description" content={p.E_2}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={p.url}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={p.SITE_WEB_NAME}>
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content={p.E_3}>
+<meta property="og:description" content={p.E_2}>
+<meta property="og:url" content={p.url}>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={`/assets/css/style.min.css?v=${p.asset_ver}`}>
+<link rel="stylesheet" href={`/assets/css/detail.min.css?v=${p.asset_ver_2}`}>
+<link rel="stylesheet" href={`/assets/css/esim-cmp.css?v=${p.asset_ver_3}`}>
+<H n={p.consent_css_link} />
+<H n={p.script} />
+<H n={p.adsense_head} />
+</head>
+<body class="dp esim-cmp">
+<H n={p.sprite_svg} />
+<H n={p.vector_defs} />
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href="/en/" aria-label="CLMOW home">
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top"><H n={p.dp_guides_pill} /></div>
+  </div>
+</header>
+<H n={p.totop_html} />
+<main id="top">
+<div class="shell dp-wrap">
+<nav class="dp-crumbs" aria-label="Breadcrumb">
+<a href="/en/">Home</a><span class="dp-sep" aria-hidden="true">/</span><span class="dp-cur">eSIM price guide</span>
+</nav>
+<header class="cat-head">
+<h1 class="cat-h1">eSIM prices by country and region</h1>
+<p class="cat-meta"><span><H n={p.len} /> page<H n={p.value} /></span><span class="cat-dot" aria-hidden="true">·</span><span>USD per plan</span></p>
+</header>
+<p class="cat-lead">Pick a country, or a global plan if the trip crosses borders. Each page lists the plans we could verify on the providers' own pages, cheapest per GB first, plus the unlimited speed caps and the code deals running today.</p>
+<H n={p.esim_hub_dp_sec} />
+<section class="dp-sec">
+<h2>Countries</h2>
+<ul class="cat-list"><H n={p.body} /></ul>
+</section>
+</div>
+</main>
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><H n={p.ui_foot_brand} /></span>
+    <H n={p.legal_footer} />
+    <H n={p.icp_footer} />
+  </div>
+</footer>
+<H n={p.consent_js} />
+</body>
+</html>{"\n"}

@@ -41,8 +41,12 @@ data/votes_snapshot.json # 赞 / 踩票数快照（GAS 定时导出；build_site
 scripts/common.py          # 共用常量与函数（北京时间、类别、状态、value_expected）
 scripts/i18n.py            # 界面文案的中英对照表、类别 / 门槛英文标签、英文日期格式
 scripts/maintain_deals.py  # 去重、状态标记、归档、meta 与 sitemap（索引 + 分片，含 /en/ 与 hreflang）
-scripts/build_site.py      # 由 deals.json + deals_en.json 算出首页 / 详情页 / 分类页 / 指南页的页面模型并调用 Astro 出页（src/templates/），其余页面直接生成，并重建 sitemap.xml（索引）+ sitemap-N.xml（分片），精简诊断版 sitemap-plain.xml 只写 reports/
-src/templates/*.astro      # 五类页面的 Astro 模板（2026-12-23 起）；src/pages/ 是路由，src/lib/models.ts 读 build/astro/models/
+scripts/build_site.py      # 由 deals.json + deals_en.json 算出全站页面的视图模型（排序 / 打分 / 文案 / 校验），调用 Astro 出全部 HTML，并重建 sitemap.xml（索引）+ sitemap-N.xml（分片），精简诊断版 sitemap-plain.xml 只写 reports/
+scripts/view.py            # 视图模型节点：H(组件, 属性…) / R(原文) → 纯 JSON 树（给 Astro）
+src/templates/*.astro      # 五类页面（首页 / 分类 / 详情 / 指南合集 / 指南文章）的 Astro 外壳
+src/components/parts/*.astro # 其余全部版式（卡片、分区、指南块、页脚……与归档 / 合规 / 友链 / 404 / 跳转 / eSIM 页整页），_meta.json 记每个属性的种类
+src/components/H.astro     # 渲染视图模型树；icons.json 是图标 sprite 的图形
+src/pages/                 # 路由：[...route].astro（全部页面）+ 404.astro；src/lib/models.ts 读 build/astro/models/
 scripts/assemble_site.py   # 构建后把站点收集到 dist/（GitHub Actions 部署用）
 scripts/compare_builds.py  # 两次构建逐文件对比（HTML token 级 / JSON 结构 / 其余字节）
 scripts/check_schema.py    # 结构化数据体检：每段 ld+json 必须合法 JSON，Offer（价格 / 币种 / 日期格式、validFrom ≤ priceValidUntil）/ HowTo 字段齐全（构建时自动跑，也可单独跑）
@@ -205,6 +209,8 @@ CLS **0**、零横向溢出、展开 / 复制 / 赞踩 / 浮层全部正常；�
 - **明黄发送徽标**（`send_badge()`，40×40）：`#FEE500` 正圆 + `#191919` 折角纸飞机，路径原样保留。
   它就是 `#sd-send` 按钮的脸：按钮仍 34×34、`background:none`，SVG 30×30 居中，禁用态靠 `opacity`/`grayscale`，点击热区与提交中态不变。
 
+图形本身（2026-12-23 起）：sprite 里的 symbol 在 `src/components/icons.json`（每枚的设计说明在 `note`），渐变在 `src/components/parts/VectorDefsVdefs.astro`，发送徽标在 `SendBadgeSvg.astro`。
+
 **渐变必须放在 `.vdefs`**：蓝盾与沙漏的 symbol 在 `display:none` 的精灵里，Chrome/Android 下
 `<use>` 的 `url(#id)` 会失效（跟页头精灵那张白脸同源）。所以渐变单独放一个 `position:absolute;width:0;height:0`
 的可见 `<svg class="vdefs">`（`vector_defs()`，每页一次），既不复重复也不占位、不影响 CLS。
@@ -307,16 +313,29 @@ python3 scripts/build_site.py       # 再生成中英两个页面（会顺便把
 
 ### Astro 页面层（2026-12-23 起）
 
-- **五类页面的版式在 Astro 里**：首页（`/`、`/en/`）、分类页（`/category/<slug>/`）、详情页（`/d/<id>/`）、
-  指南合集页（`/guides/` 及 `/guides/page/<n>/`）、指南文章页（`/guides/<slug>/`），中英各一套，
-  模板是 `src/templates/{HomePage,CategoryPage,DealPage,GuidesIndexPage,GuidePage}.astro`，路由在 `src/pages/`（`getStaticPaths` 批量出页）。
-- **Python 只算数据**：`build_site.py` 的 `render_*` 返回「页面模型」（模板里每个 `{m.xxx}` 位置的值：排序、打分、相关推荐、
-  JSON-LD、带 `?v=` 内容哈希的资源地址、hreflang、分页、卡片片段等），`emit_page()` 写到 `build/astro/models/`；
-  全部页面登记完后 `render_astro_pages()` 跑一次 `astro build`，把 HTML 按原路径写回，之后 `check_en_pages` /
+- **全站 HTML 都由 Astro 出（同日完成全量移植）**：五类页面（首页、分类页、详情页、指南合集页、指南文章页，中英各一套）的外壳是
+  `src/templates/{HomePage,CategoryPage,DealPage,GuidesIndexPage,GuidePage}.astro`；其余所有版式都在 `src/components/parts/`：
+  卡片（`CardArticle` / `CardDetailBody` / `JumpCard*`）、首页分区（`Module*`、`HomeHotBoard`）、分类页（`Category*`、`CatRow*`）、
+  详情页（`Deal*`、`DpWhen*`、`PeriodBlock*`、`PlatBadges*`、`VoteBar*`）、指南正文块（`GdBlock*`、`GdToc*`、`GameToc*`、`Guide*`）、
+  指南合集（`Gi*`、`GuidesIndex*`）、eSIM 二维码工具（`EsimQr*`）、页脚 / 顶栏（`LegalFooter*`、`IcpFooter*`、`DpGuidesPill*`、`TopTg*`……）、
+  图标（`IconI`、`Icon3dIc3d`、`Sprite` + `src/components/icons.json`），以及整页组件 `ArchivePage`、`LegalPage`、`LinksPage`、`LinkbioPage`、
+  `NotFoundPage`、`RedirectPage`、`EsimCountryPage` / `EsimDurationPage` / `EsimHubPage`。组件名 = 填数据的 Python 函数 + 根元素 class，
+  文件头注释写着来源函数。路由只有 `src/pages/[...route].astro`（按模型的 kind 选模板 / 组件树）与 `src/pages/404.astro`。
+- **Python 只出数据**：`build_site.py` / `esim_pages.py` 里每段版式都换成 `H("组件名", 属性=值…)`（`scripts/view.py`），
+  它返回占位串，原有的拼接 / join / 条件逻辑照旧；`emit_page()` / `emit_tree()` 落盘前把占位串还原成纯 JSON 树写到 `build/astro/models/`，
+  `src/components/H.astro` 按树渲染。每个属性的种类记在 `src/components/parts/_meta.json`：`text`（原来的 `{e(x)}`，交给 Astro 转义）、
+  `html`（子树）、`attr_e` / `attr_raw`（属性值）、`spread`（属性表，`al()` / `tt()` 直接返回 `{名: 值}`）、`raw`（整段 `<script>` / `<style>` 原文）、`data`。
+  全部页面登记完后 `render_astro_pages()` 跑一次 `astro build`，把 HTML 按原路径写回（`404.html` 在根目录），之后 `check_en_pages` /
   `check_descriptions` / `check_page_descriptions` / JSON-LD 体检 / `check_schema.py` / `check_titles.py` / `check_brand_titles.py` 照旧读这些文件，失败照旧不换入。
-- 其余页面（归档、合规页、/links/、/i/、404、跳转占位页）、sitemap、搜索索引、`data/details/`、`data/guides.<lang>.json` 仍由 Python 直接写出。
-- 模板里所有 `<script>` / `<style>` 都按原文 `set:html` / `is:inline` 输出，`compressHTML: false`，Astro 不打包、不改写站内脚本；
-  广告屏蔽守卫与 Cookie 同意逻辑与以前逐字相同（AdSense 仍关闭）。
+  html 位置的字符串若还带标签，构建日志会打「Astro 迁移体检」并写 `reports/view-audit.txt`（应为零）。
+- **首页卡片详情**（`data/details/<lang>-<cat>.json`）：`cut_home_details()` 把卡片的详情子树切出来，`render_fragments()` 先单独跑一次小的
+  astro build 渲染成 HTML 片段再写 JSON（内容哈希进首页 `data-details`）。片段由 Astro 渲染，所以与 Python 时代的字符串 DOM 相同、字节不同
+  （`<use …></use>`、属性间空白、`&#39;`），对比时用 `compare_builds.py --html-json`。
+- **原文直出（`R()`）**：内联 `<script>` / `<style>`、AdSense 与全部广告格 / 广告卡函数（`adsense_head`、`ga_unit`、`home_ad_card`、`cat_ad_row`、
+  `text_ad_card`、`ad_banner_link`、`detail_ads_html`、`guide_page_ads_html`、`guide_ad_items`、`gi_ads_tpl`）、Cookie 同意（`consent_js`、`consent_css_link`）、
+  `cf_analytics_head`、JSON-LD 文本，仍在 Python 里原样拼好，用 `R()` 交给 Astro 逐字节输出（`set:html`，`compressHTML: false`）；
+  广告屏蔽守卫与 Cookie 同意逻辑与以前逐字相同（AdSense 仍关闭）。脚本里用 JS 拼的那段图标（`icon_markup()`）同理留在 Python。
+- `scripts/esim_pages.py`（不在每日工作流里）同样只出视图模型：`B.render_trees()` 先用 Astro 渲染、体检通过才写 `en/esim/**`。
 - **生成物不再提交**：页面、sitemap*.xml（esim 分片除外）、搜索索引、`data/details/`、`data/guides.*.json`、`data/deal-ids.json` 都在 `.gitignore`，
   由 CI 现建；`scripts/assemble_site.py` 把站点收集到 `dist/`，工作流用 GitHub Actions 部署（Pages 来源须设为「GitHub Actions」）。
   已发布指南的基线改记 `data/guides-published.json`（`guard_published_guides()` 用，随数据回写）。
@@ -332,7 +351,8 @@ python3 scripts/assemble_site.py     # 收集到 dist/（与线上目录一致�
 ```
 
 对比两次构建（迁移验收用）：`CLMOW_NOW=2026-12-23T06:00:00+08:00` 钉死构建时刻（`common.now_local()` / `today_local()`），
-分别构建后跑 `python3 scripts/compare_builds.py <参考目录> <新目录>`（HTML 按标签 / 属性 / 文本逐 token 比，JSON 按结构比，其余按字节）。
+分别构建后跑 `python3 scripts/compare_builds.py <参考目录> <新目录>`（HTML 按标签 / 属性 / 文本逐 token 比，JSON 按结构比，其余按字节；
+加 `--html-json` 时，值是 HTML 片段的 JSON（`data/details/*.json`）按 token 比并单列）。
 
 新增一条优惠：在 `content/deals/` 新建 `<网址名>.md`（手机走 Pages CMS「条目」，字段说明见 `content/deals/README.md`），
 中英字段一次写全；跑 `md_deals.py → maintain_deals.py → build_site.py` 三步即可。英文字段没写齐的条目不并入（构建日志会打 `::warning`）。

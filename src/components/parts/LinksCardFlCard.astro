@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py links_card(): 一张友链卡：本地图标 + 站名 + 一句简介 + 站点地址，整卡新标签打开的 dofollow 直链。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="fl-card" href={p.url} target="_blank" rel="noopener"><span class="fl-ic"><img src={p.logo} width="40" height="40" alt="" loading="lazy" decoding="async" onerror="window.__favFallback&&window.__favFallback(this)"><span class="fav-fallback" style="display:none" aria-hidden="true"><H n={p.monogram} /></span></span><span class="fl-tx"><span class="fl-n">{p.name}<em class="fl-tag">{p.tag}</em></span><span class="fl-d">{p.desc}</span><span class="fl-u">{p.display}</span></span><svg class="fl-ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

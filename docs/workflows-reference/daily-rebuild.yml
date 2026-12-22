@@ -4,8 +4,9 @@
 #       内容采集本身由 Pickle 的定时任务完成，这里只做「日期滚动 + 页面重建 + 发布」。
 #
 # 2026-12-23 Astro 迁移：
-#   · 首页 / 分类页 / 详情页 / 指南合集页 / 指南文章页的版式在 src/templates/*.astro，
-#     build_site.py 算页面模型后在构建中途跑一次 astro build（需要先 npm ci），其余页面与 JSON / sitemap 照旧由 Python 生成；
+#   · 全站 HTML 版式都在 src/（templates/ 五类页面外壳 + components/parts/ 全部片段与其余整页，同日完成全量移植），
+#     build_site.py 只算视图模型，构建中途跑 astro build 出全部页面（需要先 npm ci；首页卡片详情片段多一次小的 astro build），
+#     sitemap 与搜索 / 指南索引 JSON 照旧由 Python 生成；内联脚本、广告与 Cookie 同意代码由 Python 原文交给 Astro 逐字节输出；
 #   · 生成的 HTML / sitemap / 搜索索引不再提交进仓库：构建后 scripts/assemble_site.py 收集到 dist/，
 #     用 actions/upload-pages-artifact + actions/deploy-pages 发布。
 #     **仓库 Settings → Pages → Build and deployment → Source 必须改成「GitHub Actions」**（原来是 main 分支根目录）。
@@ -101,7 +102,7 @@ jobs:
           python3 scripts/check_content_separation.py
           python3 scripts/dedup_audit.py
 
-      # build_site.py：数据暂停 / 校验 → 页面模型 → astro build（五类页面）→ 其余页面 / JSON / sitemap →
+      # build_site.py：数据暂停 / 校验 → 视图模型 → astro build（全部页面）→ JSON / sitemap →
       # check_en_pages / check_descriptions / JSON-LD 体检等，任一不过就失败、产物不换入。
       - name: Build site（Python 数据 + Astro 页面）
         run: python3 scripts/build_site.py

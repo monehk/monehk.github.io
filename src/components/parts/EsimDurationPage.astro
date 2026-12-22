@@ -1,0 +1,111 @@
+---
+// Filled by scripts/esim_pages.py render_duration(): 一页「去 {国} {N} 天买哪张」。数据不够（≥3 档覆盖）就不出。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-today={p.isoformat} data-consent-required={p.CONSENT_REQUIRED}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<H n={p.security_meta} />
+<title><H n={p.E} /></title>
+<meta name="description" content={p.E_2}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={p.url}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={p.SITE_WEB_NAME}>
+<meta property="og:title" content={p.E_3}>
+<meta property="og:description" content={p.E_2}>
+<meta property="og:url" content={p.url}>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={`/assets/css/style.min.css?v=${p.asset_ver}`}>
+<link rel="stylesheet" href={`/assets/css/detail.min.css?v=${p.asset_ver_2}`}>
+<link rel="stylesheet" href={`/assets/css/esim-cmp.css?v=${p.asset_ver_3}`}>
+<H n={p.consent_css_link} />
+<H n={p.script} />
+<H n={p.adsense_head} />
+</head>
+<body class="dp esim-cmp">
+<H n={p.sprite_svg} />
+<H n={p.vector_defs} />
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href="/en/" aria-label="CLMOW home">
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top"><H n={p.dp_guides_pill} /></div>
+  </div>
+</header>
+<H n={p.totop_html} />
+<main id="top">
+<div class="shell dp-wrap">
+<nav class="dp-crumbs" aria-label="Breadcrumb">
+<a href="/en/">Home</a><span class="dp-sep" aria-hidden="true">/</span>
+<a href="/en/esim/">eSIM price guide</a><span class="dp-sep" aria-hidden="true">/</span>
+<a href={`/en/esim/${p.E_4}/`}><H n={p.E_5} /></a><span class="dp-sep" aria-hidden="true">/</span>
+<span class="dp-cur"><H n={p.days} /> days</span>
+</nav>
+<header class="cat-head">
+<h1 class="cat-h1"><H n={p.days} /> days in <H n={p.E_5} />: which eSIM to buy</h1>
+<p class="cat-meta"><span class="cat-count"><H n={p.len} /> plans cover <H n={p.days} /> days</span>
+<span class="cat-dot" aria-hidden="true">·</span><span>Prices read <H n={p.human_day} /></span>
+<span class="cat-dot" aria-hidden="true">·</span><span>USD per plan</span></p>
+<H n={p.brand_dates} />
+</header>
+<p class="cat-lead"><H n={p.esim_duration_strong} />
+The table below answers the part a price list cannot: how much data <H n={p.days} /> days actually needs, and which plan covers each level without paying for gigabytes you will not use.</p>
+<H n={p.typical_html} />
+
+<section class="dp-sec">
+<h2>What <H n={p.days} /> days of use looks like</h2>
+<p>Three honest usage levels, with the cheapest plan that covers each. Prices are plan totals, not per-day rates.</p>
+<H n={p.profiles_html} />
+<p class="cmp-note">Data need is our arithmetic (per-day estimate × <H n={p.days} /> days), not a provider figure. Per GB is price ÷ data.</p>
+</section>
+
+<section class="dp-sec">
+<h2>Every provider at <H n={p.days} /> days</h2>
+<p>One row per provider: its cheapest plan whose validity covers <H n={p.days} /> days. Longer packs are included, because a 30-day pack is often cheaper than a 7-day one for the same data.</p>
+<div class="cmp-head is-4" aria-hidden="true"><span>Provider</span><span>Plan · network</span><span>Price</span><span>Per GB</span></div>
+<H n={p.matrix_html} />
+</section>
+
+<section class="dp-sec">
+<h2>Unlimited for <H n={p.days} /> days</h2>
+<H n={p.esim_duration_cmp_head} />
+</section>
+
+<section class="dp-sec">
+<h2>Other trip lengths</h2>
+<p>Same providers, same day. The ranking changes with the duration, which is why each one has its own page.</p>
+<ul class="cat-list"><H n={p.esim_duration_lis} /></ul>
+<p class="cmp-note"><a href={`/en/esim/${p.E_4}/`}>All <H n={p.E_5} /> plans, cheapest per GB ›</a></p>
+</section>
+
+<section class="cat-faq">
+<h2>Questions about a <H n={p.days} />-day trip</h2>
+<dl><H n={p.esim_duration_dts} /></dl>
+</section>
+</div>
+</main>
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><H n={p.ui_foot_brand} /></span>
+    <H n={p.legal_footer} />
+    <H n={p.icp_footer} />
+  </div>
+</footer>
+<H n={p.consent_js} />
+</body>
+</html>{"\n"}

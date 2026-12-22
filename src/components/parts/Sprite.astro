@@ -1,0 +1,10 @@
+---
+// Page icon sprite: each <symbol> once, referenced by <use href="#i-…">. The artwork lives in
+// src/components/icons.json; scripts/build_site.py only decides which keys a page carries.
+import icons from '../icons.json';
+const ALL: Record<string, { size: string; sw: string; inner: string }> = Object.fromEntries(
+  [...icons.dp_symbols, ...icons.symbols].map((d) => [d.key, d]),
+);
+const p = Astro.props;
+---
+<svg class="sprite" style="display:none" aria-hidden="true" focusable="false">{p.keys.map((key: string) => { const d = ALL[key]; return <symbol id={`i-${key}`} viewBox={`0 0 ${d.size} ${d.size}`} fill="none" stroke="currentColor" stroke-width={d.sw} stroke-linecap="round" stroke-linejoin="round"><Fragment set:html={d.inner} /></symbol>; })}</svg>

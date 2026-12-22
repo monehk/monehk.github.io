@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py head_note()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="cat-dot" aria-hidden="true">·</span><span><H n={p.stale} /> row<H n={p.value} /> older than <H n={p.STALE_DAYS} /> days, not used for the picks</span>

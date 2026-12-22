@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py top_home_html(): 指南合集页右组最后一枚：回首页。
+const p = Astro.props;
+---
+<a class="top-guides" href={p.href} {...p.attrs} {...p.attrs_2}><svg class="top-guides-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.8 9v10.7h12.4V9"/><path d="M10 19.7v-5.4h4v5.4"/></svg><span class="top-guides-t">{p.label}</span><span class="top-guides-s">{p.label}</span></a>

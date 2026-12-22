@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py gi_search_parts(): 指南合集页顶栏「只搜指南」圆钮 + 弹窗 / 脚本（2026-12-05 站长：只留合集页，文章页不放）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<button class="search-btn gi-search-btn top-search" id="gi-open" type="button" aria-haspopup="dialog" aria-label={p.title}><span class="sb-q"><H n={p.icon} /><span class="sb-text">{p.ph}</span></span><kbd>⌘K</kbd></button>

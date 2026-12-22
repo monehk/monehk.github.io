@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py _esimqr_field()
+const p = Astro.props;
+---
+<label class={`esimqr-field${p.class_}`}><span>{p.label}</span><input class="esimqr-input" type="text" data-f={p.name} placeholder={p.ph} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>

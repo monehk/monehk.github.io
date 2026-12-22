@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py stale_tag(): 超过 STALE_DAYS 没读到的行：保留展示但写清几天前的价，不参与「最便宜」。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="cmp-src is-stale"><H n={p.label} /></span>

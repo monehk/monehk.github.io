@@ -6,6 +6,13 @@
 HTML: token level — start/end tags (self-closing == start+end), attributes (value after
 HTML entity decoding; bare attribute == empty value), text (whitespace-normalised, entities
 decoded), comments, doctype. JSON: structural equality. Everything else: byte equality.
+
+--html-json: JSON files whose string values are HTML fragments (data/details/*.json, the home
+page card details fetched by app.js and inserted with innerHTML) are also accepted when every
+such value is token-equal as above. Since the full Astro port (2026-12-23) those fragments are
+rendered by Astro, so they are DOM-identical but not byte-identical to the old Python strings
+(<use …></use> vs <use …/>, attribute spacing, &#39; vs &#x27;), and their ?v= content hashes in
+the home pages' data-details change accordingly — the flag reports those files separately.
 Files in the reference that are missing from the new tree (and vice versa) count as diffs.
 """
 from __future__ import annotations
@@ -91,6 +98,20 @@ def files(root: Path) -> set[str]:
     return out
 
 
+HTML_JSON = False
+_TAGGY = re.compile(r"<[A-Za-z/!]")
+
+
+def _html_norm(node):
+    if isinstance(node, str):
+        return ("html", tuple(html_tokens(node))) if _TAGGY.search(node) else node
+    if isinstance(node, list):
+        return [_html_norm(x) for x in node]
+    if isinstance(node, dict):
+        return {k: _html_norm(v) for k, v in node.items()}
+    return node
+
+
 def compare(a: Path, b: Path) -> str | None:
     ba, bb = a.read_bytes(), b.read_bytes()
     if ba == bb:
@@ -105,8 +126,11 @@ def compare(a: Path, b: Path) -> str | None:
         return f"token count {len(ta)} vs {len(tb)}"
     if a.suffix in (".json", ".webmanifest"):
         try:
-            if json.loads(ba) == json.loads(bb):
+            ja, jb = json.loads(ba), json.loads(bb)
+            if ja == jb:
                 return None
+            if HTML_JSON and _html_norm(ja) == _html_norm(jb):
+                return "HTML-JSON"
         except ValueError:
             pass
         return "json differs"
@@ -119,7 +143,11 @@ def main() -> int:
     ap.add_argument("new")
     ap.add_argument("--only-html", action="store_true")
     ap.add_argument("--show", type=int, default=20)
+    ap.add_argument("--html-json", action="store_true",
+                    help="accept JSON whose HTML-fragment string values are token-equal (reported separately)")
     args = ap.parse_args()
+    global HTML_JSON
+    HTML_JSON = args.html_json
     ra, rb = Path(args.ref), Path(args.new)
     fa, fb = files(ra), files(rb)
     if args.only_html:
@@ -131,14 +159,20 @@ def main() -> int:
     for rel in sorted(fb - fa):
         diffs.append((rel, "extra in new"))
     same_bytes = 0
+    html_json: list[str] = []
     for rel in sorted(fa & fb):
         if (ra / rel).read_bytes() == (rb / rel).read_bytes():
             same_bytes += 1
             continue
         why = compare(ra / rel, rb / rel)
-        if why:
+        if why == "HTML-JSON":
+            html_json.append(rel)
+        elif why:
             diffs.append((rel, why))
-    print(f"compared {len(fa | fb)} files · byte-identical {same_bytes} · differing {len(diffs)}")
+    print(f"compared {len(fa | fb)} files · byte-identical {same_bytes} · differing {len(diffs)}"
+          + (f" · HTML-fragment JSON token-equal {len(html_json)}" if args.html_json else ""))
+    for rel in html_json[: args.show]:
+        print(f"  ≈ {rel}: HTML values token-equal (bytes differ)")
     for rel, why in diffs[: args.show]:
         print(f"  ✗ {rel}: {why}")
     return 1 if diffs else 0

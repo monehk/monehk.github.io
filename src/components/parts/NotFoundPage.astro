@@ -1,0 +1,102 @@
+---
+// Filled by scripts/build_site.py render_404_page(): 自定义 404（GitHub Pages 对未知路径会自动返回根目录 404.html）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh" data-consent-required={p.CONSENT_REQUIRED}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<H n={p.security_meta} />
+<title>{p.v}</title>
+<meta name="description" content={p.content}>
+<H n={p.nf_head_script} />
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#FAF4EC">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={p.SITE_WEB_NAME}>
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content={p.v}>
+<meta property="og:description" content={p.content}>
+<meta property="og:url" content={p.SITE_URL}>
+<meta property="og:image" content={`${p.OG_IMAGE}?v=${p.OG_IMAGE_VER}`}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="CLMOW · 每日核验的全球优惠情报">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={p.v}>
+<meta name="twitter:description" content={p.content}>
+<meta name="twitter:image" content={`${p.OG_IMAGE}?v=${p.OG_IMAGE_VER}`}>
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={`/assets/css/style.min.css?v=${p.asset_ver}`}>
+<link rel="stylesheet" href={`/assets/css/detail.min.css?v=${p.asset_ver_2}`}>
+<H n={p.consent_css_link} />
+<H n={p.script} />
+<H n={p.cf_analytics_head} />
+</head>
+<body class="dp nf-page">
+
+<H n={p.sprite_svg} />
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href="/" data-en-href="/en/" data-en-aria={p.en_brand_aria} {...p.attrs}>
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top">
+      <a class="dp-back" href="/" data-en-href="/en/"><H n={p.icon} /><span data-en={p.dp_back}><H n={p.ui_dp_back} /></span></a>
+      <a class="top-guides" href="/guides/" data-en-href="/en/guides/" data-en-aria={p.top_guides_aria} aria-label={p.top_guides_aria_2}><H n={p.guides_icon} /><span class="top-guides-t" data-en={p.top_guides}>{p.top_guides_2}</span><span class="top-guides-s" data-en={p.top_guides_short}>{p.top_guides_short_2}</span></a>
+    </div>
+  </div>
+</header>
+<a class="lang-switch" id="lang-switch" href="/en/" hreflang="en" data-en-href="/" data-en-aria="切换到中文" {...p.attrs_2}><span lang="en" data-en="中文">EN</span></a>
+
+<main id="top">
+  <div class="shell dp-wrap nf-wrap">
+    <article class="dp-card nf-card">
+      <img src="/assets/404-torn-ticket.webp" alt="" class="nf-emblem" width="400" height="243" decoding="async">
+      <span class="nf-code" aria-hidden="true">404 · NOT FOUND</span>
+      <h1 class="nf-h1" data-en="This page is gone">这个页面被薅走了</h1>
+      <p class="nf-lead" data-en="This page is gone. Try the homepage, the search box, a category, or the archive of ended offers.">链接可能已经过期、改名，或者那条活动已经下架归档。下面几条路都能回到在架的情报。</p>
+      <p class="nf-lead-en" lang="en" data-en-hide>This page is gone. Try the homepage, the search box, a category, or the archive of ended offers.</p>
+      <ul class="nf-links">
+        <li><a class="nf-link nf-primary" href="/" data-en-href="/en/" data-en="Back to home">{p.v_2}</a></li>
+        <li><a class="nf-link" href="/#search" data-en-href="/en/#search" data-en="Search">{p.v_3}</a></li>
+        <li><a class="nf-link" href="/en/" hreflang="en" lang="en" data-en-href="/" data-en="中文">English</a></li>
+        <li><a class="nf-link" href="/archive/" data-en-href="/en/archive/" data-en={p.mod_archive}>{p.v_4}</a></li>
+      </ul>
+      <div class="nf-cats">
+        <h2 data-en="Browse by category">按分类逛</h2>
+        <div class="nf-chips"><H n={p.chips} /></div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><H n={p.ui_foot_brand} /></span>
+    <H n={p.legal_footer} />
+    <H n={p.icp_footer} />
+  </div>
+</footer>
+
+<template id="nf-foot-en"><H n={p.en_foot} /></template>
+<H n={p.nf_script} />
+<H n={p.consent_js} />
+</body>
+</html>{"\n"}

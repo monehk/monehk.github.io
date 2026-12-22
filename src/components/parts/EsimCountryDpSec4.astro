@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py render_country()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<section class="dp-sec"><h2>Crossing borders on the same trip?</h2><p>A plan bought for <H n={p.name_e} /> stops working at the border, and you pay again at every stop. These pages price one eSIM for a whole route, read on the same day as this one.</p><ul class="cat-list"><H n={p.g_items} /></ul><H n={p.hub_note} /></section>

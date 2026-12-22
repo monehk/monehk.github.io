@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py esim_qr_section(): eSIM 详情页在「怎么参与」（步骤）之后嵌的紧凑版一块，链回指南看完整说明。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<section class="dp-sec is-esimqr"><h2>{p.sec_h}</h2><p class="esimqr-hint">{p.sec_lead}</p><H n={p.body} /><p class="esimqr-hint"><a class="esimqr-link" href={p.href}>{p.sec_link}</a></p></section>

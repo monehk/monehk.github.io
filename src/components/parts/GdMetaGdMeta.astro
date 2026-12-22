@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py gd_meta_html(): 标题下一行小字（博客文章惯例，2026-12-05 用户）：「发布日期 · 专题 · 最后核验 日期 · 署名」。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<p class="gd-meta gd-meta-1"><time class="gd-meta-d" datetime={p.published}>{p.gd_date_label}</time><H n={p.dot} /><span class="gd-meta-k">{p.topic}</span><H n={p.dot} /><H n={p.checked} /><span class="gd-meta-a">{p.guide_byline}</span></p>

@@ -1,12 +1,12 @@
-// CLMOW — Astro renders five page types (home, category, deal detail, guides index, guide article)
-// from page models written by scripts/build_site.py (build/astro/models/). Everything else on the
-// site is still produced by the Python build; see README「构建与发布」.
+// CLMOW — Astro renders every HTML page of the site (src/templates/ page shells, src/components/parts/
+// fragments and the other whole pages) from the view models written by scripts/build_site.py
+// (build/astro/models/; see scripts/view.py). Sitemaps and JSON indexes are written by Python.
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://clmow.github.io',
   outDir: process.env.CLMOW_ASTRO_OUT || './build/astro/dist',
-  // Static files are not served from Astro: build_site.py writes the rest of the site itself.
+  // Static files are not served from Astro: assets / data files stay where they are in the repo.
   publicDir: './build/astro/public-none',
   trailingSlash: 'always',
   build: { format: 'directory', assets: '_astro' },

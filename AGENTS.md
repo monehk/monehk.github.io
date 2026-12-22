@@ -27,7 +27,8 @@ data/deals.json                     优惠数据（中文，12 项标准字段 +
 data/deals_en.json                  英文翻译，按 id 一一对应
 data/meta.json                      统计与最后更新时间
 data/sources.json                   信源分层调度表（P0/P1/P2，含暂停与手动源）；**只存本地 / 私有库 deals-kb，2026-12-02 起已 gitignore，不要提交、不要 git add -f**
-scripts/                            common / i18n / maintain_deals / build_site / check_schema / plan_round 等
+scripts/                            common / i18n / maintain_deals / build_site / view / check_schema / plan_round 等
+src/                                全站 HTML 版式（Astro）：templates/ 五类页面外壳 · components/parts/ 全部片段与其余整页 · pages/ 路由
 
 ## 数据的唯一事实源是 content/deals/*.md
 
@@ -53,16 +54,23 @@ assets/                             css / js / 本地品牌图标（48×48 WebP�
 npm ci                              # 一次即可：Astro 7（Node ≥ 22）
 python3 scripts/md_deals.py         # content/deals/*.md → deals.json / deals_en.json（先跑）
 python3 scripts/maintain_deals.py   # 去重、补 added_at、标状态、归档、写 meta 与 sitemap
-python3 scripts/build_site.py       # 生成全部页面（五类页面经 Astro 出 HTML）；任一校验不过就构建失败
+python3 scripts/build_site.py       # 生成全部页面（全站 HTML 都由 Astro 组件出）；任一校验不过就构建失败
 python3 scripts/assemble_site.py    # 收集到 dist/（CI 用它部署 GitHub Pages）
 python3 scripts/indexnow_submit.py # 按 sitemap 分片推 IndexNow（自动排除 /404.html 与临时文件）
 ```
 
-- **Astro 页面层（2026-12-23 起）**：首页、分类页、详情页、指南合集页、指南文章页（中英）的 HTML 版式在 `src/templates/*.astro`，
-  路由在 `src/pages/`；`build_site.py` 只算页面模型（`render_*` → `_page_model`，`emit_page()` 写 `build/astro/models/`），
-  再由 `render_astro_pages()` 调 `astro build` 出页并写回原路径，后续校验不变。改这五类页面的外壳改 `.astro`；改卡片 / 数据 / 文案仍改 Python 与 i18n。
-  模板里的 `<script>` / `<style>` 一律原样输出（`set:html` / `is:inline`，`compressHTML: false`），不许让 Astro 打包或改写站内脚本。
-  其余页面（归档、合规、/links/、/i/、404、跳转占位页）、sitemap 与 JSON 仍由 Python 直接写。
+- **全站 HTML 都在 Astro 里（2026-12-23 起，同日完成全量移植）**：五类页面的外壳在 `src/templates/*.astro`，
+  其余所有版式——卡片、分区、胶囊、tab、分页、元信息栏、指南正文各类块、相关列表、面包屑、页脚、弹窗、图标 sprite，
+  以及归档 / 合规 / 友链 / `/i/` / 404 / 跳转占位页 / eSIM 比价页的整页——都是 `src/components/parts/*.astro`（一段版式一个组件，
+  文件头注释写着由哪个 Python 函数填数据）；图标图形在 `src/components/icons.json`。路由只有 `src/pages/[...route].astro` 与 `404.astro`。
+- **Python 只出数据**：`H("组件名", 属性=值…)` 引用组件（视图模型节点），`scripts/view.py` 在落盘前把它还原成纯 JSON 树
+  （`build/astro/models/`），`src/components/H.astro` 渲染；`render_astro_pages()` 跑 `astro build` 后按原路径写回，后续校验不变。
+  首页卡片详情（`data/details/*.json`）由 `render_fragments()` 先单独过一次 Astro 再写 JSON。
+  改版式改 `.astro`；改排序 / 打分 / 文案 / 校验仍改 Python 与 i18n。属性种类（转义文本 / 子树 / 属性值 / 属性表 / 原文）记在 `src/components/parts/_meta.json`，新加组件或属性要同步登记。
+- **原文直出（R）**：所有内联 `<script>`、`<style>`、AdSense / 广告格 / 广告卡（`ga_unit`、`home_ad_card`、`cat_ad_row`、`text_ad_card`、
+  `ad_banner_link`、`detail_ads_html`、`guide_page_ads_html`、`guide_ad_items`、`gi_ads_tpl`）、Cookie 同意（`consent_js`、`consent_css_link`）、
+  `adsense_head`、`cf_analytics_head` 与 JSON-LD 文本都还在 Python 里原样拼好，用 `R()` 交给 Astro 逐字节输出（`set:html`，`compressHTML: false`），
+  不许改成组件、不许让 Astro 打包或改写；AdSense 仍关闭。
 
 - `build_site.py` 内含 `validate()`、`check_en_pages()`（英文页不许残留中日文）、`check_descriptions()`（详情页 meta description：中文 60–85 字、英文 120–156 字，不合格的那一条本次不发布，不再拖停整站）与结构化数据体检；数据硬伤先由 `hold_back_broken()` 单条暂停，`validate()` 只做最后一道闸。已下线（2026-12-08）：价值胶囊「英文 ≤18 字符」与「中英 ≈$ 必须一致」两条硬校验，现只打 warning。
 - **推送前必须在本地完整跑通一遍构建**：`md_deals.py` → `maintain_deals.py` → `build_site.py` 全部 exit 0 才许 `git push`；构建不过不许推（2026-12-14 教训：一个英文撇号弄坏 YAML，失败提交 e30861f 直接触发全站失败告警邮件）。写 `body_en` 等含撇号的英文 YAML 字段时用双引号包整串或改用 `>` 块标量。

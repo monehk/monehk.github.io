@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py deal_guide_cards(): 详情页底部的「所在指南」入口卡：哪些指南引用了这条，就按 GUIDES 顺序挂哪几张；
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li><a class="gd-link-card is-key" href={`/${p.guide_path}`}><span class="gd-link-b"><span class="gd-link-k">{p.kicker}</span><span class="gd-link-t">{p.title}</span></span><H n={p.icon} /></a></li>

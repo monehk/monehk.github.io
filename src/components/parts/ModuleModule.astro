@@ -1,0 +1,21 @@
+---
+// Filled by scripts/build_site.py module_html(): 一个分区。cat_slug 给出时，底部渲染「查看全部 N 条 · 分类名 →」指向分类目录页。
+import H from '../H.astro';
+const p = Astro.props;
+---
+{"\n  "}<section class={`module${p.class_}`} id={p.anchor} data-mod={p.anchor} data-per={p.per_page} data-per-lg={p.per_page_lg}{...p.attrs}{...p.attrs_2}{...p.attrs_3}>
+    <H n={p.head_html} />
+    <div class="track" data-track>
+      <H n={p.cards} />
+    </div>
+    <div class={p.peek_cls}>
+      <div class="pager-bar" data-bar>
+        <button class="pg" type="button" data-prev {...p.attrs_4}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+        <span class="pager-label" data-label><b class="pager-cur" data-cur>1</b><span class="pager-total" data-tot> / <H n={p.pages} /></span></span>
+        <button class="pg" type="button" data-next {...p.attrs_5}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
+      </div>
+      <H n={p.tail} />
+    </div>
+    <p class="module-empty" style="display:none"><H n={p.ui_mod_empty} /></p>
+    <button class="more" type="button" data-more hidden></button>
+  </section>

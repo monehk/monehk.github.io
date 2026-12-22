@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_links_page.field()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="fl-f"><label for={`fl-${p.fid}`}>{p.labels}</label><H n={p.ctl} /><span class="fl-hint">{p.hints}</span></div>

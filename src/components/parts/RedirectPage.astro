@@ -1,0 +1,19 @@
+---
+// Filled by scripts/build_site.py redirect_stub()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={p.lang}>
+<head>
+<meta charset="utf-8">
+<H n={p.security_meta} />
+<title>{p.target}</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href={p.target}>
+<meta http-equiv="refresh" content={`0; url=${p.target}`}>
+</head>
+<body>
+<p><H n={p.text} /> <a href={p.target}>{p.target}</a></p>
+</body>
+</html>{"\n"}

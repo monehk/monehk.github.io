@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py shots_html(): 条目配图（2026-12-09 JegoTrip）：md 里 shots 列表逐项渲染成图，跟在「优惠内容」正文后。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<figure class="gd-fig dp-shot"><img src={p.src}{...p.attrs} loading="lazy" decoding="async" alt={p.alt}><H n={p.cap_html} /></figure>

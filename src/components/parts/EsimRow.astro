@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py row_html()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class={p.cls}><H n={p.cols} /><H n={p.prov_cell} /><H n={p.plan_cell} /><span class="cmp-price"><H n={p.money} /></span><span class="cmp-unit"><H n={p.unit_html} /></span></div>

@@ -1,9 +1,0 @@
----
-import GuidesIndexPage from '../../../templates/GuidesIndexPage.astro';
-import { pathsFor, load } from '../../../lib/models';
-export function getStaticPaths() {
-  return pathsFor('GuidesIndexPage', /^guides\/page\/(\d+)$/, 'n');
-}
-const m = load(Astro.props.file);
----
-<GuidesIndexPage m={m} />

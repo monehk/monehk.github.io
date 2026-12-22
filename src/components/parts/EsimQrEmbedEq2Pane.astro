@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py esim_qr_html_v2_embed(): eSIM 详情页嵌入的紧凑版（2026-12-09 站长：换新设计）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="eq2-pane" data-pane="esim"><div class="eq2-step"><span class="eq2-n">1</span><h3 class="eq2-step-t">{p.step1}</h3></div><H n={p.box} /><div class="eq2-row"><p class="eq2-hint" data-hint="esim" role="status" aria-live="polite">{p.v2_idle}</p><span class="eq2-tools"><button type="button" class="eq2-mini-btn" data-act="paste">{p.paste}</button><button type="button" class="eq2-mini-btn" data-act="clear2">{p.clear}</button></span></div><details class="eq2-adv"><summary>{p.adv}</summary><div class="eq2-adv-fields"><H n={p.F} /><H n={p.F_2} /></div></details><div class="eq2-meta"><H n={p.F_3} /><H n={p.F_4} /></div><label class="eq2-chk"><input type="checkbox" data-f="num" checked><span>{p.num}</span></label><H n={p.go} /></div>

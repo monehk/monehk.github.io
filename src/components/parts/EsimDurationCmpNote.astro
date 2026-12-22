@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py render_duration(): 一页「去 {国} {N} 天买哪张」。数据不够（≥3 档覆盖）就不出。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<p class="cmp-note">No provider on this page sells an unlimited plan of exactly <H n={p.days} /> days. <a href={`/en/esim/${p.E}/`}>The full <H n={p.E_2} /> list</a> has every duration side by side.</p>

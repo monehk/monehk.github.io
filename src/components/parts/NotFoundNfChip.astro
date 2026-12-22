@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py render_404_page(): 自定义 404（GitHub Pages 对未知路径会自动返回根目录 404.html）。
+const p = Astro.props;
+---
+<a class="nf-chip" href={`/${p.cat_path}`} data-en-href={`/${p.cat_path_2}`}><span data-en={p.en_lbl}>{p.zh}</span><span class="nf-chip-en" lang="en" data-en-hide>{p.en_lbl}</span></a>

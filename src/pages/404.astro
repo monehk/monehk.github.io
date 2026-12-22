@@ -1,0 +1,7 @@
+---
+// /404.html (GitHub Pages serves it for unknown paths): a component tree like the other Tree pages.
+import H from '../components/H.astro';
+import { byOut } from '../lib/models';
+const model = byOut('404.html');
+---
+{model ? <H n={model.t} /> : null}

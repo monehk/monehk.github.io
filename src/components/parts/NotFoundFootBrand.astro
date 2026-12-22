@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_404_page(): 自定义 404（GitHub Pages 对未知路径会自动返回根目录 404.html）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="foot-brand"><H n={p.ui_foot_brand} /></span><H n={p.legal_footer} /><H n={p.icp_footer} />

@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_deal_page(): 一条优惠的完整独立页：头部要点 + 全部字段 + 官方/原帖入口 + 同类内链。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<section class="dp-alt" aria-label={p.ui_alt_aria}><p class="dp-alt-head"><H n={p.icon} /><span><H n={p.ui_alt_head} /></span></p><ul class="dp-alt-list"><H n={p.alt_items} /></ul><a class="dp-alt-more" href={p.cat_href}><H n={p.ui_cat_open} /><H n={p.icon_2} /></a></section>

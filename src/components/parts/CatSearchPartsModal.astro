@@ -1,0 +1,15 @@
+---
+// Filled by scripts/build_site.py cat_search_parts(): 分类页搜索：只搜本页条目（2026-12-05 站长）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="modal cs-modal" id="search-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label={p.title}>
+  <div class="modal-bg" data-close></div>
+  <div class="sheet cs-sheet">
+    <div class="sheet-top"><h2>{p.title}</h2><button class="sheet-close" type="button" data-close aria-label={p.ui_close}>✕</button></div>
+    <div class="input-wrap"><H n={p.icon} /><input id="q" type="search" placeholder={p.ui_search_ph} aria-label={p.title} autocomplete="off" spellcheck="false"></div>
+    <ul class="cat-list cs-res" id="cs-res"></ul>
+    <p class="cs-empty" id="cs-empty" hidden>{p.ui_mod_empty}</p>
+  </div>
+</div>
+<H n={p.script} />

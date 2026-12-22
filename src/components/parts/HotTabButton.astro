@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py main.render_page.hot_tab()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<button class={p.cls} type="button" role="tab" id={`hot-tab-${p.anchor}${p.suffix}`} aria-selected={p.aria_selected} tabindex={p.tabindex} aria-controls={p.anchor} data-tab={p.anchor}><H n={p.ui} /><b data-tabcount={p.anchor}><H n={p.tab_counts} /></b></button>

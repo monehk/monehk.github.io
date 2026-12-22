@@ -1,0 +1,10 @@
+---
+// Filled by scripts/build_site.py module_html(): 一个分区。cat_slug 给出时，底部渲染「查看全部 N 条 · 分类名 →」指向分类目录页。
+import H from '../H.astro';
+const p = Astro.props;
+---
+{"\n    "}<header class="module-head">
+      <span class="module-badge" aria-hidden="true"><H n={p.icon} /></span>
+      <h2><span class="mh-t"><H n={p.x} /></span> <span class="count" data-count data-total={p.badge_n}><H n={p.badge_n_2} /></span></h2>
+      <H n={p.desc_html} />
+    </header>

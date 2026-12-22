@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py esim_qr_html_legacy(): 旧版工具（分段控件 + 分开填表单 + 批量清单）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="esimqr-pane" data-pane="batch" hidden><div class="esimqr-fields"><p class="esimqr-legend">{p.legend_bulk}</p><div class="esimqr-fcard is-pill is-multi"><label class="esimqr-field is-wide"><span data-lbl="bulk">{p.bulk}</span><textarea data-f="bulk" rows="7" placeholder={p.bulk_ph} spellcheck="false"></textarea></label></div></div><p class="esimqr-msg" data-msg="batch" role="status" aria-live="polite"></p><p class="esimqr-hint" data-count-tip><span data-lbl="list_tip">{p.list_tip}</span><span data-count-wrap hidden><H n={p.value} /><span data-count></span><H n={p.value_2} /></span></p><ol class="esimqr-list" data-list></ol><div class="esimqr-actions"><button type="button" class="esimqr-btn" data-act="batch-go"><H n={p.qr_icon} />{p.gen}</button><button type="button" class="esimqr-btn ghost" data-act="batch-clear">{p.clear}</button><button type="button" class="esimqr-btn ghost" data-act="zip" hidden>{p.zip}</button></div><div class="esimqr-grid" data-grid></div></div>

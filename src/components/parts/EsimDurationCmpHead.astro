@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py render_duration(): 一页「去 {国} {N} 天买哪张」。数据不够（≥3 档覆盖）就不出。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="cmp-head is-4" aria-hidden="true"><span>Provider</span><span>Plan</span><span>Price</span><span>Per day</span></div><H n={p.simple_rows} />

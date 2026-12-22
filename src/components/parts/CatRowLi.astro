@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py cat_row(): 目录页的一条：图标 + 标题 + 价值 / 门槛 / 截止 + 原标题行 + 地区。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li><a class="cat-card" href={`/${p.deal_path}`}><span class="cat-crow"><span class="ico-col cat-ico-col"><H n={p.fav_html} /></span><span class="cat-cmain"><h3 class="cat-ct"><H n={p.tag} />{p.title}</h3><span class="cat-csub"><span class={`tag ${p.cost_cls}`}>{p.cost_label}</span><H n={p.aff_tag} /><H n={p.caut_html} /><span class={`cat-cdl${p.hot}`}>{p.dl}</span></span></span></span><span class="cat-snip">{p.highlight}</span><H n={p.region_line} /></a></li>

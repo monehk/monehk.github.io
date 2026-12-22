@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py gi_card_html(): 合集页的一条（卡片）：顶行「专题胶囊 + 灰色副标题 …… 发布日期（右端）」→ 粗体标题 → 导语摘要（CSS 限 2 行）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li><a class="gd-ix-card" href={`/${p.guide_path}`}><span class="gd-ix-top"><span class="gd-ix-topic">{p.gd}</span><time class="gd-ix-date" datetime={p.iso}>{p.gd_date_label}</time></span><h2 class="gd-ix-t">{p.title}</h2><H n={p.gi_card_gd_ix_x} /><span class="gd-ix-more"><H n={p.ui_gi_read} /><H n={p.icon} /></span></a></li>

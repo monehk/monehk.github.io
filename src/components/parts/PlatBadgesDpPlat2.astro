@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py plat_badges(): 可用平台：紧挨成一排的小徽标（任何分类的详情页资格行都可用）。
+const p = Astro.props;
+---
+<span class="dp-plat is-icon" title={p.label}><svg class="dp-plat-i" role="img" aria-label={p.label}><use href={`#i-plat-${p.key}`}/></svg></span>

@@ -31,6 +31,7 @@ if str(HERE) not in sys.path:
 
 import build_site as B  # noqa: E402  —— 复用站点壳：顶栏 / 页脚 / 广告位 / 图标 / 文案
 import common as C      # noqa: E402
+from view import H, R   # noqa: E402,F401  —— 版式在 src/components/parts/Esim*.astro；这里只产出视图模型
 
 ROOT = HERE.parent
 DATA = ROOT / "data" / "esim"
@@ -320,11 +321,11 @@ def money(value, digits: int = 2) -> str:
 
 
 def per_gb(value) -> str:
-    return f"{money(value)}<small>/GB</small>"
+    return H("EsimPerGb", money=money(value))
 
 
 def per_day(value) -> str:
-    return f"{money(value)}<small>/day</small>"
+    return H("EsimPerDay", money=money(value))
 
 
 def fav(slug: str, meta: dict) -> str:
@@ -333,8 +334,7 @@ def fav(slug: str, meta: dict) -> str:
     name = (meta.get(slug) or {}).get("name") or slug
     if domain and path.exists():
         return (
-            f'<img class="fav" src="/assets/fav/{E(domain)}.webp" width="22" height="22" '
-            f'alt="{E(name)}" loading="lazy" decoding="async">'
+            H("EsimFavFav", E=E(domain), E_2=E(name))
         )
     return ""
 
@@ -346,7 +346,7 @@ def brand_slug_of(row: dict) -> str:
 def src_tag(row: dict) -> str:
     kind = str(row.get("source_kind") or "")
     label = "auto" if kind.startswith("html") else "by hand"
-    return f'<span class="cmp-src">{label}</span>'
+    return H("EsimSrcTagCmpSrc", label=label)
 
 
 def net_note(row: dict) -> str:
@@ -359,25 +359,30 @@ def prov_cell(row: dict, meta: dict, sub: str = "") -> str:
     name = (meta.get(slug) or {}).get("name") or row.get("brand") or slug
     small = sub or row.get("coverage") or net_note(row)
     return (
-        f'<span class="cmp-prov">{fav(slug, meta)}'
-        f'<span><b>{E(name)}</b>{src_tag(row)}{stale_tag(row)}'
-        f'{f"<small>{E(small)}</small>" if small else ""}</span></span>'
+        H(
+            "EsimProvCellCmpProv",
+            fav=fav(slug, meta),
+            E=E(name),
+            src_tag=src_tag(row),
+            stale_tag=stale_tag(row),
+            esim_prov_cell_small=H("EsimProvCellSmall", E=E(small)) if small else "",
+        )
     )
 
 
 def plan_cell(row: dict) -> str:
     if row.get("unlimited"):
-        data = "<b>Unlimited</b>"
+        data = H("EsimPlanCellB2")
     else:
-        data = f"<b>{float(row['data_gb']):g} GB</b>"
+        data = H("EsimPlanCellB", data_gb=format(float(row['data_gb']), 'g'))
     days = int(row.get("validity_days") or 0)
     tail = f" · {days} days" if days else ""
     note = ""
     if row.get("phone_number"):
-        note += ' <span class="cmp-src">+calls</span>'
+        note += H("EsimPlanCellCmpSrc2")
     if row.get("list_price_usd") and float(row["list_price_usd"]) > float(row["price_usd"]):
-        note += f' <span class="cmp-src">was {money(row["list_price_usd"])}</span>'
-    return f'<span class="cmp-plan">{data}{E(tail)}{note}</span>'
+        note += H("EsimPlanCellCmpSrc", money=money(row["list_price_usd"]))
+    return H("EsimPlanCellCmpPlan", data=data, E=E(tail), note=note)
 
 
 def stale_tag(row: dict) -> str:
@@ -386,25 +391,29 @@ def stale_tag(row: dict) -> str:
         return ""
     age = row.get("age_days")
     label = f"stale · {age} days old" if age else "stale · date unknown"
-    return f'<span class="cmp-src is-stale">{label}</span>'
+    return H("EsimStaleTagCmpSrc", label=label)
 
 
 def row_html(row: dict, meta: dict, *, rank: int | None, is_best: bool, unit: str, sub: str = "") -> str:
     cls = "cmp-row"
     cols = ""
     if rank is not None:
-        cols += f'<span class="cmp-rank">{rank}</span>'
+        cols += H("EsimRowCmpRank", rank=rank)
     else:
         cls += " is-4"
     if is_best:
         cls += " is-best"
     unit_html = per_gb(row.get("usd_per_gb")) if unit == "gb" else per_day(row.get("usd_per_day"))
     return (
-        f'<div class="{cls}">{cols}'
-        f'{prov_cell(row, meta, sub)}'
-        f'{plan_cell(row)}'
-        f'<span class="cmp-price">{money(row.get("price_usd"))}</span>'
-        f'<span class="cmp-unit">{unit_html}</span></div>'
+        H(
+            "EsimRow",
+            cls=cls,
+            cols=cols,
+            prov_cell=prov_cell(row, meta, sub),
+            plan_cell=plan_cell(row),
+            money=money(row.get("price_usd")),
+            unit_html=unit_html,
+        )
     )
 
 
@@ -428,7 +437,7 @@ def brand_dates(model: dict) -> str:
     for slug, day in sorted(latest.items(), key=lambda kv: -kv[1].toordinal()):
         name = (model["brand_meta"].get(slug) or {}).get("name", slug.title())
         items.append(f"{E(name)} prices checked {day.day} {B._MONTHS_EN[day.month - 1]}")
-    return f'<p class="cmp-note cmp-fresh">{" · ".join(items)}</p>' if items else ""
+    return H("EsimBrandDatesCmpNote", items=" · ".join(items)) if items else ""
 
 
 def head_note(model: dict) -> str:
@@ -445,14 +454,13 @@ def head_note(model: dict) -> str:
         )
     stale = model["stale_rows"]
     return (
-        f'<span class="cat-count">{brands} providers · {plans} plans</span>'
-        f'<span class="cat-dot" aria-hidden="true">·</span>'
-        f'<span>Prices read {day}</span>'
-        f'<span class="cat-dot" aria-hidden="true">·</span><span>USD per plan</span>'
-        + (
-            f'<span class="cat-dot" aria-hidden="true">·</span>'
-            f'<span>{stale} row{"s" if stale != 1 else ""} older than {STALE_DAYS} days, not used for the picks</span>'
-            if stale else ""
+        H(
+            "EsimHeadNoteCatCount",
+            brands=brands,
+            plans=plans,
+            day=day,
+            x=H("EsimHeadNoteCatDot", stale=stale, value="s" if stale != 1 else "", STALE_DAYS=STALE_DAYS)
+            if stale else "",
         )
     )
 
@@ -499,7 +507,7 @@ def deal_cards(country: str, content: dict, today: date) -> tuple[str, int]:
     if not picked:
         return "", 0
     rows = "".join(B.cat_row(deal, en.get(deal.get("id")) or {}, "en", today) for deal in picked)
-    return f'<ul class="cat-list">{rows}</ul>', len(picked)
+    return H("EsimDealCardsCatList", rows=rows), len(picked)
 
 
 # ---------------------------------------------------------------- 页面
@@ -543,8 +551,7 @@ def render_country(country: dict, model: dict, content: dict, today: date,
         ),
     ]
     stats_html = "".join(
-        f'<div class="cmp-stat{" is-best" if is_best else ""}"><span>{E(label)}</span><b>{value}</b>'
-        f'<em>{note}</em></div>'
+        H("EsimCountryCmpStat", class_=" is-best" if is_best else "", E=E(label), value=value, note=note)
         for label, value, note, is_best in stats
     )
 
@@ -570,7 +577,7 @@ def render_country(country: dict, model: dict, content: dict, today: date,
         verdict_bits.append(f'unlimited starts at {money(unl["usd_per_day"])} a day')
     verdict = ""
     if verdict_bits:
-        verdict = "<strong>" + verdict_bits[0][0].upper() + verdict_bits[0][1:] + "</strong>"
+        verdict = H("EsimCountryStrong", upper=verdict_bits[0][0].upper(), verdict_bits=verdict_bits[0][1:])
         if len(verdict_bits) > 1:
             verdict += "; " + "; ".join(verdict_bits[1:]) + "."
 
@@ -585,8 +592,7 @@ def render_country(country: dict, model: dict, content: dict, today: date,
             sub = f'next: {nxt_name} {money(nxt["price_usd"])}'
         size_rows.append(row_html(best_row, meta, rank=None, is_best=item["size"] == model["size_best"][0]["size"], unit="gb", sub=sub))
     size_block = (
-        '<div class="cmp-head is-4" aria-hidden="true"><span>Provider</span><span>Plan</span>'
-        "<span>Price</span><span>Per GB</span></div>" + "".join(size_rows)
+        H("EsimCountryCmpHead2", size_rows="".join(size_rows))
     )
 
     # 2) 全量固定流量，按每 GB 排
@@ -604,13 +610,12 @@ def render_country(country: dict, model: dict, content: dict, today: date,
     for row in stale_fixed:
         rank_rows.append(row_html(row, meta, rank=None, is_best=False, unit="gb", sub="not used for the cheapest picks"))
     rank_block = (
-        '<div class="cmp-head" aria-hidden="true"><span>#</span><span>Provider</span><span>Plan</span>'
-        "<span>Price</span><span>Per GB</span></div>" + "".join(rank_rows)
+        H("EsimCountryCmpHead", rank_rows="".join(rank_rows))
     )
 
     def unl_block(rows: list[dict], unit_label: str) -> str:
         if not rows:
-            return '<p class="cmp-note">No plan at this duration on the providers we track.</p>'
+            return H("EsimUnlBlockCmpNote")
         out = []
         for row in rows:
             cap = ""
@@ -626,16 +631,15 @@ def render_country(country: dict, model: dict, content: dict, today: date,
                 cap = "full-speed cap not published"
             out.append(row_html(row, meta, rank=None, is_best=row is rows[0], unit="day", sub=cap))
         return (
-            '<div class="cmp-head is-4" aria-hidden="true"><span>Provider</span><span>Plan · speed cap</span>'
-            f"<span>Price</span><span>{E(unit_label)}</span></div>" + "".join(out)
+            H("EsimUnlBlockCmpHead", E=E(unit_label), out="".join(out))
         )
 
     fresh_line = brand_dates(model)
     deals_html, deals_n = deal_cards(slug, content, today)
     ads_html = B.detail_ads_html("esim", "en")
 
-    faq_html = "".join(f"<dt>{E(q['q'])}</dt><dd>{E(q['a'])}</dd>" for q in content.get("faq") or [])
-    notes_html = "".join(f"<li>{E(n)}</li>" for n in content.get("notes") or [])
+    faq_html = "".join(H("EsimCountryDt", E=E(q['q']), E_2=E(q['a'])) for q in content.get("faq") or [])
+    notes_html = "".join(H("EsimCountryLi6", E=E(n)) for n in content.get("notes") or [])
 
     ld = {
         "@context": "https://schema.org",
@@ -693,215 +697,103 @@ def render_country(country: dict, model: dict, content: dict, today: date,
     is_multi = any(c is country for c in multi)
     slug_e = E(country["slug"])
     name_e = E(country["name"])
-    hub_note = '<p class="cmp-note"><a href="/en/esim/">All eSIM price pages, by country and region ›</a></p>'
+    hub_note = H("EsimCountryCmpNote2")
     peer_links = ""
     if not is_multi:
         # 单国页 → 自己的天数页（国家×天数页目前只有日本开通，其余国家不出这一段）
         trip_items = "".join(
-            f'<li><a href="/en/esim/{slug_e}/{int(d)}-days/">{int(d)} days in {name_e}</a></li>'
+            H("EsimCountryLi5", slug_e=slug_e, d=int(d), d_2=int(d), name_e=name_e)
             for d in (country.get("durations") or [])
         )
         if trip_items:
             peer_links += (
-                '<section class="dp-sec">'
-                '<h2>By trip length</h2>'
-                '<p>The same prices, cut to the length of the stay: each page works out how much data '
-                'that many days needs and which plan covers it without paying for gigabytes you will not use.</p>'
-                f'<ul class="cat-list">{trip_items}</ul>'
-                '</section>'
+                H("EsimCountryDpSec5", trip_items=trip_items)
             )
         globals_ = [c for c in multi if str(c.get("scope")) == "global"]
         if globals_:
             g_items = "".join(
-                f'<li><a href="/en/esim/{E(c["slug"])}/">{E(c["name"])} plans</a></li>' for c in globals_
+                H("EsimCountryLi4", E=E(c["slug"]), E_2=E(c["name"])) for c in globals_
             )
             peer_links += (
-                '<section class="dp-sec">'
-                '<h2>Crossing borders on the same trip?</h2>'
-                f'<p>A plan bought for {name_e} stops working at the border, and you pay again at every stop. '
-                'These pages price one eSIM for a whole route, read on the same day as this one.</p>'
-                f'<ul class="cat-list">{g_items}</ul>'
-                f'{hub_note}'
-                '</section>'
+                H("EsimCountryDpSec4", name_e=name_e, g_items=g_items, hub_note=hub_note)
             )
     elif str(country.get("scope")) == "global":
         # 全球页 → 各单国页 + 区域包，双向闭环（单国页只链全球页，链区域包会跑题）
         c_items = "".join(
-            f'<li><a href="/en/esim/{E(c["slug"])}/">{E(c["name"])} eSIM prices</a></li>' for c in local
+            H("EsimCountryLi3", E=E(c["slug"]), E_2=E(c["name"])) for c in local
         )
         r_items = "".join(
-            f'<li><a href="/en/esim/{E(c["slug"])}/">{E(c["name"])} plans</a></li>'
+            H("EsimCountryLi2", E=E(c["slug"]), E_2=E(c["name"]))
             for c in multi if str(c.get("scope")) == "regional"
         )
         peer_links += (
-            '<section class="dp-sec">'
-            '<h2>Country plans, if the trip stays in one place</h2>'
-            '<p>A global pack is only worth it when the route crosses borders: per gigabyte it costs more '
-            'than a country plan, and a country page usually has a cheaper fit for one destination.</p>'
-            f'<ul class="cat-list">{c_items}</ul>'
-            + (f'<p class="cmp-note">Packs for one region:</p><ul class="cat-list">{r_items}</ul>' if r_items else '')
-            + f'{hub_note}'
-            '</section>'
+            H(
+                "EsimCountryDpSec3",
+                c_items=c_items,
+                esim_country_cmp_note=H("EsimCountryCmpNote", r_items=r_items) if r_items else '',
+                hub_note=hub_note,
+            )
         )
     else:
         # 区域包页 → 全球页 + 索引（没有可靠的「这个国家属哪个区」映射，就不乱挂单国页）
         globals_ = [c for c in multi if str(c.get("scope")) == "global"]
         g_items = "".join(
-            f'<li><a href="/en/esim/{E(c["slug"])}/">{E(c["name"])} plans</a></li>' for c in globals_
+            H("EsimCountryLi", E=E(c["slug"]), E_2=E(c["name"])) for c in globals_
         )
         peer_links += (
-            '<section class="dp-sec">'
-            '<h2>Longer than one region?</h2>'
-            '<p>A regional pack stops at its own border. If the route crosses continents as well, the global '
-            'pages price one eSIM for the whole way.</p>'
-            f'<ul class="cat-list">{g_items}</ul>'
-            f'{hub_note}'
-            '</section>'
+            H("EsimCountryDpSec2", g_items=g_items, hub_note=hub_note)
         )
 
-    return f"""<!DOCTYPE html>
-<html lang="en" data-lang="en" data-today="{today.isoformat()}" data-consent-required="{B.CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{B.security_meta()}
-<title>{E(seo_title)}</title>
-<meta name="description" content="{E(desc)}">
-<meta name="author" content="CLMOW">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{url}">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{B.SITE_WEB_NAME}">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="{E(seo_title)}">
-<meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{url}">
-<meta property="og:image" content="{C.OG_IMAGE_EN}?v={B.OG_IMAGE_VER}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="{E(seo_title)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{E(seo_title)}">
-<meta name="twitter:description" content="{E(desc)}">
-<meta name="twitter:image" content="{C.OG_IMAGE_EN}?v={B.OG_IMAGE_VER}">
-
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={B.asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={B.asset_ver('assets/css/detail.min.css')}">
-<link rel="stylesheet" href="/assets/css/esim-cmp.css?v={B.asset_ver('assets/css/esim-cmp.css')}">
-{B.consent_css_link()}
-
-<script type="application/ld+json">
-{B.ld_json(ld)}
-</script>
-{B.adsense_head()}
-</head>
-<body class="dp esim-cmp">
-
-{B.sprite_svg()}
-{B.vector_defs()}
-
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="/en/" aria-label="CLMOW home">
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">
-      {B.dp_guides_pill()}
-    </div>
-  </div>
-</header>
-{B.totop_html()}
-
-<main id="top">
-<div class="shell dp-wrap">
-<nav class="dp-crumbs" aria-label="Breadcrumb">
-<a href="/en/">Home</a>
-<span class="dp-sep" aria-hidden="true">/</span>
-<a href="/en/esim/">eSIM price guide</a>
-<span class="dp-sep" aria-hidden="true">/</span>
-<span class="dp-cur">{E(country["name"])}</span>
-</nav>
-<header class="cat-head">
-<h1 class="cat-h1"><span class="cat-h1-i" aria-hidden="true">{B.icon("esim")}</span>{E(content["h1"])}</h1>
-<p class="cat-meta">{head_note(model)}</p>
-{fresh_line}
-</header>
-<p class="cat-lead">{verdict} {content["lead"]}</p>
-<div class="cmp-stats">{stats_html}</div>
-
-<section class="dp-sec">
-<h2>The cheapest plan at each data size</h2>
-<p>Most people buy too little or too much. These are the cheapest plans on the page at each size, with the runner-up underneath, so you can stop at the size you need.</p>
-{size_block}
-<p class="cmp-note">Tie-break: cheaper total first, then the longer validity. Per GB is our arithmetic, not the provider's figure.</p>
-</section>
-
-{ads_html}
-
-<section class="dp-sec">
-<h2>Every fixed-data plan, cheapest per GB first</h2>
-<p>The same list the providers publish, in one order. Short validity usually costs more per GB than a 30-day pack, so a 7-day plan can look expensive here even when it is the right buy for a short trip.</p>
-{rank_block}
-<p class="cmp-note">Per GB = price ÷ data. A row marked <span class="cmp-src">auto</span> is machine-read from the provider's page; <span class="cmp-src">by hand</span> means a person copied it from the provider's page ({model["manual_rows"]} of {len(model["rows"])} rows on this page). A row marked <span class="cmp-src is-stale">stale</span> is older than {STALE_DAYS} days: it stays visible, but it is not used for the cheapest picks above.</p>
-</section>
-
-<section class="dp-sec">
-<h2>Unlimited, 7 days</h2>
-<p>Unlimited plans have no per-GB price because the bill does not change with use. What changes is where each one slows down, which is the part plan lists leave out.</p>
-{unl_block(model["unl_7"], "Per day")}
-<p class="cmp-note">“Full-speed cap not published” means the provider's own {E(country["name"])} page does not state a daily high-speed allowance — not that there is none.</p>
-</section>
-
-<section class="dp-sec">
-<h2>Unlimited for a longer stay</h2>
-<p>Per-day cost falls with length, so the cheapest daily rate almost always belongs to the longest plan. Compare the same duration when you compare brands.</p>
-{unl_block(model["unl_long"], "Per day")}
-</section>
-
-{f'<section class="dp-sec"><h2>Live eSIM deals that stack</h2><p>Codes and free trials we track elsewhere on the site, checked today — these are what the price lists above do not show. We do not apply them to the prices above, because a code can stop working at any time.</p><div class="cmp-deals">{deals_html}</div><p class="cmp-note"><a href="/en/category/esim/">All eSIM deals on CLMOW ›</a></p></section>' if deals_n else ''}
-
-<section class="dp-sec">
-<h2>How we priced this</h2>
-<p>{manual_note}Non-dollar prices were converted at the ECB reference rate of the same day, and the rate is stored with the row. Tax and checkout surcharges are not included.</p>
-<ul class="cmp-note">{notes_html}</ul>
-<p class="cmp-note">{E(country.get("networks_note") or "")} {E(country.get("esim_devices_note") or "")}</p>
-<p class="cmp-note">Spotted a price that no longer matches the provider's page? Tell us and we will re-read it.</p>
-</section>
-
-{peer_links}
-
-<section class="cat-faq">
-<h2>Questions people ask about {E(country["name"])} eSIMs</h2>
-<dl>{faq_html}</dl>
-</section>
-</div>
-</main>
-
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{B.ui('foot_brand', y=today.year)}</span>
-    {B.legal_footer("en")}
-    {B.icp_footer()}
-  </div>
-</footer>
-
-{B.consent_js()}
-</body>
-</html>
-"""
+    return H(
+        "EsimCountryPage",
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=B.CONSENT_REQUIRED,
+        security_meta=B.security_meta(),
+        E=E(seo_title),
+        E_2=E(desc),
+        url=url,
+        SITE_WEB_NAME=B.SITE_WEB_NAME,
+        E_3=E(seo_title),
+        OG_IMAGE_EN=C.OG_IMAGE_EN,
+        OG_IMAGE_VER=B.OG_IMAGE_VER,
+        asset_ver=B.asset_ver('assets/css/style.min.css'),
+        asset_ver_2=B.asset_ver('assets/css/detail.min.css'),
+        asset_ver_3=B.asset_ver('assets/css/esim-cmp.css'),
+        consent_css_link=B.consent_css_link(),
+        script=f"<script type=\"application/ld+json\">\n{B.ld_json(ld)}\n</script>",
+        adsense_head=B.adsense_head(),
+        sprite_svg=B.sprite_svg(),
+        vector_defs=B.vector_defs(),
+        dp_guides_pill=B.dp_guides_pill(),
+        totop_html=B.totop_html(),
+        E_4=E(country["name"]),
+        icon=B.icon("esim"),
+        E_5=E(content["h1"]),
+        head_note=head_note(model),
+        fresh_line=fresh_line,
+        verdict=verdict,
+        lead=content["lead"],
+        stats_html=stats_html,
+        size_block=size_block,
+        ads_html=ads_html,
+        rank_block=rank_block,
+        manual_rows=model["manual_rows"],
+        len=len(model["rows"]),
+        STALE_DAYS=STALE_DAYS,
+        unl_block=unl_block(model["unl_7"], "Per day"),
+        unl_block_2=unl_block(model["unl_long"], "Per day"),
+        esim_country_dp_sec=H("EsimCountryDpSec", deals_html=deals_html) if deals_n else '',
+        manual_note=manual_note,
+        notes_html=notes_html,
+        E_6=E(country.get("networks_note") or ""),
+        E_7=E(country.get("esim_devices_note") or ""),
+        peer_links=peer_links,
+        faq_html=faq_html,
+        ui_foot_brand=B.ui('foot_brand', y=today.year),
+        legal_footer=B.legal_footer("en"),
+        icp_footer=B.icp_footer(),
+        consent_js=B.consent_js(),
+    )
 
 
 def pick_for(model: dict, days: int, gb_per_day: float = 1.0, cap_mult: float = 2.0) -> dict | None:
@@ -996,17 +888,21 @@ def render_duration(country: dict, model: dict, days: int, today: date) -> tuple
         seen_rows.add(row["plan_id"])
         body_rows.append(row_html(row, meta, rank=None, is_best=(row is rec), unit="gb", sub=f"{label} · {note}"))
     profiles_html = (
-        '<div class="cmp-head is-4" aria-hidden="true"><span>Verdict</span><span>Plan</span>'
-        "<span>Price</span><span>Per GB</span></div>" + "".join(body_rows)
+        H("EsimDurationCmpHead2", body_rows="".join(body_rows))
     )
     typical = "".join(
-        f'<li>Cheapest for {label}: <b>{money(row["price_usd"])}</b> — '
-        f'{E((meta.get(brand_slug_of(row)) or {}).get("name", row["brand"]))} '
-        f'{float(row["data_gb"]):g} GB / {int(row["validity_days"])} days</li>'
-        if row else f'<li>Cheapest for {label}: no plan covers it</li>'
+        H(
+            "EsimDurationLi3",
+            label=label,
+            money=money(row["price_usd"]),
+            E=E((meta.get(brand_slug_of(row)) or {}).get("name", row["brand"])),
+            data_gb=format(float(row["data_gb"]), 'g'),
+            validity_days=int(row["validity_days"]),
+        )
+        if row else H("EsimDurationLi2", label=label)
         for label, row in (("a week (7 days)", t[1]) if t[0] == 7 else ("two weeks (14 days)", t[1]) if t[0] == 14 else ("a month (30 days)", t[1]) for t in typical_trip_lines(model))
     )
-    typical_html = f'<ul class="cmp-note cmp-typical">{typical}</ul>'
+    typical_html = H("EsimDurationCmpNote2", typical=typical)
     matrix_html = "".join(row_html(r, meta, rank=None, is_best=(r is dm["matrix"][0]), unit="gb") for r in dm["matrix"])
 
     def simple_rows(rows: list[dict], unit: str, best: dict | None) -> str:
@@ -1074,115 +970,50 @@ def render_duration(country: dict, model: dict, days: int, today: date) -> tuple
                              "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in faq]},
         ],
     }
-    page = f"""<!DOCTYPE html>
-<html lang="en" data-lang="en" data-today="{today.isoformat()}" data-consent-required="{B.CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{B.security_meta()}
-<title>{E(seo_title)}</title>
-<meta name="description" content="{E(desc)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{B.SITE_WEB_NAME}">
-<meta property="og:title" content="{E(seo_title)}">
-<meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{url}">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={B.asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={B.asset_ver('assets/css/detail.min.css')}">
-<link rel="stylesheet" href="/assets/css/esim-cmp.css?v={B.asset_ver('assets/css/esim-cmp.css')}">
-{B.consent_css_link()}
-<script type="application/ld+json">
-{B.ld_json(ld)}
-</script>
-{B.adsense_head()}
-</head>
-<body class="dp esim-cmp">
-{B.sprite_svg()}
-{B.vector_defs()}
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="/en/" aria-label="CLMOW home">
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">{B.dp_guides_pill()}</div>
-  </div>
-</header>
-{B.totop_html()}
-<main id="top">
-<div class="shell dp-wrap">
-<nav class="dp-crumbs" aria-label="Breadcrumb">
-<a href="/en/">Home</a><span class="dp-sep" aria-hidden="true">/</span>
-<a href="/en/esim/">eSIM price guide</a><span class="dp-sep" aria-hidden="true">/</span>
-<a href="/en/esim/{E(country['slug'])}/">{E(country['name'])}</a><span class="dp-sep" aria-hidden="true">/</span>
-<span class="dp-cur">{days} days</span>
-</nav>
-<header class="cat-head">
-<h1 class="cat-h1">{days} days in {E(country['name'])}: which eSIM to buy</h1>
-<p class="cat-meta"><span class="cat-count">{len(dm['fixed'])} plans cover {days} days</span>
-<span class="cat-dot" aria-hidden="true">·</span><span>Prices read {human_day(model['checked'])}</span>
-<span class="cat-dot" aria-hidden="true">·</span><span>USD per plan</span></p>
-{brand_dates(model)}
-</header>
-<p class="cat-lead">{f'<strong>The cheapest {days}-day option here is ' + E(cheapest['brand']) + ' at ' + money(cheapest['price_usd']) + ' for ' + f"{float(cheapest['data_gb']):g}" + ' GB.</strong>' if cheapest else ''}
-The table below answers the part a price list cannot: how much data {days} days actually needs, and which plan covers each level without paying for gigabytes you will not use.</p>
-{typical_html}
-
-<section class="dp-sec">
-<h2>What {days} days of use looks like</h2>
-<p>Three honest usage levels, with the cheapest plan that covers each. Prices are plan totals, not per-day rates.</p>
-{profiles_html}
-<p class="cmp-note">Data need is our arithmetic (per-day estimate × {days} days), not a provider figure. Per GB is price ÷ data.</p>
-</section>
-
-<section class="dp-sec">
-<h2>Every provider at {days} days</h2>
-<p>One row per provider: its cheapest plan whose validity covers {days} days. Longer packs are included, because a 30-day pack is often cheaper than a 7-day one for the same data.</p>
-<div class="cmp-head is-4" aria-hidden="true"><span>Provider</span><span>Plan · network</span><span>Price</span><span>Per GB</span></div>
-{matrix_html}
-</section>
-
-<section class="dp-sec">
-<h2>Unlimited for {days} days</h2>
-{f'<div class="cmp-head is-4" aria-hidden="true"><span>Provider</span><span>Plan</span><span>Price</span><span>Per day</span></div>' + simple_rows(dm['unlimited'], 'day', unl) if dm['unlimited'] else f'<p class="cmp-note">No provider on this page sells an unlimited plan of exactly {days} days. <a href="/en/esim/{E(country["slug"])}/">The full {E(country["name"])} list</a> has every duration side by side.</p>'}
-</section>
-
-<section class="dp-sec">
-<h2>Other trip lengths</h2>
-<p>Same providers, same day. The ranking changes with the duration, which is why each one has its own page.</p>
-<ul class="cat-list">{"".join(f'<li><a href="/en/esim/{E(country["slug"])}/{d}-days/">{d} days in {E(country["name"])}</a></li>' for d in (country.get("durations") or []) if d != days)}</ul>
-<p class="cmp-note"><a href="/en/esim/{E(country['slug'])}/">All {E(country['name'])} plans, cheapest per GB ›</a></p>
-</section>
-
-<section class="cat-faq">
-<h2>Questions about a {days}-day trip</h2>
-<dl>{"".join(f"<dt>{E(q['q'])}</dt><dd>{E(q['a'])}</dd>" for q in faq)}</dl>
-</section>
-</div>
-</main>
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{B.ui('foot_brand', y=today.year)}</span>
-    {B.legal_footer("en")}
-    {B.icp_footer()}
-  </div>
-</footer>
-{B.consent_js()}
-</body>
-</html>
-"""
+    page = H(
+        "EsimDurationPage",
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=B.CONSENT_REQUIRED,
+        security_meta=B.security_meta(),
+        E=E(seo_title),
+        E_2=E(desc),
+        url=url,
+        SITE_WEB_NAME=B.SITE_WEB_NAME,
+        E_3=E(seo_title),
+        asset_ver=B.asset_ver('assets/css/style.min.css'),
+        asset_ver_2=B.asset_ver('assets/css/detail.min.css'),
+        asset_ver_3=B.asset_ver('assets/css/esim-cmp.css'),
+        consent_css_link=B.consent_css_link(),
+        script=f"<script type=\"application/ld+json\">\n{B.ld_json(ld)}\n</script>",
+        adsense_head=B.adsense_head(),
+        sprite_svg=B.sprite_svg(),
+        vector_defs=B.vector_defs(),
+        dp_guides_pill=B.dp_guides_pill(),
+        totop_html=B.totop_html(),
+        E_4=E(country['slug']),
+        E_5=E(country['name']),
+        days=days,
+        len=len(dm['fixed']),
+        human_day=human_day(model['checked']),
+        brand_dates=brand_dates(model),
+        esim_duration_strong=H(
+    "EsimDurationStrong",
+    days=days,
+    E=E(cheapest['brand']),
+    money=money(cheapest['price_usd']),
+    data_gb=format(float(cheapest['data_gb']), 'g'),
+) if cheapest else '',
+        typical_html=typical_html,
+        profiles_html=profiles_html,
+        matrix_html=matrix_html,
+        esim_duration_cmp_head=H("EsimDurationCmpHead", simple_rows=simple_rows(dm['unlimited'], 'day', unl)) if dm['unlimited'] else H("EsimDurationCmpNote", days=days, E=E(country["slug"]), E_2=E(country["name"])),
+        esim_duration_lis="".join(H("EsimDurationLi", E=E(country["slug"]), d=d, d_2=d, E_2=E(country["name"])) for d in (country.get("durations") or []) if d != days),
+        esim_duration_dts="".join(H("EsimDurationDt", E=E(q['q']), E_2=E(q['a'])) for q in faq),
+        ui_foot_brand=B.ui('foot_brand', y=today.year),
+        legal_footer=B.legal_footer("en"),
+        icp_footer=B.icp_footer(),
+        consent_js=B.consent_js(),
+    )
     return url, page
 
 
@@ -1203,16 +1034,21 @@ def render_hub(countries: list[dict], models: dict[str, dict], today: date) -> s
         else:
             detail = "prices listed"
         return (
-            f'<li><a class="cmp-hub-a" href="/en/esim/{E(country["slug"])}/">'
-            f'<b>{E(country["name"])}</b>'
-            f'<small>{brands_n(model)} providers · {len(model["rows"])} plans · {E(detail)}</small></a></li>'
+            H(
+                "EsimHubCardLi",
+                E=E(country["slug"]),
+                E_2=E(country["name"]),
+                brands_n=brands_n(model),
+                len=len(model["rows"]),
+                E_3=E(detail),
+            )
         )
 
     multi = [c for c in countries if c.get("scope") in ("global", "regional")]
     single = [c for c in countries if c.get("scope") not in ("global", "regional")]
     multi_html = "".join(card(c) for c in multi)
     cards = "".join(card(c) for c in single)
-    body = cards or '<li class="cat-empty">No country pages yet.</li>'
+    body = cards or H("EsimHubCatEmpty")
     title = B.titled("eSIM prices by country and region", True)
     desc = (
         "eSIM prices by country and region: cheapest per GB, global plans for multi-country "
@@ -1228,82 +1064,35 @@ def render_hub(countries: list[dict], models: dict[str, dict], today: date) -> s
         "inLanguage": "en",
         "isPartOf": {"@type": "WebSite", "@id": B.SITE_WEB_ID},
     }
-    return f"""<!DOCTYPE html>
-<html lang="en" data-lang="en" data-today="{today.isoformat()}" data-consent-required="{B.CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{B.security_meta()}
-<title>{E(title)}</title>
-<meta name="description" content="{E(desc)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{B.SITE_WEB_NAME}">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="{E(title)}">
-<meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{url}">
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={B.asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={B.asset_ver('assets/css/detail.min.css')}">
-<link rel="stylesheet" href="/assets/css/esim-cmp.css?v={B.asset_ver('assets/css/esim-cmp.css')}">
-{B.consent_css_link()}
-<script type="application/ld+json">
-{B.ld_json(ld)}
-</script>
-{B.adsense_head()}
-</head>
-<body class="dp esim-cmp">
-{B.sprite_svg()}
-{B.vector_defs()}
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="/en/" aria-label="CLMOW home">
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">{B.dp_guides_pill()}</div>
-  </div>
-</header>
-{B.totop_html()}
-<main id="top">
-<div class="shell dp-wrap">
-<nav class="dp-crumbs" aria-label="Breadcrumb">
-<a href="/en/">Home</a><span class="dp-sep" aria-hidden="true">/</span><span class="dp-cur">eSIM price guide</span>
-</nav>
-<header class="cat-head">
-<h1 class="cat-h1">eSIM prices by country and region</h1>
-<p class="cat-meta"><span>{len(models)} page{'' if len(models) == 1 else 's'}</span><span class="cat-dot" aria-hidden="true">·</span><span>USD per plan</span></p>
-</header>
-<p class="cat-lead">Pick a country, or a global plan if the trip crosses borders. Each page lists the plans we could verify on the providers' own pages, cheapest per GB first, plus the unlimited speed caps and the code deals running today.</p>
-{f'<section class="dp-sec"><h2>One plan for several countries</h2><p>Global and regional packs for trips that cross borders, so you do not buy a new plan at every stop.</p><ul class="cat-list">{multi_html}</ul></section>' if multi_html else ''}
-<section class="dp-sec">
-<h2>Countries</h2>
-<ul class="cat-list">{body}</ul>
-</section>
-</div>
-</main>
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{B.ui('foot_brand', y=today.year)}</span>
-    {B.legal_footer("en")}
-    {B.icp_footer()}
-  </div>
-</footer>
-{B.consent_js()}
-</body>
-</html>
-"""
+    return H(
+        "EsimHubPage",
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=B.CONSENT_REQUIRED,
+        security_meta=B.security_meta(),
+        E=E(title),
+        E_2=E(desc),
+        url=url,
+        SITE_WEB_NAME=B.SITE_WEB_NAME,
+        E_3=E(title),
+        asset_ver=B.asset_ver('assets/css/style.min.css'),
+        asset_ver_2=B.asset_ver('assets/css/detail.min.css'),
+        asset_ver_3=B.asset_ver('assets/css/esim-cmp.css'),
+        consent_css_link=B.consent_css_link(),
+        script=f"<script type=\"application/ld+json\">\n{B.ld_json(ld)}\n</script>",
+        adsense_head=B.adsense_head(),
+        sprite_svg=B.sprite_svg(),
+        vector_defs=B.vector_defs(),
+        dp_guides_pill=B.dp_guides_pill(),
+        totop_html=B.totop_html(),
+        len=len(models),
+        value='' if len(models) == 1 else 's',
+        esim_hub_dp_sec=H("EsimHubDpSec", multi_html=multi_html) if multi_html else '',
+        body=body,
+        ui_foot_brand=B.ui('foot_brand', y=today.year),
+        legal_footer=B.legal_footer("en"),
+        icp_footer=B.icp_footer(),
+        consent_js=B.consent_js(),
+    )
 
 
 # ---------------------------------------------------------------- .md 镜像 + llms.txt
@@ -1596,9 +1385,7 @@ def main() -> int:
             if page_path.exists() and not args.check_only:
                 page_path.unlink()
             continue
-        html = B.compact_html(B.ensure_sprite(render_country(country, model, content, today,
-                                                           peers=linkable)))
-        problems += check_html(page_path, html)
+        html = render_country(country, model, content, today, peers=linkable)
         models[slug] = model
         pages.append((page_url(slug), model["checked"]))
         pending.append((page_path, html))
@@ -1620,8 +1407,6 @@ def main() -> int:
                     dpath.unlink()
                 continue
             dur_url, dur_html = built
-            dur_html = B.compact_html(B.ensure_sprite(dur_html))
-            problems += check_html(dpath, dur_html)
             pending.append((dpath, dur_html))
             pending_md.append((dpath, md_for_duration(country, model, int(days), duration_model(model, int(days)))))
             llms_entries.append((
@@ -1634,12 +1419,18 @@ def main() -> int:
 
     hub_html = ""
     if models:
-        hub_html = B.compact_html(
-            B.ensure_sprite(render_hub([c for c in wanted if c["slug"] in models], models, today))
-        )
-        problems += check_html(OUT_DIR / "index.html", hub_html, require_faq=False)
+        hub_html = render_hub([c for c in wanted if c["slug"] in models], models, today)
         pages.append((C.SITE_URL + "en/esim/", max(m["checked"] for m in models.values())))
 
+    # 组件树交给 Astro 渲染成 HTML（src/components/parts/Esim*.astro），拿成品做体检，过了才落盘
+    hub_path = OUT_DIR / "index.html"
+    rendered = B.render_trees(pending + ([(hub_path, hub_html)] if hub_html else []))
+    pending = [(path, rendered[path]) for path, _ in pending]
+    for path, html in pending:
+        problems += check_html(path, html)
+    if hub_html:
+        hub_html = rendered[hub_path]
+        problems += check_html(hub_path, hub_html, require_faq=False)
     if problems:
         print("eSIM 页体检未通过（本次什么都没写）：", file=sys.stderr)
         for line in problems:

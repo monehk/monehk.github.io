@@ -1,0 +1,15 @@
+---
+// Filled by scripts/build_site.py guide_find_parts(): 指南文章页的「页内查找」（2026-12-05 站长）：顶栏放大镜打开吸顶查找条，
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="gf-bar" id="gf-bar" role="search" hidden>
+  <div class="shell gf-in">
+    <div class="input-wrap"><H n={p.icon} /><input id="gf-q" type="search" placeholder={p.ph} aria-label={p.ph} autocomplete="off" spellcheck="false" enterkeyhint="next"></div>
+    <span class="gf-n" id="gf-n" aria-live="polite">0/0</span>
+    <button class="gf-b" type="button" id="gf-prev" aria-label={p.prev_l}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+    <button class="gf-b" type="button" id="gf-next" aria-label={p.next_l}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="gf-b gf-x" type="button" id="gf-close" aria-label={p.close_l}>✕</button>
+  </div>
+</div>
+<H n={p.script} />

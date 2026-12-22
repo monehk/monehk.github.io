@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py url_copy_button(): 「官方活动链接」那一行的网址：点按复制，不再跳转。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<button class={p.classes} type="button" data-copy={p.payload} {...p.attrs} {...p.attrs_2}><span class="uc-text">{p.shown}<H n={p.icon} /></span></button>

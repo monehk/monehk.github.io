@@ -1,9 +1,0 @@
----
-import DealPage from '../../templates/DealPage.astro';
-import { pathsFor, load } from '../../lib/models';
-export function getStaticPaths() {
-  return pathsFor('DealPage', /^d\/([^/]+)$/, 'id');
-}
-const m = load(Astro.props.file);
----
-<DealPage m={m} />

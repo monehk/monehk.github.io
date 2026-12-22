@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py gd_toc_html.one()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li class={`gd-toc-g${p.class_}`}><span class="gd-toc-r"><H n={p.href} /><span class="gd-toc-tg" aria-hidden="true"><H n={p.icon} /></span></span><ol class="gd-toc-sub" id={p.sid}><H n={p.lis} /></ol></li>

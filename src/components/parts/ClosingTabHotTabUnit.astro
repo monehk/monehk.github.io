@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py main.render_page.closing_tab()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="hot-tab-unit"><button class={p.cls} type="button" role="tab" id={`hot-tab-closing${p.suffix}`} aria-selected={p.aria_selected} tabindex={p.tabindex} aria-controls="closing" data-tab="closing"><H n={p.ui} /><b data-tabcount="closing"><H n={p.closing} /></b></button><H n={p.info_btn} /></span>

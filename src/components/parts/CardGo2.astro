@@ -1,0 +1,7 @@
+---
+// Filled by scripts/build_site.py card()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="go" href={p.link} target="_blank" rel={p.link_rel}
+             {...p.attrs}><span class="go-full"><H n={p.go_full} /></span><span class="go-short"><H n={p.go_short} /></span><H n={p.icon} /></a>

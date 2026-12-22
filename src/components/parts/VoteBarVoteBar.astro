@@ -1,0 +1,5 @@
+---
+// Filled by scripts/build_site.py vote_bar(): 紧凑的赞/踩胶囊：只显示票数，不重排；原因气泡由 votes.js 就地展开。
+const p = Astro.props;
+---
+<div class="vote-bar" data-vote={p.deal_id}><button class="vb up" type="button" data-v="1" aria-pressed="false" aria-label={p.up_aria}><span aria-hidden="true">👍</span><span class="vb-n" data-n="up"></span></button><button class="vb down" type="button" data-v="-1" aria-pressed="false" aria-label={p.down_aria}><span aria-hidden="true">👎</span><span class="vb-n" data-n="down"></span></button></div>

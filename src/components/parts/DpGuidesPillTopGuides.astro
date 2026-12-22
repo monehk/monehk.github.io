@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py dp_guides_pill(): 非首页顶栏右组里的「实操指南 / Guides」胶囊（2026-12-04：页脚入口下线后挪到这里）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="top-guides" href={`/${p.guides_index_path}`} {...p.attrs} {...p.attrs_2}><H n={p.inner} /></a>

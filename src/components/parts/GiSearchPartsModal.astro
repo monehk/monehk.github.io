@@ -1,0 +1,15 @@
+---
+// Filled by scripts/build_site.py gi_search_parts(): 指南合集页顶栏「只搜指南」圆钮 + 弹窗 / 脚本（2026-12-05 站长：只留合集页，文章页不放）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="modal gi-modal" id="gi-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label={p.title} data-src={p.gi_url}>
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-top"><h2>{p.title}</h2><button class="sheet-close" type="button" data-close aria-label={p.close}>✕</button></div>
+    <div class="input-wrap"><H n={p.icon} /><input id="q" type="search" placeholder={p.ph} aria-label={p.title} autocomplete="off" spellcheck="false"></div>
+    <ul class="gd-links gd-cards gi-res" id="gi-res"></ul>
+    <p class="gi-empty" id="gi-empty" hidden>{p.empty}</p>
+  </div>
+</div>
+<H n={p.script} />

@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py how_merged_html(): 把条件拆成「资格」（并进第 1 步）与「注意」（一行），步骤原样保留、编号列出。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<p class="how-note"><b><H n={p.label} /></b><H n={p.bold_amounts} /></p>

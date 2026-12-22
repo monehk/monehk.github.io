@@ -1,0 +1,114 @@
+---
+// Filled by scripts/build_site.py render_archive_page(): 归档列表页（单语）：面包屑 + 标题导语 + 全量 cat-card 列表 + 分类导航。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={p.lang} data-lang={p.data_lang} data-today={p.isoformat} data-consent-required={p.CONSENT_REQUIRED}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<H n={p.security_meta} />
+<title>{p.seo_title}</title>
+<meta name="description" content={p.desc}>
+<meta name="author" content={p.site_name}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={p.canon}>
+<link rel="alternate" hreflang={p.HREFLANG_ZH} href={p.archive_url}>
+<link rel="alternate" hreflang="en" href={p.archive_url_2}>
+<link rel="alternate" hreflang="x-default" href={p.archive_url_2}>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={p.SITE_WEB_NAME}>
+<meta property="og:locale" content={p.og_locale}>
+<meta property="og:locale:alternate" content={p.og_locale_alt}>
+<meta property="og:title" content={p.seo_title}>
+<meta property="og:description" content={p.desc}>
+<meta property="og:url" content={p.canon}>
+<meta property="og:image" content={`${p.og_image}?v=${p.OG_IMAGE_VER}`}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content={p.h1}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={p.seo_title}>
+<meta name="twitter:description" content={p.desc}>
+<meta name="twitter:image" content={`${p.og_image}?v=${p.OG_IMAGE_VER}`}>
+<meta name="twitter:image:alt" content={p.seo_title}>
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={`/assets/css/style.min.css?v=${p.asset_ver}`}>
+<link rel="stylesheet" href={`/assets/css/detail.min.css?v=${p.asset_ver_2}`}>
+<H n={p.consent_css_link} />
+<meta name="dh-votes-base" content={p.SUBMIT_ENDPOINT}>
+
+<H n={p.script} />
+<H n={p.adsense_head} />
+</head>
+<body class="dp cat">
+
+<H n={p.sprite_svg} />
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href={p.home} {...p.attrs}>
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top">
+      <H n={p.top_tg_html} /><H n={p.dp_guides_pill} />
+    </div>
+  </div>
+</header>
+<H n={p.dp_float_html} />
+
+<main id="top">
+  <div class="shell dp-wrap">
+    <nav class="dp-crumbs" {...p.attrs_2}>
+      <a href={p.home}><H n={p.ui_dp_crumb_home} /></a>
+      <span class="dp-sep" aria-hidden="true">/</span>
+      <span class="dp-cur">{p.h1}</span>
+    </nav>
+
+    <header class="cat-head">
+      <h1 class="cat-h1"><span class="cat-h1-i" aria-hidden="true"><H n={p.icon} /></span>{p.h1}</h1>
+      <p class="cat-meta"><span class="cat-count"><H n={p.ui_archive_count} /></span>
+        <span class="cat-dot" aria-hidden="true">·</span>
+        <span class="cat-sortnote"><H n={p.ui_archive_sort_note} /></span></p>
+      <p class="cat-lead">{p.lead}</p>
+    </header>
+
+    <ul class="cat-list">
+      <H n={p.rows} />
+    </ul>
+
+    <nav class="cat-switch" aria-label={p.ui_cat_aria}>
+      <h2><H n={p.ui_cat_other} /></h2>
+      <div class="cat-chips"><H n={p.chips} /></div>
+      <a class="cat-home" href={p.home}><H n={p.ui_archive_home_link} /><span class="cta-arr" aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+</main>
+
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><H n={p.ui_foot_brand} /></span>
+    <H n={p.legal_footer} />
+    <H n={p.icp_footer} />
+  </div>
+</footer>
+
+<H n={p.DP_FAV_JS} />
+<H n={p.consent_js} />
+<H n={p.script_2} />
+</body>
+</html>{"\n"}

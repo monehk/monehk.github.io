@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py totop_html(): 右下角「回到顶部」火箭（叠在语言圆钮正上方）+ 显隐脚本；内页与首页共用。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="to-top" href="#top" {...p.attrs}><H n={p.icon} /></a><H n={p.script} />

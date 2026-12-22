@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py _bold_amounts(): 在已经转义过的纯文本里给金额/百分比加 <strong>（不会碰到 URL 与属性）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<strong><H n={p.group} /></strong>

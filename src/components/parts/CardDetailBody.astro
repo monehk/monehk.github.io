@@ -1,0 +1,38 @@
+---
+// Filled by scripts/build_site.py card()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="detail-body">
+      <H n={p.detail_tags} />
+      <dl class="detail-fields">
+      <div class="field wide cf-field" data-cf-title={p.title_text}
+           data-cf-value={p.cf_badge} data-cf-foot={p.ui_cf_foot}>
+        <button class="cf-btn" type="button" aria-expanded="false"
+                {...p.attrs}>
+          <span class="cf-row"><span class="cf-kind"><H n={p.ui_f_what} /></span><span class="cf-more"><H n={p.ui_cf_full} /> ›</span></span>
+          <span class="cf-ex">{p.cf_ex}</span>
+        </button>
+        <div class="cf-body" hidden>{p.content}</div>
+      </div>
+      <div class="field wide how-field"><dt><H n={p.ui_dp_how} /></dt><dd><H n={p.how_html} /></dd></div>
+      <div class="field wide"><dt><H n={p.ui_f_regions} /></dt><dd class="rg-dd"><H n={p.region_value_html} /></dd></div>
+      <div class="field"><dt><H n={p.ui_f_period} /></dt><dd><H n={p.period} /></dd></div>
+      <div class="field"><dt><H n={p.ui_f_link} /></dt>
+        <dd><H n={p.url_dd} /></dd></div>
+      </dl>
+      <div class="risk">
+        <H n={p.icon} />
+        <span>{p.risk}</span>
+      </div>
+      <div class="detail-foot">
+        <div class="df-top">
+          <a class="dlink" href={`/${p.deal_path}`}
+             {...p.attrs_2}><H n={p.ui_dp_permalink} /> ↗</a>
+          <div class="vote-row"><H n={p.vote_bar} /></div>
+        </div>
+        <span>{p.text}</span>
+        <span>{p.text_2}</span>
+        <span>{p.text_3}</span>
+      </div>
+    </div>

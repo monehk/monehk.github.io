@@ -127,6 +127,8 @@ from check_schema import check_jsonld, expected_article, expected_offer  # noqa:
 from check_brand_titles import hits as brand_title_hits  # noqa: E402
 from eligibility import eligibility_entries, unknown_platforms  # noqa: E402
 from md_guides import TOOL_CFG_DEFAULT, REL_KICK  # noqa: E402
+from view import H, R  # noqa: E402  —— 版式在 src/（Astro）；这里只产出视图模型节点
+from view import AUDIT as VIEW_AUDIT, meta as view_meta, tree as view_tree, walk as view_walk  # noqa: E402
 
 # 英文版页面：/en/index.html（纯英文 DOM），中文首页 /index.html（纯中文 DOM）。
 # 两页各自独立，语言切换直接跳转；老外链 /?lang=en 由 <head> 里的极短脚本转到 /en/。
@@ -258,79 +260,7 @@ SCORE_REPORT = ROOT / "reports" / "score_explain.csv"
 # 1.35/0.95 垫在后面）+ 内凹浅描边槽 + 居中纯白对勾（自带暖棕投影与上缘高光）。
 # 2026-12-01 晚：原来是天蓝盾（#6399FF），在全站暖橙主题里是唯一一块冷色，
 # 按 Jun「全站不放过每一个元素」改成暖金盾，与「截止」沙漏同族但更偏金。
-_SHIELD_PATH = (
-    'M5.4 3.6Q12 1.95 18.6 3.6Q20 4.25 20 5.9L20 11.9C20 16.5 16.7 19.45 12.35 21.45'
-    'Q12 21.6 11.65 21.45C7.3 19.45 4 16.5 4 11.9L4 5.9Q4 4.25 5.4 3.6Z'
-)
-_SHIELD_INNER = (
-    f'<path d="{_SHIELD_PATH}" fill="url(#vs-side)" stroke="none" transform="translate(1.35 .95)"/>'
-    f'<path d="{_SHIELD_PATH}" fill="url(#vs-face)" stroke="none"/>'
-    '<path d="M5.95 5.5Q12 4.05 18.05 5.5Q18.75 5.85 18.75 6.85L18.75 11.85C18.75 15.6 16.05 18.15 12 20.2'
-    'C7.95 18.15 5.25 15.6 5.25 11.85L5.25 6.85Q5.25 5.85 5.95 5.5Z"'
-    ' fill="none" stroke="#FFE6C2" stroke-opacity=".7" stroke-width=".6"/>'
-    '<path d="M6.55 6.55Q12 5.25 17.45 6.55Q18.05 6.85 18.05 7.65L18.05 11.8C18.05 15.05 15.5 17.35 12 19.2'
-    'C8.5 17.35 5.95 15.05 5.95 11.8L5.95 7.65Q5.95 6.85 6.55 6.55Z"'
-    ' fill="none" stroke="#8A3B06" stroke-opacity=".18" stroke-width=".5"/>'
-    '<path d="M7.55 12.95 10.25 15.65 16.1 9.1" stroke="#7A390C" stroke-opacity=".34" stroke-width="3.5"'
-    ' fill="none" transform="translate(.28 .72)"/>'
-    '<path d="M7.55 12.95 10.25 15.65 16.1 9.1" stroke="#FFFFFF" stroke-width="2.6" fill="none"/>'
-    '<path d="M7.55 12.95 10.1 15.4 15.95 8.9" stroke="#FFFFFF" stroke-opacity=".5" stroke-width=".95"'
-    ' fill="none" transform="translate(-.3 -.32)"/>'
-)
-
-# 截止徽标：整体顺时针倾斜 12° 的暖橘木框沙漏——上下两块陶土橙圆角盘 + 两根立柱，
-# 中间玻璃腔（淡蓝白、带白色高光弧），上腔未流完的沙 + 中间细沙流 + 下腔沙堆。
-# 截止：沙漏（2026-12-01 Jun #28602「截止徽标重绘」）。
-# 原来是枚倾斜 12° 的 3D 玻璃沙漏（木框渐变 + 玻璃高光 + 沙面渐变），在 12–13px 的小徽标里
-# 只剩一团糊影。现在换成与 _SYMBOLS 同一套焦糖双色线稿：盖子/玻璃体走 currentColor（容器给
-# #9A4A10 焦糖，选中态自动转白），沙面用暖橙 #F38020 实填，小尺寸下也认得出是「沙漏」。
-_HOURGLASS_INNER = (
-    '<rect x="5.1" y="3.0" width="13.8" height="2.5" rx="1.25" fill="currentColor" fill-opacity=".28"/>'
-    '<rect x="5.1" y="18.5" width="13.8" height="2.5" rx="1.25" fill="currentColor" fill-opacity=".28"/>'
-    '<path d="M7.7 5.9h8.6v2.1c0 1.9-1.5 3-2.9 4.1-.5.4-.9.8-.9 1.4v1c0 .6.4 1 .9 1.4 1.4 1.1 2.9 2.2 2.9 4.1v2.1H7.7V19c0-1.9 1.5-3 2.9-4.1.5-.4.9-.8.9-1.4v-1c0-.6-.4-1-.9-1.4C9.2 10 7.7 8.9 7.7 7v-1.1Z"'
-    ' fill="currentColor" fill-opacity=".12"/>'
-    '<path d="M8.35 6.55h7.3c-.15 1.6-1.45 2.5-2.55 3.4-.45.35-.8.75-.95 1.2-.15-.45-.5-.85-.95-1.2-1.1-.9-2.4-1.8-2.55-3.4Z"'
-    ' fill="#F38020" fill-opacity=".9" stroke="none"/>'
-    '<path d="M8.55 17.8c.25-1.75 1.55-2.9 3.45-2.9s3.2 1.15 3.45 2.9Z" fill="#F38020" stroke="none"/>'
-    '<path d="M11.6 11.5h.8" stroke="#F38020" stroke-width="1.9" stroke-linecap="round"/>',
-)
-
-# 投稿弹窗右上角的发送徽标（viewBox 0 0 40 40）：
-# 2026-12-01 Jun #28539：原来的明黄 #FEE500 圆 + #191919 纸飞机改成
-# orange-cloud #F38020 正圆 + 纯白纸飞机（零纯黑、零霓虹黄），机身折角不动。
-SEND_BADGE_PATHS = (
-    '<path d="M20,20m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" fill="#F38020"/>'
-    '<path d="M12.614,12.413C12.148,10.818 13.83,9.445 15.299,10.222L29.148,17.548C31.15,18.607 31.145,21.476'
-    ' 29.139,22.527L15.294,29.779C13.823,30.549 12.148,29.173 12.618,27.58L14.252,22.047L14.298,21.923'
-    'C14.425,21.644 14.681,21.441 14.988,21.386L21.437,20.222C21.518,20.208 21.543,20.18 21.554,20.166'
-    'C21.572,20.142 21.592,20.098 21.592,20.038C21.592,19.978 21.573,19.934 21.555,19.91'
-    'C21.544,19.896 21.518,19.866 21.437,19.851L14.986,18.677C14.635,18.612 14.351,18.356 14.251,18.014'
-    'L12.614,12.413Z" fill="#FFFFFF"/>'
-)
-
-# 渐变定义：单独一份 0×0 的可见 svg（见 vector_defs 的 CSS 说明），
-# 页面里只出现一次，symbol 复用同一个 id，220 张卡不会各带一份渐变。
-VECTOR_GRADS = (
-    '<linearGradient id="vs-face" x1=".18" y1="0" x2=".8" y2="1">'
-    '<stop offset="0" stop-color="#FFD9A6"/><stop offset=".42" stop-color="#F5A94B"/>'
-    '<stop offset="1" stop-color="#E07C1B"/></linearGradient>'
-    '<linearGradient id="vs-side" x1=".05" y1=".05" x2=".6" y2="1">'
-    '<stop offset="0" stop-color="#D2691A"/><stop offset=".5" stop-color="#B45309"/>'
-    '<stop offset="1" stop-color="#8F3E06"/></linearGradient>'
-    '<linearGradient id="hg-wood" x1="0" y1="0" x2=".35" y2="1">'
-    '<stop offset="0" stop-color="#F9B181"/><stop offset=".42" stop-color="#EE8449"/>'
-    '<stop offset="1" stop-color="#BF5528"/></linearGradient>'
-    '<linearGradient id="hg-wood-dark" x1="0" y1="0" x2="1" y2=".25">'
-    '<stop offset="0" stop-color="#F29459"/><stop offset=".5" stop-color="#D2662F"/>'
-    '<stop offset="1" stop-color="#A2451D"/></linearGradient>'
-    '<linearGradient id="hg-sand" x1=".2" y1="0" x2=".7" y2="1">'
-    '<stop offset="0" stop-color="#FFE98C"/><stop offset=".45" stop-color="#FBC846"/>'
-    '<stop offset="1" stop-color="#EFA01F"/></linearGradient>'
-    '<linearGradient id="hg-glass" x1=".1" y1="0" x2=".9" y2="1">'
-    '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".98"/>'
-    '<stop offset=".45" stop-color="#DFEBFB" stop-opacity=".92"/>'
-    '<stop offset="1" stop-color="#C3D9F4" stop-opacity=".9"/></linearGradient>'
-)
+# 两枚的图形（verified-shield / hourglass）与其余图标一起在 src/components/icons.json。
 
 # ---------------------------------------------------------------- svg sprite
 # (viewBox 边长, 内部图形, stroke-width)。
@@ -340,132 +270,12 @@ VECTOR_GRADS = (
 # 颜色由容器给（.rail a svg → #9A4A10 焦糖；当前项整枚转奶白），所以同一枚图标
 # 在暖奶油底上是焦糖线稿、在 #F38020 实心胶囊里自动变成白线稿，不需要第二套图。
 # 不再有霓虹蓝芯片 / 四色折线 / 薄荷银行卡 / 淡蓝云 / 紫色宫格这些冷色或彩虹填充。
-_SYMBOLS: dict[str, tuple[int, str, float]] = {
-    # 新收录：暖色火苗
-    "today": (24, '<path d="M12 2.9c2.9 3.1 4.6 5.7 4.6 8.5a4.6 4.6 0 1 1-9.2 0c0-2.8 1.7-5.4 4.6-8.5Z" fill="currentColor" fill-opacity=".26"/>'
-                  '<path d="M12 9.4c1.3 1.5 2 2.7 2 4a2 2 0 1 1-4 0c0-1.3.7-2.5 2-4Z" fill="currentColor" fill-opacity=".5" stroke="none"/>', 1.7),
-    # 发现（滑轨热榜入口）：一直向上跑的折线 + 上箭头，线下带一层淡焦糖面（趋势感）
-    "trends": (24, '<path d="M3.5 17.4 8.6 11.9l3.2 3.05 5.6-6.1 1.9 1.9v6.65H3.5Z"'
-                   ' fill="currentColor" fill-opacity=".16" stroke="none"/>'
-                   '<path d="M3.5 17.4 8.6 11.9l3.2 3.05 5.6-6.1" stroke-width="2.05"/>'
-                   '<path d="M13.6 8.6h5.4v5.4" stroke-width="2.05"/>', 1.7),
-    # 榜单：奖杯
-    "rank": (24, '<path d="M7.6 3.5h8.8v4.9a4.4 4.4 0 0 1-8.8 0V3.5Z" fill="currentColor" fill-opacity=".3"/>'
-                 '<path d="M7.6 5.1H5.1a2.6 2.6 0 0 0 2.6 4.6"/>'
-                 '<path d="M16.4 5.1h2.5a2.6 2.6 0 0 1-2.6 4.6"/>'
-                 '<path d="M12 12.8v2.4"/><path d="M9.2 15.2h5.6v3.3H9.2z" fill="currentColor" fill-opacity=".2"/>'
-                 '<path d="M7.8 18.5h8.4"/>', 1.7),
-    # AI：方芯芯片（2026-12-01 Jun #28614「重绘」）——原来那版四周 12 根粗引脚 + 芯内歪斜的
-    # 「A」在 20px 里糊成一团。现在：圆角芯片外框 1.7 描边 + 极淡芯片面，四边各 3 根细引脚（1.5），
-    # 芯内换成严格居中的四角星（软填充），小尺寸下也一眼是「芯片 + AI」而不是一团墨点。
-    "ai": (24, '<rect x="4.7" y="4.7" width="14.6" height="14.6" rx="4.3" fill="currentColor" fill-opacity=".12"/>'
-                   '<rect x="4.7" y="4.7" width="14.6" height="14.6" rx="4.3"/>'
-                   '<path d="M12 8.35c.5 2.05 1.25 2.8 3.3 3.3-2.05.5-2.8 1.25-3.3 3.3-.5-2.05-1.25-2.8-3.3-3.3 2.05-.5 2.8-1.25 3.3-3.3Z"'
-                   ' fill="currentColor" fill-opacity=".5" stroke="none"/>'
-                   '<path d="M9.15 2.8v1.9M12 2.8v1.9M14.85 2.8v1.9M9.15 19.3v1.9M12 19.3v1.9M14.85 19.3v1.9" stroke-width="1.5"/>'
-                   '<path d="M2.8 9.15h1.9M2.8 12h1.9M2.8 14.85h1.9M19.3 9.15h1.9M19.3 12h1.9M19.3 14.85h1.9" stroke-width="1.5"/>', 1.7),
-    # 币：金币 + ₿（正圆描边 + 淡焦糖币面 + 焦糖 ₿，选中态整枚转白）
-    "crypto": (24, '<circle cx="12" cy="12" r="8.7" fill="currentColor" fill-opacity=".16"/>'
-                   '<path d="M10.2 7.7v8.6" stroke-width="1.9"/>'
-                   '<path d="M10.2 7.9h3a2 2 0 0 1 0 4h-3" stroke-width="1.8"/>'
-                   '<path d="M10.2 11.9h3.3a2.05 2.05 0 0 1 0 4.1h-3.3" stroke-width="1.8"/>'
-                   '<path d="M11.4 6.4v1.3M11.4 16.3v1.3" stroke-width="1.6"/>', 1.7),
-    # 卡：银行卡（圆角卡面淡焦糖 + 磁条 + 芯片）
-    "bank": (24, '<rect x="2.5" y="5.2" width="19" height="13.6" rx="3.3" fill="currentColor" fill-opacity=".14"/>'
-                 '<path d="M2.5 9.5h19" stroke-width="2.2"/>'
-                 '<rect x="5.3" y="12.3" width="4.7" height="3.5" rx="1.1" fill="currentColor" fill-opacity=".34" stroke="none"/>'
-                 '<path d="M12.6 14h5.6"/>', 1.7),
-    # 云：云朵（淡焦糖云面 + 焦糖轮廓）
-    "cloud": (24, '<path d="M7.4 17.9h9.2a3.5 3.5 0 0 0 .35-6.98A5.35 5.35 0 0 0 7.1 10.25 3.85 3.85 0 0 0 7.4 17.9Z"'
-                  ' fill="currentColor" fill-opacity=".16"/>', 1.7),
-    # eSIM：SIM 卡（切角卡面 + 触点方片）
-    "esim": (24, '<path d="M7.3 3.3h6.15l4.35 4.35v12.1a2 2 0 0 1-2 2H7.3a2 2 0 0 1-2-2V5.3a2 2 0 0 1 2-2Z"'
-                ' fill="currentColor" fill-opacity=".14"/>'
-                '<rect x="8.15" y="11.5" width="6.5" height="5.5" rx="1.3" fill="currentColor" fill-opacity=".3" stroke="none"/>'
-                '<path d="M9.4 8.8h2.1"/>', 1.7),
-    # 截止：闹钟
-    "clock": (24, '<circle cx="12" cy="13.6" r="6.8" fill="currentColor" fill-opacity=".2"/>'
-                  '<path d="M12 10.1v3.6l2.3 1.5"/>'
-                  '<path d="M4.9 6.9 7 4.8M19.1 6.9 17 4.8"/>'
-                  '<path d="M9 20.4l-1.1 1.2M15 20.4l1.1 1.2"/>', 1.7),
-    # 软件：2×2 应用宫格（对角线两块实心、另两块描边，单色也能读出「宫格」）
-    "software": (24, '<rect x="3.4" y="3.4" width="7.4" height="7.4" rx="2.1" fill="currentColor" fill-opacity=".32" stroke="none"/>'
-                     '<rect x="13.2" y="3.4" width="7.4" height="7.4" rx="2.1"/>'
-                     '<rect x="3.4" y="13.2" width="7.4" height="7.4" rx="2.1"/>'
-                     '<rect x="13.2" y="13.2" width="7.4" height="7.4" rx="2.1" fill="currentColor" fill-opacity=".32" stroke="none"/>', 1.7),
-    # 抽奖：礼物盒
-    "gift": (24, '<path d="M3.9 9.5h16.2v3.4H3.9z" fill="currentColor" fill-opacity=".34"/>'
-                '<path d="M5.3 12.9h13.4v7.2a1.7 1.7 0 0 1-1.7 1.7H7a1.7 1.7 0 0 1-1.7-1.7v-7.2Z" fill="currentColor" fill-opacity=".16"/>'
-                '<path d="M12 9.5v12.1"/>'
-                '<path d="M12 9.2C10.6 5.9 9.3 4.9 7.9 4.9a2.05 2.05 0 0 0 0 4.1H12Zm0 0c1.4-3.3 2.7-4.3 4.1-4.3a2.05 2.05 0 0 1 0 4.1H12Z"/>', 1.7),
-    # 归档：旧木屋（Jun 定名「怀旧小屋」）——屋顶深一层、墙体淡、门最重，单色也分得出层次
-    "archive": (24, '<path d="M12 3.3 21 10.5H3L12 3.3Z" fill="currentColor" fill-opacity=".38"/>'
-                    '<path d="M5.1 10.5h13.8v9.2a1.5 1.5 0 0 1-1.5 1.5H6.6a1.5 1.5 0 0 1-1.5-1.5v-9.2Z" fill="currentColor" fill-opacity=".12"/>'
-                    '<path d="M16.2 6.2h2.3v4.3"/>'
-                    '<rect x="10.6" y="15.2" width="2.8" height="6" rx=".9" fill="currentColor" fill-opacity=".55" stroke="none"/>', 1.8),
-    # 火箭（回到顶部）：箭体淡面 + 舷窗 + 两侧尾翼 + 尾焰
-    "rocket": (24, '<path d="M12 2.8c2.9 2.3 4.5 5.6 4.5 9.1 0 2-.55 3.85-1.6 5.3H9.1c-1.05-1.45-1.6-3.3-1.6-5.3 0-3.5 1.6-6.8 4.5-9.1Z"'
-                   ' fill="currentColor" fill-opacity=".16"/>'
-                   '<circle cx="12" cy="10.1" r="1.85" fill="currentColor" fill-opacity=".34" stroke="none"/>'
-                   '<path d="M9.1 17.2 6.7 19.7c.1-1.8.55-3.15 1.4-4.15"/>'
-                   '<path d="M14.9 17.2l2.4 2.5c-.1-1.8-.55-3.15-1.4-4.15"/>'
-                   '<path d="M12 20.6c-.85 0-1.5-.7-1.5-1.6h3c0 .9-.65 1.6-1.5 1.6Z" fill="currentColor" fill-opacity=".32" stroke="none"/>', 1.7),
-    # 外链箭头
-    "external": (12, '<path d="M3 9 9 3M4.5 3H9v4.5"/>', 1.6),
-    # 复制网址：两页叠放的小纸片（「官方活动链接」那一行的点按复制提示）
-    "copy": (12, '<rect x="2.4" y="2.4" width="5.4" height="5.4" rx="1.1"/>'
-                 '<path d="M4.4 9.6h3.8c.8 0 1.4-.6 1.4-1.4V4.4"/>', 1.5),
-    # 口径说明（ⓘ）：细圈 + 小写 i
-    "info": (16, '<circle cx="8" cy="8" r="6.3"/><path d="M8 7.3v4.1"/><path d="M8 4.8v.1"/>', 1.35),
-    # 展开箭头
-    "chevron": (12, '<path d="m2.5 4.5 3.5 3.5 3.5-3.5"/>', 1.8),
-    # 搜索（2026-12-01 Jun #28539「按新风格重绘」）：焦糖描边 ✕ 暖橙镜面双色放大镜。
-    # 镜面用 #F38020 低透明度填面，镜框与手柄走 currentColor（容器给 #9A4A10 焦糖），
-    # 线宽 1.85 / 24 网格，和上面这批重绘符号同一档描边，不再是一根发灰的粗线。
-    "search": (24, '<circle cx="10.4" cy="10.4" r="6.7" fill="#F38020" fill-opacity=".18"/>'
-               '<circle cx="10.4" cy="10.4" r="6.7"/>'
-               '<path d="m15.4 15.4 4.7 4.7" stroke-width="2.1"/>', 1.7),
-    # 风险提示
-    "warn": (16, '<path d="M8 2.6 14.2 13H1.8L8 2.6Z"/><path d="M8 6.6v3.1M8 11.6v.1"/>', 1.4),
-    # 已核验：3D 蓝盾白勾（见文件上方 _SHIELD_INNER）
-    "verified-shield": (24, _SHIELD_INNER, 1.7),
-    # 截止：3D 倾斜沙漏（见文件上方 _HOURGLASS_INNER）
-    "hourglass": (24, _HOURGLASS_INNER, 1.7),
-    # 投稿：纸飞机 + 暖色尾迹
-    "send": (24, '<path d="M20.8 3.5 3.6 10.6c-.9.4-.9 1.6 0 1.9l5.5 2 2 5.5c.4.9 1.6.9 1.9 0l7.1-17.2c.3-.8-.5-1.6-1.3-1.3Z" fill="#FDBA74"/>'
-               '<path d="M9.1 14.5 20.3 4.1" stroke="#FFFFFF" stroke-opacity=".85"/>'
-               '<path d="M11.2 13.9l-2.1 4.6" stroke="#C2410C" stroke-opacity=".55"/>', 1.7),
-}
-
-# 详情页专用符号：只在某条详情页真的用到时才写进那份小 sprite，
-# 首页与分类页的全量 sprite 不带它们（首页 gzip 一字节不涨）。
-_DP_SYMBOLS: dict[str, tuple[int, str, float]] = {
-    # 可用平台：iOS 咬一口的苹果 / Android 小机器人 / Web 浏览器窗口（详情页资格行 14px 内联，
-    # 零额外请求；fills 直接写死品牌色，strokes 也写死，跟旁边小字一起读得清）。
-    # 2026-12-02 补齐桌面端：macOS（苹果标） / Windows（四格旗） / Linux（终端窗口） /
-    # 桌面端（显示器）。macOS 与 iOS 图形同源但仍是两枚 symbol，macOS 旁边带文字不会混淆。
-    "plat-ios": (24, '<path d="M16.15 12.55c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.6-2.98-1.62-1.27-.13-2.48.75-3.12.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.38 2.05-1.44 2.5-.37 6.2 1.04 8.23.69.99 1.51 2.1 2.58 2.06 1.03-.04 1.42-.67 2.67-.67s1.6.67 2.7.65c1.11-.02 1.82-1.01 2.5-2 .79-1.14 1.11-2.24 1.13-2.3-.02-.01-2.17-.83-2.2-3.34Z" fill="#27272A" stroke="none"/>'
-                     '<path d="M14.15 6.1c.55-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.2-.51.59-.96 1.55-.84 2.46.9.07 1.81-.45 2.36-1.1Z" fill="#27272A" stroke="none"/>', 0),
-    "plat-android": (24, '<path d="M3 18.3a9 9 0 0 1 18 0Z" fill="#34A853" stroke="none"/>'
-                         '<path d="M7.2 12 4.8 8.3M16.8 12 19.2 8.3" stroke="#34A853" stroke-width="2.3"/>'
-                         '<circle cx="9.1" cy="14.6" r="1.35" fill="#FFFFFF" stroke="none"/>'
-                         '<circle cx="14.9" cy="14.6" r="1.35" fill="#FFFFFF" stroke="none"/>', 1.9),
-    "plat-web": (24, '<rect x="2.7" y="4.5" width="18.6" height="15" rx="3" stroke="#3B7DD8"/>'
-                     '<path d="M3 9.2h18" stroke="#3B7DD8"/>'
-                     '<circle cx="6" cy="6.85" r="1.3" fill="#3B7DD8" stroke="none"/>'
-                     '<circle cx="9.3" cy="6.85" r="1.3" fill="#3B7DD8" stroke="none"/>', 1.9),
-    "plat-macos": (24, '<path d="M16.15 12.55c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.6-2.98-1.62-1.27-.13-2.48.75-3.12.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.38 2.05-1.44 2.5-.37 6.2 1.04 8.23.69.99 1.51 2.1 2.58 2.06 1.03-.04 1.42-.67 2.67-.67s1.6.67 2.7.65c1.11-.02 1.82-1.01 2.5-2 .79-1.14 1.11-2.24 1.13-2.3-.02-.01-2.17-.83-2.2-3.34Z" fill="#27272A" stroke="none"/>'
-                       '<path d="M14.15 6.1c.55-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.2-.51.59-.96 1.55-.84 2.46.9.07 1.81-.45 2.36-1.1Z" fill="#27272A" stroke="none"/>', 0),
-    "plat-windows": (24, '<path d="M3.1 5.7 10.9 4.6v6.7H3.1Z" fill="#0F7BD4" stroke="none"/>'
-                         '<path d="M12 4.5 20.9 3.3v8H12Z" fill="#0F7BD4" stroke="none"/>'
-                         '<path d="M3.1 12.7h7.8v6.7L3.1 18.3Z" fill="#0F7BD4" stroke="none"/>'
-                         '<path d="M12 12.7h8.9v8L12 19.5Z" fill="#0F7BD4" stroke="none"/>', 0),
-    "plat-linux": (24, '<rect x="2.9" y="4.6" width="18.2" height="14.8" rx="3" stroke="#B45309"/>'
-                       '<path d="m7.1 9.7 3.1 2.6-3.1 2.6" stroke="#B45309"/>'
-                       '<path d="M12.6 15.1h4.2" stroke="#B45309"/>', 1.9),
-    "plat-desktop": (24, '<rect x="2.8" y="4.1" width="18.4" height="12.3" rx="2.6" stroke="#5B524B"/>'
-                         '<path d="M9.3 20.1h5.4M12 16.4v3.7" stroke="#5B524B"/>', 1.9),
-}
+# 图形本身在 src/components/icons.json（2026-12-23 起；Astro 的 Sprite 组件按 key 取图形），
+# 每枚图标的设计说明记在各自的 note 里。这里只读清单：symbols 进首页 / 分类页的整份 sprite，
+# dp_symbols 是详情页专用（只在某条详情页真的用到时才写进那页的小 sprite）。
+_ICONS = json.loads((ROOT / "src" / "components" / "icons.json").read_text(encoding="utf-8"))
+_SYMBOLS: dict[str, dict] = {d["key"]: d for d in _ICONS["symbols"]}
+_DP_SYMBOLS: dict[str, dict] = {d["key"]: d for d in _ICONS["dp_symbols"]}
 
 # 投稿：纯原生 <dialog> 弹窗 → fetch 直接 POST 到 Google Apps Script Web App，
 # 由脚本用 MailApp 发信到 vvotzs@gmail.com（免费，不占第三方表单额度，也没有水印）。
@@ -513,50 +323,31 @@ def guide_og_image(slug: str, is_en: bool, cover: str = "") -> tuple[str, str]:
     return (OG_IMAGE_EN if is_en else OG_IMAGE), OG_IMAGE_VER
 
 
+def sprite_symbols(keys: tuple[str, ...] | None = None) -> list[str]:
+    """sprite 里要带的图标 key（keys=None 为 _SYMBOLS 全部；图形本身在 src/components/icons.json）。"""
+    if keys is None:
+        return list(_SYMBOLS)
+    return [k for k in dict.fromkeys(keys) if k in _SYMBOLS or k in _DP_SYMBOLS]
+
+
 def sprite_svg(keys: tuple[str, ...] | None = None) -> str:
-    """整页共用的一份图标 sprite：<symbol> 定义一次，各处 <use> 引用。
+    """整页共用的一份图标 sprite：<symbol> 定义一次，各处 <use> 引用（版式见 src/components/parts/Sprite.astro）。
 
     keys 只为详情页准备：那 440 个独立页每种图标只用得到几个，
     只带需要的 symbol 能把每页体积压到一半。
     """
-    parts = [
-        '<svg class="sprite" style="display:none" aria-hidden="true" focusable="false">',
-    ]
-    items = (
-        list(_SYMBOLS.items())
-        if keys is None
-        else [(k, _SYMBOLS.get(k) or _DP_SYMBOLS[k]) for k in dict.fromkeys(keys) if k in _SYMBOLS or k in _DP_SYMBOLS]
-    )
-    for key, (size, inner, sw) in items:
-        parts.append(
-            f'<symbol id="i-{key}" viewBox="0 0 {size} {size}" fill="none" stroke="currentColor" '
-            f'stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round">{inner}</symbol>'
-        )
-    parts.append("</svg>")
-    return "".join(parts)
+    return H("Sprite", keys=sprite_symbols(keys))
 
 
 _SPRITE_USE_RE = re.compile(r'<use href="#i-([a-z0-9-]+)"')
-_SPRITE_DEF_RE = re.compile(r'<symbol id="i-([a-z0-9-]+)"')
-
-
-def ensure_sprite(page: str) -> str:
-    """页面里 <use> 引用到、但精简 sprite 没带的图标补进第一份 sprite（防止出现空图标）。"""
-    i = page.find('<svg class="sprite"')
-    if i < 0:
-        return page
-    j = page.find("</svg>", i)
-    have = set(_SPRITE_DEF_RE.findall(page[i:j]))
-    miss = [k for k in dict.fromkeys(_SPRITE_USE_RE.findall(page))
-            if k not in have and (k in _SYMBOLS or k in _DP_SYMBOLS)]
-    if not miss:
-        return page
-    extra = sprite_svg(tuple(miss))
-    extra = extra[extra.index(">") + 1:-len("</svg>")]
-    return page[:j] + extra + page[j:]
 
 
 def icon(key: str, cls: str = "") -> str:
+    return H("IconI", class_=" " + cls if cls else "", key=key)
+
+
+def icon_markup(key: str, cls: str = "") -> str:
+    """icon() 的原文串：只给内联脚本里用 JS 拼 HTML 的地方（脚本须逐字节不变，不能换成组件）。"""
     return f'<svg class="i{" " + cls if cls else ""}" aria-hidden="true"><use href="#i-{key}"/></svg>'
 
 
@@ -566,7 +357,7 @@ def icon3d(key: str, cls: str = "") -> str:
     外层 svg 不写 viewBox / focusable：symbol 自带 viewBox，只留 class + aria-hidden，
     每处引用压到 80 字节上下（一张列表 200+ 处，省下来的都是 HTML 体积）。
     """
-    return f'<svg class="ic3d{" " + cls if cls else ""}" aria-hidden="true"><use href="#i-{key}"/></svg>'
+    return H("Icon3dIc3d", class_=" " + cls if cls else "", key=key)
 
 
 # iOS 苹果 / Android 小机器人的图形本身够认，徽标只留图标：可见文字去掉，
@@ -587,14 +378,11 @@ def plat_badges(items: list[tuple[str, str]]) -> str:
         if key in _PLAT_ICON_ONLY:
             label = _PLAT_ICON_ONLY[key]
             parts.append(
-                f'<span class="dp-plat is-icon" title="{label}">'
-                f'<svg class="dp-plat-i" role="img" aria-label="{label}">'
-                f'<use href="#i-plat-{key}"/></svg></span>'
+                H("PlatBadgesDpPlat2", label=label, key=key)
             )
         else:
             parts.append(
-                f'<span class="dp-plat"><svg class="dp-plat-i" aria-hidden="true">'
-                f'<use href="#i-plat-{key}"/></svg>{e(text)}</span>'
+                H("PlatBadgesDpPlat", key=key, text=text)
             )
     return "".join(parts)
 
@@ -607,15 +395,14 @@ def vector_defs() -> str:
     0×0，既不占位也不影响 CLS。
     """
     return (
-        '<svg class="vdefs" aria-hidden="true" focusable="false">'
-        f"<defs>{VECTOR_GRADS}</defs></svg>"
+        H("VectorDefsVdefs")
     )
 
 
 def send_badge(cls: str = "") -> str:
     """投稿弹窗发送键的明黄圆徽标（Jun 原始 SVG，viewBox 0 0 40 40）。"""
     return (
-        f'<svg class="{cls}" viewBox="0 0 40 40" aria-hidden="true" focusable="false">{SEND_BADGE_PATHS}</svg>'
+        H("SendBadgeSvg", cls=cls)
     )
 
 
@@ -623,11 +410,7 @@ def send_badge(cls: str = "") -> str:
 # 保证两处的图形完全一致；颜色走 currentColor，尺寸由各自的 class 决定。
 def telegram_svg(cls: str = "") -> str:
     return (
-        f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">'
-        '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.62 7.06-1.53 7.2c-.11.51-.42.63-.85.39'
-        'l-2.34-1.73-1.13 1.09c-.13.13-.24.24-.48.24l.17-2.4 4.38-3.95c.19-.17-.04-.27-.29-.1'
-        'l-5.41 3.41-2.33-.73c-.5-.16-.51-.5.11-.74l9.11-3.51c.42-.15.79.1.65.83Z" fill="currentColor"/>'
-        '</svg>'
+        H("TelegramSvgSvg", cls=cls)
     )
 
 
@@ -640,17 +423,7 @@ def tg_logo_svg(gid: str = "top-tg-g") -> str:
     2026-12-12 起页头那枚不再用它（换成 community_icon_svg），/i/ 页的群体按钮仍用官方标志。
     """
     return (
-        '<svg class="top-tg-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        f'<defs><linearGradient id="{gid}" x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="#2AABEE"/><stop offset="1" stop-color="#229ED9"/></linearGradient></defs>'
-        f'<circle cx="12" cy="12" r="12" fill="url(#{gid})"/>'
-        '<path fill="#FFFFFF" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472'
-        '-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653'
-        '-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212'
-        's-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865'
-        '-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332'
-        '-1.386 4.025-1.627 4.476-1.635z"/>'
-        '</svg>'
+        H("TgLogoSvgTopTgI", gid=gid)
     )
 
 
@@ -663,14 +436,7 @@ def community_icon_svg() -> str:
     尺寸不靠这个改：图片依旧 class="top-tg-i"、100% 铺满 .top-tg 的 34/30px 圆钮。
     """
     return (
-        '<svg class="top-tg-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        '<circle cx="12" cy="12" r="12" fill="#FFFDFB"/>'
-        '<circle cx="12" cy="12" r="11.4" fill="none" stroke="#FDE4D0" stroke-width="1.1"/>'
-        '<path d="M7.8 4.9H16.2A3.2 3.2 0 0 1 19.4 8.1V11.7A3.2 3.2 0 0 1 16.2 14.9H10.4L6.3 18.6'
-        'C5.7 19.1 4.6 18.8 4.6 17.9V8.1A3.2 3.2 0 0 1 7.8 4.9Z" fill="#F38020"/>'
-        '<g fill="#FFFDFB"><circle cx="9.3" cy="9.9" r="1.12"/><circle cx="12" cy="9.9" r="1.12"/>'
-        '<circle cx="14.7" cy="9.9" r="1.12"/></g>'
-        '</svg>'
+        H("CommunityIconSvgTopTgI")
     )
 
 
@@ -683,17 +449,7 @@ def guides_icon() -> str:
     一张清清楚楚的「折页指南」，桌面 3 倍图下折角也看得出来。
     """
     return (
-        '<svg class="top-guides-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        # 页身：白底 + 亮橙描边，右上角留出折角的位置
-        '<path d="M6.1 3.4h8.1l4.1 4.1v13.1H6.1z" fill="#FFFFFF" stroke="#F38020" '
-        'stroke-width="1.9" stroke-linejoin="round"/>'
-        # 折角：浅桃底 + 亮橙折线（折页的辨识点）
-        '<path d="M14.2 3.4v4.1h4.1" fill="#FDE4D0" stroke="#F38020" stroke-width="1.9" '
-        'stroke-linejoin="round"/>'
-        # 正文两条线：上长下短
-        '<path d="M9.1 12.6h6.1M9.1 16.3h4.2" stroke="#F38020" stroke-width="1.9" '
-        'stroke-linecap="round"/>'
-        '</svg>'
+        H("GuidesIconTopGuidesI")
     )
 
 
@@ -708,13 +464,16 @@ def dp_guides_pill(current: bool = False) -> str:
     label = ui("top_guides")
     short = ui("top_guides_short")
     aria_zh, aria_en = U["top_guides_aria"]
-    inner = (f'{guides_icon()}'
-             f'<span class="top-guides-t">{e(label)}</span>'
-             f'<span class="top-guides-s">{e(short)}</span>')
+    inner = (H("DpGuidesPill", guides_icon=guides_icon(), label=label, short=short))
     if current:
-        return f'<span class="top-guides is-cur" aria-current="page">{inner}</span>'
-    return (f'<a class="top-guides" href="/{e(guides_index_path(CUR_LANG))}" '
-            f'{al(aria_zh, aria_en)} {tt(aria_zh, aria_en)}>{inner}</a>')
+        return H("DpGuidesPillTopGuides2", inner=inner)
+    return (H(
+        "DpGuidesPillTopGuides",
+        guides_index_path=guides_index_path(CUR_LANG),
+        attrs=al(aria_zh, aria_en),
+        attrs_2=tt(aria_zh, aria_en),
+        inner=inner,
+    ))
 
 
 def calendar_badge(num: int, tone: str = "amber") -> str:
@@ -727,14 +486,7 @@ def calendar_badge(num: int, tone: str = "amber") -> str:
     """
     ink, head = ("#B45309", "#F59E0B") if tone == "amber" else ("#9A4A10", "#E06D0E")
     return (
-        '<svg class="cal" viewBox="0 0 15 16" aria-hidden="true" focusable="false">'
-        f'<rect x="1.1" y="2.6" width="12.8" height="12.4" rx="2.6" fill="#FFFDF9" '
-        f'stroke="{ink}" stroke-width="1.2"/>'
-        f'<path d="M1.1 5.2a2.6 2.6 0 0 1 2.6-2.6h7.6a2.6 2.6 0 0 1 2.6 2.6v1.1H1.1z" fill="{head}"/>'
-        f'<rect x="4.1" y="1" width="1.5" height="2.9" rx=".75" fill="{ink}"/>'
-        f'<rect x="9.4" y="1" width="1.5" height="2.9" rx=".75" fill="{ink}"/>'
-        f'<text x="7.5" y="13.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" '
-        f'font-size="7" font-weight="700" fill="{ink}">{num}</text></svg>'
+        H("CalendarBadgeCal", ink=ink, head=head, num=num)
     )
 
 
@@ -800,11 +552,11 @@ EN_OG_DESC = (
 # 的 `/?lang=en` 链接会在 <head> 最前面立刻跳到 /en/（反之 /en/?lang=zh 跳回 /），
 # 保留 #hash 与 ?q= 等其他参数；脚本失败时页面照常按自己的语言渲染。
 LANG_BOOT = (
-    "<script>!function(){try{var p=new URLSearchParams(location.search),l=p.get('lang'),to='';"
+    R("<script>!function(){try{var p=new URLSearchParams(location.search),l=p.get('lang'),to='';"
     "if(/^\\/en(\\/|$)/.test(location.pathname)){if(l==='zh')to='/';}"
     "else if(l==='en'){to='/en/';}"
     "if(to){p.delete('lang');var q=p.toString();"
-    "location.replace(to+(q?'?'+q:'')+location.hash);}}catch(e){}}();</script>"
+    "location.replace(to+(q?'?'+q:'')+location.hash);}}catch(e){}}();</script>")
 )
 
 
@@ -1095,8 +847,8 @@ def consent_css_link() -> str:
     「抽屉弹出来了但没有样式」的错配。"""
     if CONSENT_REQUIRED != "1":
         return ""
-    return ('<link rel="stylesheet" href="/assets/css/consent.min.css'
-            f'?v={asset_ver("assets/css/consent.min.css")}">')
+    return (R('<link rel="stylesheet" href="/assets/css/consent.min.css'
+            f'?v={asset_ver("assets/css/consent.min.css")}">'))
 
 
 def consent_js() -> str:
@@ -1106,8 +858,8 @@ def consent_js() -> str:
     由它按同意状态决定是否加载 gtag.js。*/"""
     if CONSENT_REQUIRED != "1":
         return ""
-    return ('<script src="/assets/js/consent.min.js'
-            f'?v={asset_ver("assets/js/consent.min.js")}" defer></script>')
+    return (R('<script src="/assets/js/consent.min.js'
+            f'?v={asset_ver("assets/js/consent.min.js")}" defer></script>'))
 
 
 
@@ -1221,10 +973,10 @@ _CF_BEACON_TOKEN = "f0bf781ae01a42b3b256774125d28cb2"
 def cf_analytics_head() -> str:
     """CF Web Analytics beacon（手动嵌入 + noga 门控，2026-12-09）。"""
     return (
-        "<script>if(!window.__dhNoGA){var b=document.createElement(\"script\");b.defer=true;"
+        R("<script>if(!window.__dhNoGA){var b=document.createElement(\"script\");b.defer=true;"
         "b.src=\"https://static.cloudflareinsights.com/beacon.min.js\";"
         "b.setAttribute(\"data-cf-beacon\",'{\"token\": \"" + _CF_BEACON_TOKEN + "\"}');"
-        "document.head.appendChild(b);}</script>"
+        "document.head.appendChild(b);}</script>")
     )
 
 
@@ -1295,17 +1047,17 @@ def adsense_head() -> str:
     if not ADSENSE_ENABLED:
         # 只留 GA4 的 Consent Mode 默认值与 __dhNoGA 兼容位，广告 loader 与广告位一律不输出
         return (
-            "<script>" + _NOGA_INLINE +
+            R("<script>" + _NOGA_INLINE +
             "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
             "window.__dhConsentDefault=true;"
             'gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",'
             'ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500,'
             f'region:[{denied}]}});'
             'gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",'
-            'ad_personalization:"denied",analytics_storage:"granted",wait_for_update:500});</script>\n'
+            'ad_personalization:"denied",analytics_storage:"granted",wait_for_update:500});</script>\n')
         )
     return (
-        "<script>" + _NOGA_INLINE + _ADDEBUG_INLINE + _GAH_INLINE +
+        R("<script>" + _NOGA_INLINE + _ADDEBUG_INLINE + _GAH_INLINE +
         "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
         "window.__dhConsentDefault=true;"
         'gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",'
@@ -1330,7 +1082,7 @@ def adsense_head() -> str:
         "\n" + _ADBLOCK_RECOVERY +
         # CF Web Analytics beacon 挂在这里，让 7 个内容页模板一次到位（同一道 noga 门控）；
         # 404 页不挂 AdSense，单独在 head 里调 cf_analytics_head()。
-        "\n" + cf_analytics_head()
+        "\n" + cf_analytics_head())
     )
 
 
@@ -1410,12 +1162,11 @@ SECURITY_CSP = " ".join([
 # 于是把它们服务端渲染的广告格整卡藏掉了（广告从「app.js 插回来」改成服务端直出之后，
 # 这条按老逻辑写的隐藏规则成了死标记）。这两个模板各插一行内联脚本顶上，语义与 app.js 一致：
 # 真·无 JS 的浏览器仍旧命中隐藏规则，空广告框不会出现。
-JS_CLASS_JS = "<script>document.documentElement.classList.add('js')</script>"
+JS_CLASS_JS = R("<script>document.documentElement.classList.add('js')</script>")
 
 def security_meta() -> str:
     """所有页面 <head> 前部：referrer 策略 + CSP（meta 下发，静态托管没有响应头）。"""
-    return ('<meta name="referrer" content="strict-origin-when-cross-origin">\n'
-            f'<meta http-equiv="Content-Security-Policy" content="{SECURITY_CSP}">')
+    return (H("SecurityMetaMeta", SECURITY_CSP=SECURITY_CSP))
 
 
 def _js_minify(src: str) -> tuple[str, str]:
@@ -1571,9 +1322,10 @@ def ui(key: str, **fmt) -> str:
     return bi(zh, en)
 
 
-def al(zh: str, en: str) -> str:
-    """无障碍标签：构建时按当前语言直接写成 aria-label，不用再在 DOM 上挂 data-al-zh/-en 让 JS 回填。"""
-    return f'aria-label="{e(en if CUR_LANG == "en" else zh)}"'
+def al(zh: str, en: str) -> dict[str, str]:
+    """无障碍标签：构建时按当前语言直接写成 aria-label，不用再在 DOM 上挂 data-al-zh/-en 让 JS 回填。
+    返回属性表（组件里 {...attrs} 展开）。"""
+    return {"aria-label": en if CUR_LANG == "en" else zh}
 
 
 _SRC_CUE = r"实读|复核|重核|实测|核对|复测|重测|重刷|结账实测|倒计时|Last Updated|rechecked|recheck|verified|checked"
@@ -1605,7 +1357,7 @@ _AMT_RE = re.compile(
 
 def _bold_amounts(escaped: str) -> str:
     """在已经转义过的纯文本里给金额/百分比加 <strong>（不会碰到 URL 与属性）。"""
-    return _AMT_RE.sub(lambda m: f"<strong>{m.group(1)}</strong>", escaped)
+    return _AMT_RE.sub(lambda m: H("BoldAmountsStrong", group=m.group(1)), escaped)
 
 
 def _split_prose_bullets(text: str) -> list[str] | None:
@@ -1639,9 +1391,9 @@ def prose_html(text: str, cls: str = "") -> str:
         return ""
     bullets = _split_prose_bullets(text) if len(text) > 80 else None
     if bullets:
-        lis = "".join(f"<li>{_bold_amounts(e(b))}</li>" for b in bullets)
-        return f'<ul class="dp-list{(" " + cls) if cls else ""}">{lis}</ul>'
-    return f"<p{(' class="' + cls + '"') if cls else ''}>{e(text)}</p>"
+        lis = "".join(H("ProseLi", bold_amounts=_bold_amounts(e(b))) for b in bullets)
+        return H("ProseDpList", class_=(" " + cls) if cls else "", lis=lis)
+    return H("ProseP", attrs=(' class="' + cls + '"') if cls else '', text=text)
 
 
 def shots_html(deal: dict, is_en: bool) -> str:
@@ -1660,10 +1412,10 @@ def shots_html(deal: dict, is_en: bool) -> str:
         alt = (item.get("alt_en") if is_en else item.get("alt")) or item.get("alt") or item.get("alt_en") or ""
         cap = (item.get("caption_en") if is_en else item.get("caption")) or item.get("caption") or item.get("caption_en") or ""
         w, h = int(item.get("w") or 0), int(item.get("h") or 0)
-        dims = f' width="{w}" height="{h}"' if w and h else ""
-        cap_html = f"<figcaption>{e(cap)}</figcaption>" if cap else ""
+        dims = {"width": str(w), "height": str(h)} if w and h else {}
+        cap_html = H("ShotsFigcaption", cap=cap) if cap else ""
         out.append(
-            f'<figure class="gd-fig dp-shot"><img src="{e(src)}"{dims} loading="lazy" decoding="async" alt="{e(alt)}">{cap_html}</figure>'
+            H("ShotsGdFig", src=src, attrs=dims, alt=alt, cap_html=cap_html)
         )
     return "".join(out)
 
@@ -1802,9 +1554,9 @@ def card_source_label(src: object, empty_label: str) -> str:
     return label
 
 
-def tt(zh: str, en: str) -> str:
-    """原生 title 提示：纯图形徽标（没有可见文字）鼠标悬停时用同一句文案补一句说明。"""
-    return f'title="{e(en if CUR_LANG == "en" else zh)}"'
+def tt(zh: str, en: str) -> dict[str, str]:
+    """原生 title 提示：纯图形徽标（没有可见文字）鼠标悬停时用同一句文案补一句说明（属性表）。"""
+    return {"title": en if CUR_LANG == "en" else zh}
 
 
 def end_day(deal: dict, today=None) -> tuple[str, str]:
@@ -1844,7 +1596,7 @@ def deadline_html(deal: dict, today) -> str:
         return ""
     hg = icon3d("hourglass", "hg-i dl-hg")
     dz, de = end_day(deal, today)
-    return f'<span class="deadline">{hg}{bi(dz + "结束", "Ended " + de)}</span>'
+    return H("DeadlineDeadline", hg=hg, dz=bi(dz + "结束", "Ended " + de))
 
 
 def added_day(deal: dict, today) -> str:
@@ -2329,9 +2081,9 @@ def region_label_text(tag: str) -> str:
 
 def region_value_html(code: str, note: str) -> str:
     """「适用地区」格：代码作主值，方括号后的说明挪到下方灰色小字。"""
-    out = f'<span class="rg-code">{e(code)}</span>' if code else ""
+    out = H("RegionValueRgCode", code=code) if code else ""
     if note:
-        out += f'<span class="rg-note">{e(note)}</span>'
+        out += H("RegionValueRgNote", note=note)
     return out
 
 
@@ -2565,7 +2317,7 @@ def value_tokens(text: str, lang: str = "zh") -> str:
         # 还会留出半空行（Zov 2026-12-02 #30217）。
         if lang == "zh":
             b = re.sub(r"([A-Z]{2,4}) (?=\d)", "\\1\u00a0", b)
-        out.append(f'<span class="dval-t">{e(b)}</span>')
+        out.append(H("ValueTokensDvalT", b=b))
     return "".join(out)
 
 
@@ -2581,7 +2333,7 @@ def caut_html(deal: dict, cls: str = "caution-tag") -> str:
     if not zh:
         return ""
     en = (deal.get("caution_badge_en") or "").strip() or zh
-    return f'<span class="{cls}">{bi(e(zh), e(en))}</span>'
+    return H("Caut", cls=cls, zh=bi(zh, en))
 
 
 def detail_tags(deal: dict, en: dict) -> str:
@@ -2589,18 +2341,15 @@ def detail_tags(deal: dict, en: dict) -> str:
     cat_zh = CAT_META.get(cat, {"label": cat})["label"]
     cat_en = CAT_EN.get(cat, (cat, ""))[0]
     if deal.get("verified"):
-        check = f'<span class="dcheck ok">{icon3d("verified-shield", "vs-i")}{ui("verified")}</span>'
+        check = H("DetailTagsDcheck2", icon3d=icon3d("verified-shield", "vs-i"), ui_verified=ui("verified"))
     else:
-        check = f'<span class="dcheck wait">{ui("unverified")}</span>'
+        check = H("DetailTagsDcheck", ui_unverified=ui("unverified"))
     # 一行紧凑标签：分类、核验状态。展开后的「实际价值」气泡已下线（2026-12-05 Jun），
     # 金额只留卡片右上角的价值徽标。
     # 费用胶囊这里不再重复（2026-12-12 Yet：首页展开后同一个「真正免费」出现两次，
     # 标题下 row2 已经有一枚，展开区只留分类 + 核验）。
     return (
-        '<div class="detail-tags">'
-        f'<span class="dtag cat">{bi(e(cat_zh), e(cat_en))}</span>'
-        f"{check}"
-        "</div>"
+        H("DetailTagsDetailTags", cat_zh=bi(cat_zh, cat_en), check=check)
     )
 
 
@@ -2675,12 +2424,9 @@ def fav_html(deal: dict, size: int, en: dict | None = None) -> str:
     logo_alt = e(alt_raw)
     if (FAV_DIR / f"{name}.webp").exists():
         return (
-            f'<img class="fav" src="/assets/fav/{name}.webp" width="{size}" height="{size}" alt="{logo_alt}" '
-            f'loading="lazy" decoding="async" data-fallback="{monogram}" '
-            f'onerror="window.__favFallback&&window.__favFallback(this)">'
-            f'<span class="fav-fallback" style="display:none" aria-hidden="true">{monogram}</span>'
+            H("FavFav", name=name, size=size, logo_alt=logo_alt, monogram=monogram, monogram_2=monogram)
         )
-    return f'<span class="fav-fallback" style="display:grid" aria-hidden="true">{monogram}</span>'
+    return H("FavFavFallback", monogram=monogram)
 
 
 def main_link_kind(deal: dict) -> tuple[str, str]:
@@ -2745,9 +2491,15 @@ def url_copy_button(url: object, cls: str = "") -> str:
     classes = "url-link url-copy" + ((" " + cls) if cls else "")
     aria = al(*U["url_copy_aria"])
     return (
-        f'<button class="{classes}" type="button" data-copy="{e(payload)}" {aria} '
-        f'{tt(*U["url_copy_aria"])}><span class="uc-text">{e(shown)}{icon("copy", "uc-i")}</span>'
-        f'</button>'
+        H(
+            "UrlCopyButtonButton",
+            classes=classes,
+            payload=payload,
+            attrs=aria,
+            attrs_2=tt(*U["url_copy_aria"]),
+            shown=shown,
+            icon=icon("copy", "uc-i"),
+        )
     )
 
 
@@ -2788,13 +2540,13 @@ def how_merged_html(conditions: str, steps: list[str], is_en: bool) -> str:
         if i == 0 and elig:
             label = "Eligibility: " if is_en else "资格："
             end = "" if re.search(r"[.。!！?？）)]$", elig[-1]) else ("." if is_en else "。")
-            text = f'{text}<span class="how-elig"><b>{label}</b>{_bold_amounts(e(sep.join(elig)))}{end}</span>'
-        lis.append(f"<li>{text}</li>")
+            text = H("HowMerged", text=text, label=label, bold_amounts=_bold_amounts(e(sep.join(elig))), end=end)
+        lis.append(H("HowMergedLi", text=text))
     note = ""
     if notes:
         label = "Note: " if is_en else "注意："
-        note = f'<p class="how-note"><b>{label}</b>{_bold_amounts(e(sep.join(notes)))}</p>'
-    return f'<ol class="how-steps">{"".join(lis)}</ol>{note}'
+        note = H("HowMergedHowNote", label=label, bold_amounts=_bold_amounts(e(sep.join(notes))))
+    return H("HowMergedHowSteps", lis="".join(lis), note=note)
 
 
 def card(deal: dict, en: dict, today) -> str:
@@ -2826,7 +2578,7 @@ def card(deal: dict, en: dict, today) -> str:
     # 2026-12-13：徽标不再依赖「当前语言的标题里有没有方括号」——英文标题剥掉 [Japan] 这类手写前缀后
     # 仍要出地区徽标，统一按中文标题的 title_region_code 生成（二字码，UK 不用 GB、EU 与 EEA 不合并）。
     region_tag = title_region_code(deal) or rtag
-    title_html = f'<span class="rtag">{e(region_tag)}</span>' if region_tag else ""
+    title_html = H("CardRtag", region_tag=region_tag) if region_tag else ""
     title_html += e(title_text)
 
     hl_zh = e(deal.get("highlight", ""))
@@ -2855,12 +2607,18 @@ def card(deal: dict, en: dict, today) -> str:
         go_aria = al(*U["go_aria"])
     if link:
         go_html = (
-            f'<a class="go" href="{e(copy_url(link))}" target="_blank" rel="{link_rel(False)}"\n'
-            f'             {go_aria}><span class="go-full">{go_full}</span>'
-            f'<span class="go-short">{go_short}</span>{icon("external")}</a>'
+            H(
+                "CardGo2",
+                link=copy_url(link),
+                link_rel=link_rel(False),
+                attrs=go_aria,
+                go_full=go_full,
+                go_short=go_short,
+                icon=icon("external"),
+            )
         )
     else:
-        go_html = f'<span class="go">{go_short}</span>'
+        go_html = H("CardGo", go_short=go_short)
 
     official = safe_url(deal.get("url"))
     if official:
@@ -2884,55 +2642,55 @@ def card(deal: dict, en: dict, today) -> str:
     # 是惰性的，不在文档树里，不参与样式计算与布局，document.querySelectorAll('*') 也数不到；
     # 展开时由 app.js 的 mountDetail() 把整棵子树搬进 .detail-in，之后的 DOM 与搬迁前
     # 完全一致（0fr→1fr 展开动画、点按复制、赞踩、优惠内容浮层都走原来的选择器）。
-    return f"""<article class="{classes}" id="deal-{deal_id}" data-cat="{e(deal.get('category'))}" data-cost="{e(COST_SLUG.get(cost, 'invite'))}"
-    data-verified="{1 if deal.get('verified') else 0}" data-end="{e(deal.get('end', ''))}"
-    data-added="{e(added_day(deal, today))}" data-added-at="{e(deal.get('added_at') or added_day(deal, today))}"
-    data-val-exp="{value_expected(deal):g}" data-key="{deal_id}">
-    <div class="card-head">
-      <div class="ico-col">{fav_html(deal, 24, en)}</div>
-      <div class="card-body">
-        <div class="row1">
-          <h3>{title_html}</h3>
-          <div class="vcol">{go_html}</div>
-        </div>
-        <p class="row2"><span class="tag {cost_cls}">{bi(e(cost), e(COST_EN.get(cost, cost)))}</span>{bi(hl_zh, hl_en)}</p>
-        {row3_html}
-      </div>
-    </div>
-    <div class="detail" id="detail-{deal_id}"><div class="detail-in"><template class="d-tpl"><div class="detail-body">
-      {detail_tags(deal, en)}
-      <dl class="detail-fields">
-      <div class="field wide cf-field" data-cf-title="{e(title_text)}"
-           data-cf-value="{e(cf_badge)}" data-cf-foot="{ui('cf_foot')}">
-        <button class="cf-btn" type="button" aria-expanded="false"
-                {al('查看完整优惠内容', 'View full description')}>
-          <span class="cf-row"><span class="cf-kind">{ui("f_what")}</span><span class="cf-more">{ui("cf_full")} ›</span></span>
-          <span class="cf-ex">{e(cf_ex)}</span>
-        </button>
-        <div class="cf-body" hidden>{bi(e(deal['content']), e(en.get('content') or deal['content']))}</div>
-      </div>
-      <div class="field wide how-field"><dt>{ui("dp_how")}</dt><dd>{how_html}</dd></div>
-      <div class="field wide"><dt>{ui("f_regions")}</dt><dd class="rg-dd">{region_value_html(region_code_of(deal), region_text_en if CUR_LANG == "en" else region_text_zh)}</dd></div>
-      <div class="field"><dt>{ui("f_period")}</dt><dd>{period}</dd></div>
-      <div class="field"><dt>{ui("f_link")}</dt>
-        <dd>{url_dd}</dd></div>
-      </dl>
-      <div class="risk">
-        {icon('warn')}
-        <span>{bi(e(deal['risk']), e(en.get('risk') or deal['risk']))}</span>
-      </div>
-      <div class="detail-foot">
-        <div class="df-top">
-          <a class="dlink" href="/{deal_path(deal_id, CUR_LANG)}"
-             {al(*upair('dp_permalink_aria', t=title_text))}>{ui("dp_permalink")} \u2197</a>
-          <div class="vote-row">{vote_bar(deal_id)}</div>
-        </div>
-        <span>{bi(e(f"{U['f_source'][0]} · {card_source_label(deal['source'], '官方来源')}"), e(f"{U['f_source'][1]} · {card_source_label(en.get('source') or deal['source'], 'Official source')}"))}</span>
-        <span>{bi(e(f"{U['f_last_verified'][0]} · {deal['last_verified']}"), e(f"{U['f_last_verified'][1]} · {deal['last_verified']}"))}</span>
-        <span>{bi(e(f"{U['f_added'][0]} · {added_day(deal, today)}"), e(f"{U['f_added'][1]} · {added_day(deal, today)}"))}</span>
-      </div>
-    </div></template></div></div>
-  </article>"""
+    detail = H(
+        "CardDetailBody",
+        detail_tags=detail_tags(deal, en),
+        title_text=title_text,
+        cf_badge=cf_badge,
+        ui_cf_foot=ui('cf_foot'),
+        attrs=al('查看完整优惠内容', 'View full description'),
+        ui_f_what=ui("f_what"),
+        ui_cf_full=ui("cf_full"),
+        cf_ex=cf_ex,
+        content=bi(deal['content'], en.get('content') or deal['content']),
+        ui_dp_how=ui("dp_how"),
+        how_html=how_html,
+        ui_f_regions=ui("f_regions"),
+        region_value_html=region_value_html(region_code_of(deal), region_text_en if CUR_LANG == "en" else region_text_zh),
+        ui_f_period=ui("f_period"),
+        period=period,
+        ui_f_link=ui("f_link"),
+        url_dd=url_dd,
+        icon=icon('warn'),
+        risk=bi(deal['risk'], en.get('risk') or deal['risk']),
+        deal_path=deal_path(deal_id, CUR_LANG),
+        attrs_2=al(*upair('dp_permalink_aria', t=title_text)),
+        ui_dp_permalink=ui("dp_permalink"),
+        vote_bar=vote_bar(deal_id),
+        text=bi(f"{U['f_source'][0]} · {card_source_label(deal['source'], '官方来源')}", f"{U['f_source'][1]} · {card_source_label(en.get('source') or deal['source'], 'Official source')}"),
+        text_2=bi(f"{U['f_last_verified'][0]} · {deal['last_verified']}", f"{U['f_last_verified'][1]} · {deal['last_verified']}"),
+        text_3=bi(f"{U['f_added'][0]} · {added_day(deal, today)}", f"{U['f_added'][1]} · {added_day(deal, today)}"),
+    )
+    return H(
+        "CardArticle",
+        classes=classes,
+        deal_id=deal_id,
+        category=deal.get('category'),
+        COST_SLUG=COST_SLUG.get(cost, 'invite'),
+        data_verified=1 if deal.get('verified') else 0,
+        end=deal.get('end', ''),
+        added_day=added_day(deal, today),
+        added_at=deal.get('added_at') or added_day(deal, today),
+        value_expected=format(value_expected(deal), 'g'),
+        fav_html=fav_html(deal, 24, en),
+        title_html=title_html,
+        go_html=go_html,
+        cost_cls=cost_cls,
+        cost=bi(cost, COST_EN.get(cost, cost)),
+        hl_zh=bi(hl_zh, hl_en),
+        row3_html=row3_html,
+        detail=detail,
+    )
 
 
 # 跳转卡（最新收录 / 高价值榜 / 即将截止 / 抽奖）金额后面那枚极淡的分类徽标
@@ -2984,7 +2742,7 @@ def jump_card(deal: dict, en: dict, today, rank: int | None = None) -> str:
         rank_html = ""
     else:
         rank_cls = "jump-rank" + (f" r{rank}" if rank <= 3 else "")
-        rank_html = f'<span class="{rank_cls}"><i>#</i>{rank}</span>'
+        rank_html = H("JumpCard", rank_cls=rank_cls, rank=rank)
     # 截止提示放前面：窄条里被截断时先舍地区，不舍截止
     sd_zh, sd_en = short_deadline(deal, today)
     meta_zh = sd_zh + (f" · {region_code(rtag_zh)}" if rtag_zh else "")
@@ -2998,23 +2756,28 @@ def jump_card(deal: dict, en: dict, today, rank: int | None = None) -> str:
     # app.js 按 .jump-cat 量宽度给标题预留，手机上它 display:none、量出来是 0，预留自动失效，
     # 所以截断逻辑不用改；另把未删括号的完整标题写进 .jump-title 的 data-full-title，
     # app.js 拿它拼 aria-label（读屏不再丢括号里的信息）。
-    cat_tag_html = f'<span class="jump-cat jump-cat-d">{cat_label}</span>' if tag_zh else ""
-    tag_html = f'<span class="jump-tag">{cat_label}</span>' if cat_label else ""
-    thumb_html = f'<span class="jump-thumb">{fav_html(deal, 22, en)}{tag_html}</span>'
+    cat_tag_html = H("JumpCardJumpCat", cat_label=cat_label) if tag_zh else ""
+    tag_html = H("JumpCardJumpTag", cat_label=cat_label) if cat_label else ""
+    thumb_html = H("JumpCardJumpThumb", fav_html=fav_html(deal, 22, en), tag_html=tag_html)
 
-    return f"""<a class="jump" href="#deal-{deal_id}" data-jump="deal-{deal_id}"
-    data-cat="{e(deal.get('category'))}" data-cost="{e(COST_SLUG.get(cost, 'invite'))}"
-    data-verified="{1 if deal.get('verified') else 0}" data-end="{e(deal.get('end', ''))}"
-    data-added="{e(added_day(deal, today))}" data-added-at="{e(deal.get('added_at') or added_day(deal, today))}"
-    data-val-exp="{value_expected(deal):g}" data-key="{deal_id}">
-      {rank_html}
-      {thumb_html}
-      <span class="jump-main">
-        <span class="jump-title" data-full-title="{e(bi(title_zh, title_en))}">{bi(e(card_title(title_zh)), e(card_title(title_en)))}</span>
-        <span class="jump-sub">{cat_tag_html}<span class="jump-meta">{bi(e(meta_zh), e(meta_en))}</span></span>
-      </span>
-      {icon('external', 'jump-arrow')}
-    </a>"""
+    return H(
+        "JumpCardJump",
+        deal_id=deal_id,
+        category=deal.get('category'),
+        COST_SLUG=COST_SLUG.get(cost, 'invite'),
+        data_verified=1 if deal.get('verified') else 0,
+        end=deal.get('end', ''),
+        added_day=added_day(deal, today),
+        added_at=deal.get('added_at') or added_day(deal, today),
+        value_expected=format(value_expected(deal), 'g'),
+        rank_html=rank_html,
+        thumb_html=thumb_html,
+        title_zh=bi(title_zh, title_en),
+        card_title=bi(card_title(title_zh), card_title(title_en)),
+        cat_tag_html=cat_tag_html,
+        meta_zh=bi(meta_zh, meta_en),
+        icon=icon('external', 'jump-arrow'),
+    )
 
 
 # ── 首页分区广告卡（2026-12-08，Pages CMS「首页广告卡」→ content/settings/home-ads.yml）──────────────
@@ -3241,9 +3004,9 @@ def ga_unit(ad: dict, is_en: bool) -> str:
     # 舌头放在 .ga-box 外面（兄弟节点）：.ga-box 有 overflow: hidden，放在里面会被裁掉。
     # 位置由 CSS 定到框外顶边，JS 只认 .ga-box，不受影响。
     return (
-        f'<span class="ga-tag">{label}</span>'
+        R(f'<span class="ga-tag">{label}</span>'
         f'<div class="ga-box" data-ga-client="{GA_CLIENT}" data-ga-slot="{e(ad["google"])}"></div>'
-        f'<script>{_GA_PUSH_JS}</script>'
+        f'<script>{_GA_PUSH_JS}</script>')
     )
 
 
@@ -3353,9 +3116,9 @@ def ad_banner_link(ad: dict, is_en: bool, extra_cls: str = "") -> str:
     dims = _ad_img_dims(src)
     size = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
     return (
-        f'<a class="{cls}" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener" '
+        R(f'<a class="{cls}" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener" '
         f'aria-label="{e(label)}{': ' if is_en else '：'}{e(title)}"><img src="{e(src)}" alt="{e(title)}"{size} '
-        f'loading="lazy" decoding="async"><span class="sp-tag">{label}</span></a>'
+        f'loading="lazy" decoding="async"><span class="sp-tag">{label}</span></a>')
     )
 
 
@@ -3364,13 +3127,13 @@ def home_ad_card(ad: dict) -> str:
         return ""
     is_en = CUR_LANG == "en"
     if ad.get("google"):
-        return f'<article class="card is-sp ga-slot" data-sp-pos="{ad["pos"]}">{ga_unit(ad, is_en)}</article>'
+        return R(f'<article class="card is-sp ga-slot" data-sp-pos="{ad["pos"]}">{ga_unit(ad, is_en)}</article>')
     title = ad["title"][1] if is_en else ad["title"][0]
     if not title:
         return ""
     if ad.get("banner"):
-        return (f'<article class="card is-sp is-ban" data-sp-pos="{ad["pos"]}">'
-                f'{ad_banner_link(ad, is_en, "go")}</article>')
+        return (R(f'<article class="card is-sp is-ban" data-sp-pos="{ad["pos"]}">'
+                f'{ad_banner_link(ad, is_en, "go")}</article>'))
     desc = ad["desc"][1] if is_en else ad["desc"][0]
     label = "Ad" if is_en else "广告"
     img = ad["image"]
@@ -3382,12 +3145,12 @@ def home_ad_card(ad: dict) -> str:
     go = "Visit" if is_en else "查看"
     row2 = f'<p class="row2">{e(desc)}</p>' if desc else ""
     return (
-        f'<article class="card is-sp" data-sp-pos="{ad["pos"]}">\n'
+        R(f'<article class="card is-sp" data-sp-pos="{ad["pos"]}">\n'
         f'<div class="card-head">\n<div class="ico-col">{ico}</div>\n<div class="card-body">\n<div class="row1">\n'
         f'<h3><span class="rtag">{label}</span>{e(title)}</h3>\n'
         f'<div class="vcol"><a class="go" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener" '
         f'aria-label="{e(label)}{': ' if is_en else '：'}{e(title)}"><span class="go-full">{go}</span><span class="go-short">{go}</span>'
-        f'<svg class="i" aria-hidden="true"><use href="#i-external"/></svg></a></div>\n</div>\n{row2}\n</div>\n</div>\n</article>'
+        f'<svg class="i" aria-hidden="true"><use href="#i-external"/></svg></a></div>\n</div>\n{row2}\n</div>\n</div>\n</article>')
     )
 
 
@@ -3446,7 +3209,7 @@ def module_html(
     pages = max(1, -(-count // per_page))
     # 说明文字统一留在标题行里（热榜条没有标题行，跟着一起隐藏），
     # 手机端「即将截止」的口径改由 tab 上的 ⓘ 吐司说明，不再占一行高度。
-    desc_html = f'<p class="module-desc">{bi(*desc)}</p>'
+    desc_html = H("ModuleModuleDesc", x=bi(*desc))
     # 分类模块底部的「查看全部 N 条 · 分类名 →」。锚文本带分类名（头部关键词），
     # 英文页用 CAT_EN 里的新分类名，零中文。
     tail = ""
@@ -3459,16 +3222,22 @@ def module_html(
             # 板块全库条数超过首页内联上限（HOME_CAT_CARDS）：只给去分类页的「查看全部 N 条 →」
             # （2026-12-04 Jun：去掉「还有 N 条没展开」，一行一句、不催促）。
             tail = (
-                f'<a class="see-all has-more" href="/{e(cat_path(cat_slug, CUR_LANG))}" '
-                f'{al(*upair("see_all_aria", name=cat_name))}>'
-                f'<span class="sa-go">{ui("see_all_n", n=n)}</span></a>'
+                H(
+                    "ModuleSeeAll4",
+                    cat_path=cat_path(cat_slug, CUR_LANG),
+                    attrs=al(*upair("see_all_aria", name=cat_name)),
+                    ui_see_all_n=ui("see_all_n", n=n),
+                )
             )
         else:
             # 全部已内联（如 Crypto 15 条）也用同一句「查看全部 N 条 →」（2026-12-04 Jun：文字统一）。
             tail = (
-                f'<a class="see-all" href="/{e(cat_path(cat_slug, CUR_LANG))}" '
-                f'{al(*upair("see_all_aria", name=cat_name))}>'
-                f'<span class="sa-go">{ui("see_all_n", n=n)}</span></a>'
+                H(
+                    "ModuleSeeAll3",
+                    cat_path=cat_path(cat_slug, CUR_LANG),
+                    attrs=al(*upair("see_all_aria", name=cat_name)),
+                    ui_see_all_n=ui("see_all_n", n=n),
+                )
             )
     elif anchor == "archive" and total is not None:
         # 归档区已有独立列表页 /archive/：和分类区一致，只给「查看全部 M 条 →」；
@@ -3477,20 +3246,21 @@ def module_html(
         see_aria = al(*upair("archive_see_all_aria", n=total))
         if total > len(deals):
             tail = (
-                f'<a class="see-all has-more" href="{e(ap)}" {see_aria}>'
-                f'<span class="sa-go">{ui("see_all_n", n=total)}</span></a>'
+                H("ModuleSeeAll2", ap=ap, attrs=see_aria, ui_see_all_n=ui("see_all_n", n=total))
             )
         else:
-            tail = f'<a class="see-all" href="{e(ap)}" {see_aria}>{ui("archive_see_all", n=total)}</a>'
+            tail = H("ModuleSeeAll", ap=ap, attrs=see_aria, ui_archive_see_all=ui("archive_see_all", n=total))
     # 2026-12-05 审计 M6：分区徽标显示全库总数，与底部「查看全部 N 条」同一个数（不是首页内联了几张）；
     # 搜索 / 筛选时 app.js 改成命中数，回到默认状态再恢复 data-total。
     badge_n = total if total is not None and (cat_slug or anchor == "archive") else count
-    head_html = f"""
-    <header class="module-head">
-      <span class="module-badge" aria-hidden="true">{icon(icon_key)}</span>
-      <h2><span class="mh-t">{bi(*title)}</span> <span class="count" data-count data-total="{badge_n}">{badge_n}</span></h2>
-      {desc_html}
-    </header>"""
+    head_html = H(
+        "ModuleModuleHead",
+        icon=icon(icon_key),
+        x=bi(*title),
+        badge_n=badge_n,
+        badge_n_2=badge_n,
+        desc_html=desc_html,
+    )
     # 首帧就按「翻页条 + 查看全部同行」摆好：有 tail 且会出翻页条时先带 has-pager，
     # 避免 app.js 接管前两颗元素挤在中间再跳开（CLS）。
     peek_cls = "module-peek has-pager" if (tail and pages > 1) else "module-peek"
@@ -3499,23 +3269,24 @@ def module_html(
     panel_attrs = (
         f' role="tabpanel" aria-labelledby="hot-tab-{anchor}"' if strip else ""
     )
-    return f"""
-  <section class="module{(' hot-strip' if strip else '')}" id="{anchor}" data-mod="{anchor}" data-per="{per_page}" data-per-lg="{per_page_lg}"{' data-kind="jump"' if jump else ''}{' hidden' if hidden else ''}{panel_attrs}>
-    {head_html}
-    <div class="track" data-track>
-      {''.join(cards)}
-    </div>
-    <div class="{peek_cls}">
-      <div class="pager-bar" data-bar>
-        <button class="pg" type="button" data-prev {al('上一页', 'Previous page')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
-        <span class="pager-label" data-label><b class="pager-cur" data-cur>1</b><span class="pager-total" data-tot> / {pages}</span></span>
-        <button class="pg" type="button" data-next {al('下一页', 'Next page')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
-      </div>
-      {tail}
-    </div>
-    <p class="module-empty" style="display:none">{ui("mod_empty")}</p>
-    <button class="more" type="button" data-more hidden></button>
-  </section>"""
+    return H(
+        "ModuleModule",
+        class_=' hot-strip' if strip else '',
+        anchor=anchor,
+        per_page=per_page,
+        per_page_lg=per_page_lg,
+        attrs=' data-kind="jump"' if jump else '',
+        attrs_2=' hidden' if hidden else '',
+        attrs_3=panel_attrs,
+        head_html=head_html,
+        cards=''.join(cards),
+        peek_cls=peek_cls,
+        attrs_4=al('上一页', 'Previous page'),
+        pages=pages,
+        attrs_5=al('下一页', 'Next page'),
+        tail=tail,
+        ui_mod_empty=ui("mod_empty"),
+    )
 
 
 # ── 首页卡片「详情」按需加载（2026-12-05 审计 M4）────────────────────────────────────────
@@ -3525,36 +3296,33 @@ def module_html(
 # 再 fetch 它所在分类那一份，插入后与原来的 DOM 完全一样（赞踩、复制、优惠内容浮层照旧）。
 # 无 JS 时卡片本来就展不开，改给一条 <noscript> 链接去独立详情页。
 DETAILS_DIR = ROOT / "data" / "details"
-_DETAIL_TPL_RE = re.compile(
-    r'<article class="[^"]*" id="deal-([^"]+)" data-cat="([^"]*)"(.*?)<div class="detail" id="detail-\1">'
-    r'<div class="detail-in"><template class="d-tpl">(.*?)</template>',
-    re.S,
-)
 
 
-def split_home_details(model: dict, lang: str) -> dict:
-    """首页卡片的详情 <template> 切到 data/details/<lang>-<cat>.json（模型版：逐个 HTML 片段切），
-    body 的 data-details 写进模型 body_details。"""
-    chunks: dict[str, dict[str, str]] = {}
+def cut_home_details(model: dict, lang: str) -> dict[str, dict[str, object]]:
+    """首页卡片的详情 <template> 切出去（组件树版）：每张 CardArticle 的 detail 子树按分类收进
+    {cat: {id: 子树}}，卡片改出指向独立详情页的 <noscript> 链接（CardArticle.astro 的 split）。"""
+    chunks: dict[str, dict[str, object]] = {}
     pre = "/en/d/" if lang == "en" else "/d/"
     label = "Full details →" if lang == "en" else "查看详情页 →"
 
-    def cut(m: re.Match) -> str:
-        deal_id, cat, mid, inner = m.group(1), m.group(2), m.group(3), m.group(4)
-        chunks.setdefault(cat or "misc", {})[deal_id] = inner
-        return (
-            f'<article class="{m.group(0).split(chr(34))[1]}" id="deal-{deal_id}" data-cat="{cat}"{mid}'
-            f'<noscript><p class="ns-detail"><a href="{pre}{deal_id}/">{label}</a></p></noscript>'
-            f'<div class="detail" id="detail-{deal_id}"><div class="detail-in">'
-        )
+    def visit(n: dict) -> None:
+        if n.get("$") == "CardArticle" and not n.get("split"):
+            did, cat = n["deal_id"], n["category"]
+            chunks.setdefault(cat or "misc", {})[did] = n["detail"]
+            n["detail"] = ""
+            n["split"] = {"href": f"{pre}{did}/", "label": label}
 
-    for key in _html_keys(model):
-        model["m"][key] = _DETAIL_TPL_RE.sub(cut, model["m"][key])
-        if "template class=\"d-tpl\"" in model["m"][key]:
-            raise SystemExit("✗ 首页还有没切出去的详情 <template>（卡片结构变了，更新 _DETAIL_TPL_RE）")
+    view_walk(model["m"], visit)
+    return chunks
+
+
+def write_home_details(model: dict, lang: str, chunks: dict, rendered: dict[str, dict[str, str]]) -> dict:
+    """切出去的详情写 data/details/<lang>-<cat>.json（HTML 由 render_fragments 渲染），
+    body 的 data-details 写进模型 body_details。"""
     DETAILS_DIR.mkdir(parents=True, exist_ok=True)
     urls: dict[str, str] = {}
-    for cat, items in sorted(chunks.items()):
+    for cat in sorted(chunks):
+        items = rendered[f"{lang}-{cat}"]
         data = json.dumps(items, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         name = f"{lang}-{cat}.json"
         (DETAILS_DIR / name).write_bytes(data)
@@ -3563,28 +3331,28 @@ def split_home_details(model: dict, lang: str) -> dict:
     for old in DETAILS_DIR.glob(f"{lang}-*.json"):
         if old.stem.split("-", 1)[1] not in chunks:
             old.unlink()
-    model["m"]["body_details"] = _AttrStr(json.dumps(urls, separators=(",", ":")))
+    model["m"]["body_details"] = json.dumps(urls, separators=(",", ":"))
     return model
 
 
-def compact_html(page: str) -> str:
-    """去掉每行缩进和空行：生成物小一大截，源码可读性交给生成器。"""
-    page = ensure_sprite(page)
-    page = dedupe_ga_push(page)
-    page = re.sub(r"\n[ \t]+", "\n", page)
-    return re.sub(r"\n{2,}", "\n", page)
+def _ws_compact(text: str) -> str:
+    """去掉每行缩进和空行（原 compact_html 的空白规则）：生成物小一大截，源码可读性交给模板。"""
+    text = re.sub(r"\n[ \t]+", "\n", text)
+    return re.sub(r"\n{2,}", "\n", text)
 
 
-
-# ------------------------------------------------------- Astro 页面模型（2026-12-23 迁移）
-# 首页 / 分类页 / 详情页 / 指南合集页 / 指南文章页这五类页面的版式在 src/templates/*.astro；
-# 这里只算「页面模型」：模板里每个 {…} 位置的值（文字位置是已转义的 HTML 片段，属性位置是
-# 解码后的属性值，标签里的整串属性拆成 {名: 值}）。模型写到 build/astro/models/，
-# 全部页面写完后 render_astro_pages() 跑一次 astro build，再把产物按原路径落回站点目录，
-# 之后的 check_en_pages / check_page_descriptions / check_jsonld 等校验照旧读这些文件。
+# ------------------------------------------------------- Astro 渲染（2026-12-23 迁移；同日全量移植）
+# 全站版式都在 src/：页面模板 src/templates/*.astro，各处片段 src/components/parts/*.astro。
+# Python 这边只产出「视图模型」：H("组件名", 属性=值…) 引用一个组件，R(原文) 是逐字节输出的原文
+# （内联 <script>、广告 / Cookie 同意代码、作者写的指南正文 HTML）；两者都是占位串，拼接 / join
+# 照旧可用，落盘前由 scripts/view.py 还原成纯 JSON 树（build/astro/models/）。全部页面登记完后
+# render_astro_pages() 跑一次 astro build，产物按原路径落回站点目录，之后的 check_en_pages /
+# check_page_descriptions / check_jsonld 等校验照旧读这些文件。
 ASTRO_DIR = ROOT / "build" / "astro"
 ASTRO_MODELS = ASTRO_DIR / "models"
 ASTRO_OUT = ASTRO_DIR / "dist"
+ASTRO_FRAG_MODELS = ASTRO_DIR / "models-frag"
+ASTRO_FRAG_OUT = ASTRO_DIR / "dist-frag"
 _ASTRO_PAGES: list[dict] = []
 _ENTITY_RE = re.compile(r"&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
 _ATTR_RE = re.compile(r"""([^\s=/>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?""")
@@ -3598,63 +3366,118 @@ def _av(*parts: str) -> str:
     return _AttrStr(_ENTITY_RE.sub(lambda m: html.unescape(m.group(0)), "".join(parts)))
 
 
-def _attrs(raw: str) -> dict[str, str]:
-    """标签里整串属性（如 al() 的 aria-label="…" lang="…"）→ 有序 {名: 值}，给 Astro {...spread}。"""
-    out: dict[str, str] = {}
+def _attrs(raw) -> dict:
+    """标签里整串属性 → 有序 {名: 值}，给 Astro {...spread}（al() / tt() 本身已是属性表，原样用）。
+    没有值的属性（如 open）记 True：Astro 对 open / hidden 这类布尔属性的空串值会整个省掉。"""
+    if isinstance(raw, dict):
+        return dict(raw)
+    out: dict = {}
     for m in _ATTR_RE.finditer(raw):
-        val = m.group(2) if m.group(2) is not None else (m.group(3) or "")
-        out[m.group(1)] = _av(val)
+        if m.group(2) is None and m.group(3) is None:
+            out[m.group(1)] = True
+        else:
+            out[m.group(1)] = _av(m.group(2) if m.group(2) is not None else m.group(3))
     return out
 
 
 def _html(*parts: str) -> str:
-    return "".join(parts)
+    """页面模板里的整段 <script> / <style>：原文逐字节输出（R）。"""
+    return R("".join(parts))
 
 
 def _page_model(kind: str, m: dict) -> dict:
     return {"kind": kind, "m": m}
 
 
-def _html_keys(model: dict) -> list[str]:
-    return [k for k, v in model["m"].items() if isinstance(v, str) and not isinstance(v, _AttrStr)]
+_TPL_USES: dict[str, list[str]] = {}
+
+
+def _template_uses(kind: str) -> list[str]:
+    """页面模板里写死的 <use href="#i-…">（补 sprite 时与模型里的引用一起算）。"""
+    if kind not in _TPL_USES:
+        path = ROOT / "src" / "templates" / f"{kind}.astro"
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        _TPL_USES[kind] = re.findall(r'href="#i-([a-z0-9-]+)"', text)
+    return _TPL_USES[kind]
+
+
+def ensure_sprite_tree(root, static_uses=()) -> None:
+    """模型版 ensure_sprite：页面里引用到、但第一份 sprite 没带的图标补进它的 symbols（防空图标）。"""
+    sprites: list[dict] = []
+    used: list[str] = list(static_uses)
+    spec_all = view_meta()
+
+    def visit(n: dict) -> None:
+        if "$r" in n:
+            used.extend(_SPRITE_USE_RE.findall(n["$r"]))
+            return
+        comp = n.get("$")
+        if comp == "Sprite":
+            sprites.append(n)
+            return
+        spec = spec_all.get(comp, {})
+        used.extend(spec.get("uses", ()))
+        for k in spec.get("use_props", ()):
+            v = n.get(k)
+            if isinstance(v, str) and v:
+                used.append(v[3:] if v.startswith("#i-") else v)
+
+    view_walk(root, visit)
+    if not sprites:
+        return
+    first = sprites[0]
+    have = set(first["keys"])
+    miss = [k for k in dict.fromkeys(used) if k not in have and (k in _SYMBOLS or k in _DP_SYMBOLS)]
+    first["keys"] = list(first["keys"]) + sprite_symbols(tuple(miss))
 
 
 def finalize_model(model: dict) -> dict:
-    """模型版 compact_html：补 sprite、去重广告 push、去缩进 / 空行（逐片段做，片段之间按原文顺序）。"""
-    keys = _html_keys(model)
-    joined = "\x00".join(model["m"][k] for k in keys)
-    joined = dedupe_ga_push(ensure_sprite(joined))
-    for k, v in zip(keys, joined.split("\x00")):
-        v = re.sub(r"\n[ \t]+", "\n", v)
-        model["m"][k] = re.sub(r"\n{2,}", "\n", v)
-    return model
+    """页面模型 → 纯 JSON：占位串还原成组件树，属性值 / 属性表原样，再补 sprite。"""
+    out: dict = {}
+    for k, v in model["m"].items():
+        if isinstance(v, _AttrStr):
+            out[k] = str(v)
+        elif isinstance(v, dict):
+            out[k] = dict(v)
+        else:
+            out[k] = view_tree(v, f"{model['kind']}.{k}")
+    ensure_sprite_tree(out, _template_uses(model["kind"]))
+    return {"kind": model["kind"], "m": out}
 
 
-def emit_page(out: Path, model: dict) -> None:
-    """登记一页：模型写 JSON，等 render_astro_pages() 统一交给 Astro 出 HTML。"""
-    rel = out.relative_to(ROOT).as_posix()
-    assert rel == "index.html" or rel.endswith("/index.html"), rel
-    route = rel[: -len("index.html")].rstrip("/")
-    ASTRO_MODELS.mkdir(parents=True, exist_ok=True)
-    name = f"{len(_ASTRO_PAGES):05d}.json"
-    (ASTRO_MODELS / name).write_text(
-        json.dumps({"kind": model["kind"], "m": model["m"]}, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
-    )
-    _ASTRO_PAGES.append({"route": route, "kind": model["kind"], "file": name})
-    if out.exists():
+def _register(out: Path, model: dict, compact: bool, models_dir: Path = ASTRO_MODELS,
+              pages: list[dict] | None = None) -> None:
+    rel = out.relative_to(ROOT).as_posix() if out.is_absolute() else out.as_posix()
+    if rel == "404.html":
+        route = "404"
+    else:
+        assert rel == "index.html" or rel.endswith("/index.html"), rel
+        route = rel[: -len("index.html")].rstrip("/")
+    pages = _ASTRO_PAGES if pages is None else pages
+    models_dir.mkdir(parents=True, exist_ok=True)
+    name = f"{len(pages):05d}.json"
+    (models_dir / name).write_text(json.dumps(model, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    pages.append({"route": route, "kind": model["kind"], "file": name, "out": rel, "compact": compact})
+    if pages is _ASTRO_PAGES and out.is_absolute() and out.exists():
         out.unlink()  # 旧产物先删：Astro 渲染失败时不会留下上一轮的页面冒充新页
 
 
-def render_astro_pages() -> int:
-    """跑 astro build（src/templates/*.astro + 上面登记的模型），产物按原路径写回 ROOT。"""
-    if not _ASTRO_PAGES:
-        return 0
-    (ASTRO_MODELS / "manifest.json").write_text(
-        json.dumps(_ASTRO_PAGES, ensure_ascii=False, indent=0), encoding="utf-8"
-    )
-    if ASTRO_OUT.exists():
-        shutil.rmtree(ASTRO_OUT)
+def emit_page(out: Path, model: dict, compact: bool = True) -> None:
+    """登记一页（五类页面模板）：模型写 JSON，等 render_astro_pages() 统一交给 Astro 出 HTML。"""
+    _register(out, model, compact)
+
+
+def emit_tree(out: Path, page: str, compact: bool = True) -> None:
+    """登记一页（整页就是一个组件树：归档 / 合规 / 友链 / 链接合集 / 404 / 跳转占位页）。"""
+    t = view_tree(page, out.name)
+    ensure_sprite_tree(t)
+    _register(out, {"kind": "Tree", "t": t}, compact)
+
+
+def _astro_build(models_dir: Path, pages: list[dict], out_dir: Path) -> None:
+    (models_dir / "manifest.json").write_text(json.dumps(pages, ensure_ascii=False, indent=0), encoding="utf-8")
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
     node_modules = ROOT / "node_modules"
     src_root = Path(os.environ.get("CLMOW_SRC_ROOT") or ROOT)
     if not node_modules.exists() and (src_root / "node_modules").exists():
@@ -3662,23 +3485,81 @@ def render_astro_pages() -> int:
     astro_bin = node_modules / "astro" / "bin" / "astro.mjs"
     if not astro_bin.exists():
         raise SystemExit("✗ 找不到 node_modules/astro：先在仓库根目录跑 npm ci")
-    env = dict(os.environ, CLMOW_ASTRO_MODELS=str(ASTRO_MODELS), CLMOW_ASTRO_OUT=str(ASTRO_OUT),
+    env = dict(os.environ, CLMOW_ASTRO_MODELS=str(models_dir), CLMOW_ASTRO_OUT=str(out_dir),
                ASTRO_TELEMETRY_DISABLED="1")
     proc = subprocess.run(["node", str(astro_bin), "build", "--silent"], cwd=ROOT, env=env)
     if proc.returncode != 0:
         raise SystemExit("✗ astro build 失败，本次不发布")
+
+
+_FRAG_RE = re.compile(r"<!--clmow-frag:(.*?)-->(.*?)<!--/clmow-frag-->", re.S)
+
+
+def render_fragments(groups: dict[str, list[tuple[str, object]]]) -> dict[str, dict[str, str]]:
+    """不成页的 HTML 片段（首页卡片详情 → data/details/*.json）先单独跑一次 astro build 渲染出来。
+
+    groups：{组名: [(键, 组件树), …]} → {组名: {键: HTML}}；空白规则与页面相同。
+    """
+    pages: list[dict] = []
+    for name, items in groups.items():
+        _register(Path(f"frag/{name}/index.html"), {"kind": "Frag", "items": [[k, t] for k, t in items]},
+                  False, ASTRO_FRAG_MODELS, pages)
+    if not pages:
+        return {}
+    _astro_build(ASTRO_FRAG_MODELS, pages, ASTRO_FRAG_OUT)
+    out: dict[str, dict[str, str]] = {}
+    for name in groups:
+        text = (ASTRO_FRAG_OUT / "frag" / name / "index.html").read_text(encoding="utf-8")
+        out[name] = {k: _ws_compact(v) for k, v in _FRAG_RE.findall(text)}
+        if len(out[name]) != len(groups[name]):
+            raise SystemExit(f"✗ astro 片段 {name} 渲染数不对：{len(out[name])} / {len(groups[name])}")
+    return out
+
+
+def render_astro_pages() -> int:
+    """跑 astro build（src/ 模板 + 上面登记的模型），产物按原路径写回 ROOT。"""
+    if not _ASTRO_PAGES:
+        return 0
+    _astro_build(ASTRO_MODELS, _ASTRO_PAGES, ASTRO_OUT)
     for page in _ASTRO_PAGES:
-        rel = (page["route"] + "/index.html") if page["route"] else "index.html"
+        rel = page["out"]
         src = ASTRO_OUT / rel
         if not src.exists():
             raise SystemExit(f"✗ astro build 没有产出 {rel}")
         text = src.read_text(encoding="utf-8")
-        text = re.sub(r"\n[ \t]+", "\n", text)
-        text = re.sub(r"\n{2,}", "\n", text)
+        if page["compact"]:
+            text = _ws_compact(dedupe_ga_push(text))
         dst = ROOT / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(text, encoding="utf-8")
+    if VIEW_AUDIT:
+        # html 位置还带着标签的字符串（应当为零：标记都该在 src/ 的组件里，原文走 R()）
+        print(f"  ! Astro 迁移体检：{len(VIEW_AUDIT)} 处 Python 字符串仍带 HTML 标签（见 reports/view-audit.txt）")
+        for where, n in Counter(a.split(": ", 1)[0] for a in VIEW_AUDIT).most_common(40):
+            print(f"    {n:5d}  {where}")
+        rep = Path(os.environ.get("CLMOW_SRC_ROOT") or ROOT) / "reports" / "view-audit.txt"
+        rep.parent.mkdir(parents=True, exist_ok=True)
+        rep.write_text("\n".join(VIEW_AUDIT) + "\n", encoding="utf-8")
     return len(_ASTRO_PAGES)
+
+
+def render_trees(items: list[tuple[Path, str]]) -> dict[Path, str]:
+    """整页组件树直接渲染成 HTML 文本（不进站点这一轮的 render_astro_pages）：给独立生成器
+    （scripts/esim_pages.py）先拿到成品做体检、通过了再落盘。空白 / 广告去重规则同站点页面。"""
+    if not items:
+        return {}
+    models, out_dir = ASTRO_DIR / "models-extra", ASTRO_DIR / "dist-extra"
+    shutil.rmtree(models, ignore_errors=True)
+    pages: list[dict] = []
+    for path, page in items:
+        t = view_tree(page, path.name)
+        ensure_sprite_tree(t)
+        _register(path, {"kind": "Tree", "t": t}, True, models, pages)
+    _astro_build(models, pages, out_dir)
+    return {
+        path: _ws_compact(dedupe_ga_push((out_dir / page["out"]).read_text(encoding="utf-8")))
+        for (path, _), page in zip(items, pages)
+    }
 
 
 # ------------------------------------------------------- 单条独立详情页 /d/<id>/
@@ -3688,8 +3569,8 @@ def render_astro_pages() -> int:
 CAT_ICON = {"ai": "ai", "crypto": "crypto", "bank": "bank", "cloud": "cloud", "esim": "esim", "software": "software"}
 
 DP_FAV_JS = (
-    "<script>window.__favFallback=function(i){i.style.display='none';"
-    "var f=i.nextElementSibling;if(f&&f.classList.contains('fav-fallback'))f.style.display='grid';};</script>"
+    R("<script>window.__favFallback=function(i){i.style.display='none';"
+    "var f=i.nextElementSibling;if(f&&f.classList.contains('fav-fallback'))f.style.display='grid';};</script>")
 )
 
 _PD_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$")
@@ -3728,7 +3609,7 @@ def period_block(deal: dict) -> str:
         ry, rm, rt = ("", tbd, "")
     def cell(cls: str, value: str) -> str:
         """一个格子；空值直接不渲染（否则纯文本里会多出空格）。"""
-        return f'<span class="{cls}">{e(value)}</span>' if value else ""
+        return H("PeriodBlockCell", cls=cls, value=value) if value else ""
 
     # DOM 顺序按自然语序排：左年 → 左日 → 左时间 → 至 → 右年 → 右日 → 右时间，
     # 纯文本抓包 / 搜索引擎 / 读屏器读到的是「2026 11/04 10:00 至 2026 12/04 18:00」。
@@ -3737,14 +3618,14 @@ def period_block(deal: dict) -> str:
         cell("pd-y pd-l", ly),
         cell("pd-md pd-l", lm),
         cell("pd-t pd-l", lt),
-        f'<span class="pd-to">{e(to_txt)}</span>',
+        H("PeriodBlockPdTo", to_txt=to_txt),
         cell("pd-y pd-r", ry),
         cell("pd-md pd-r", rm),
         cell("pd-t pd-r", rt),
     ]
     # 格子之间留一个空格文本节点：Grid 容器里纯空白文本不会被渲染成 grid item，视觉零变化，
     # 但纯文本抓包读到的是「2026 11/04 至 2026 12/04」而不是粘连的「202611/04至202612/04」。
-    return '<span class="pd">' + " ".join(c for c in cells if c) + "</span>"
+    return H("PeriodBlockPd", cs=" ".join(c for c in cells if c))
 
 
 def dp_deadline(deal: dict, today) -> str:
@@ -3786,7 +3667,7 @@ def dp_days_html(deal: dict, today) -> str:
         txt = bi(f"{left}天", f"{left}d")
     cls = "dp-days hot" if left <= 30 else "dp-days"
     tip = bi(f"剩余{left}天", f"{left} days left")
-    return f'<span class="{cls}" title="{e(tip)}">{e(txt)}</span>'
+    return H("DpDays", cls=cls, tip=tip, txt=txt)
 
 
 def dp_period(deal: dict) -> str:
@@ -3804,25 +3685,25 @@ def dp_when(deal: dict, today) -> str:
     end = parse_date(deal.get("end", ""))
     hg = icon3d("hourglass", "hg-i")
     if not start and not end:
-        return f'<b class="dp-dl">{hg}{e(ui("ongoing"))}</b>'
+        return H("DpWhenDpDl3", hg=hg, ui_ongoing=ui("ongoing"))
     if not start:
         # 剩余天数已挪到页顶会标下（dp_days_html），这里不再写「X截止 · 剩N天」；
         # 只有截止日时用起止块展示日期，已结束仍写「已于X结束」（2026-12-05 Jun）。
         if end < today:
-            return f'<b class="dp-dl">{hg}{e(dp_deadline(deal, today))}</b>'
-        return f'<b>{dp_period(deal)}</b>'
+            return H("DpWhenDpDl2", hg=hg, dp_deadline=dp_deadline(deal, today))
+        return H("DpWhenB2", dp_period=dp_period(deal))
     if not end:
         zh, en = short_date(deal["start"]), short_date_en(start)
         if start.year != today.year:
             zh, en = f"{start.year}年{zh}", f"{en}, {start.year}"
         d = en if CUR_LANG == "en" else zh
-        return f'<b class="dp-dl">{hg}{e(ui("dp_from", d=d))} · {e(ui("ongoing"))}</b>'
+        return H("DpWhenDpDl", hg=hg, ui_dp_from=ui("dp_from", d=d), ui_ongoing=ui("ongoing"))
     # 起止块里已经写了截止日，下面一行只留剩余天数，不再重复「12月14日 截止」（2026-12-05 用户）。
     # 剩余天数挪到页顶会标下（2026-12-05 Jun），这里只保留「已结束」。
     left = (end - today).days
     sub = bi(*U["ended_word"]) if left < 0 else ""
-    sub_html = f'<em class="dp-dl-sub">{e(sub)}</em>' if sub else ""
-    return f'<b>{dp_period(deal)}</b>{sub_html}'
+    sub_html = H("DpWhenDpDlSub", sub=sub) if sub else ""
+    return H("DpWhenB", dp_period=dp_period(deal), sub_html=sub_html)
 
 
 def _bigrams(text: str) -> set[str]:
@@ -3855,8 +3736,7 @@ def _dp_note_html(text: str) -> str:
     lead = note[: len(note) - len(note.lstrip())]
     body = note.strip()
     # 括号本身包进 .dp-np：桌面照常显示，手机端说明另起一行时收掉括号（文字不删）
-    return (f'{e(m.group(1))}<small class="dp-fnote">{e(lead)}<span class="dp-np">{e(body[0])}</span>'
-            f'{e(body[1:-1])}<span class="dp-np">{e(body[-1])}</span></small>')
+    return (H("DpNote", group=m.group(1), lead=lead, body=body[0], body_2=body[1:-1], body_3=body[-1]))
 
 
 def _is_unknown(value: str) -> bool:
@@ -3884,9 +3764,9 @@ def _dp_inline(text: str) -> str:
         label = _gd_bold(m.group(1))
         href = m.group(2)
         if _GD_HREF_SITE.match(href):
-            out.append(f'<a class="gd-ch-link" href="{e(href)}">{label}</a>')
+            out.append(H("DpInlineGdChLink2", href=href, label=label))
         elif _GD_HREF_WEB.match(href):
-            out.append(f'<a class="gd-ch-link" href="{e(href)}" target="_blank" rel="noopener noreferrer">{label}</a>')
+            out.append(H("DpInlineGdChLink", href=href, label=label))
         else:
             out.append(label)
         pos = m.end()
@@ -3914,12 +3794,12 @@ def _dp_body_sections(text: str) -> list[str] | None:
 
         def flush_ul() -> None:
             if ul:
-                parts.append('<ul class="dp-list">' + "".join(f"<li>{_dp_inline(b)}</li>" for b in ul) + "</ul>")
+                parts.append(H("FlushUlDpList", flush_ul_lis="".join(H("FlushUlLi", dp_inline=_dp_inline(b)) for b in ul)))
                 ul.clear()
 
         def flush_ol() -> None:
             if ol:
-                parts.append('<ol class="dp-steps">' + "".join(f"<li>{_dp_inline(b)}</li>" for b in ol) + "</ol>")
+                parts.append(H("FlushOlDpSteps", flush_ol_lis="".join(H("FlushOlLi", dp_inline=_dp_inline(b)) for b in ol)))
                 ol.clear()
 
         for line in buf:
@@ -3936,10 +3816,10 @@ def _dp_body_sections(text: str) -> list[str] | None:
             else:
                 flush_ul()
                 flush_ol()
-                parts.append(f"<p>{_dp_inline(s)}</p>")
+                parts.append(H("DpBodySectionsFlushP", dp_inline=_dp_inline(s)))
         flush_ul()
         flush_ol()
-        sections.append(f'<section class="dp-sec"><h2>{e(head)}</h2>{"".join(parts)}</section>')
+        sections.append(H("DpBodySectionsFlushDpSec", head=head, parts="".join(parts)))
 
     for line in lines:
         if line.startswith("## "):
@@ -4005,36 +3885,45 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     acts = []
     if main_href:
         acts.append(
-            f'<a class="dp-btn mint" href="{e(copy_url(main_href))}" target="_blank" rel="{link_rel(aff)}">'
-            f'{ui("dp_official")}{icon("external", "dp-ico")}</a>'
+            H(
+                "DealDpBtn3",
+                main_href=copy_url(main_href),
+                link_rel=link_rel(aff),
+                ui_dp_official=ui("dp_official"),
+                icon=icon("external", "dp-ico"),
+            )
         )
     if src:
         acts.append(
-            f'<a class="dp-btn ghost" href="{e(copy_url(src))}" target="_blank" rel="noopener noreferrer">'
-            f'{ui("dp_source_post")}{icon("external", "dp-ico")}</a>'
+            H(
+                "DealDpBtn2",
+                src=copy_url(src),
+                ui_dp_source_post=ui("dp_source_post"),
+                icon=icon("external", "dp-ico"),
+            )
         )
     if not acts:
-        acts.append(f'<span class="dp-btn ghost">{ui("see_official")}</span>')
+        acts.append(H("DealDpBtn", ui_see_official=ui("see_official")))
     # 2026-12-05 用户：详情页「复制链接」按钮删掉（中英），只留跳转按钮。
     url_copy_html = ""
 
     def block(title: str, body: str, cls: str = "") -> str:
         return (
-            f'<section class="dp-sec{(" " + cls) if cls else ""}"><h2>{title}</h2>{body}</section>'
+            H("DealBlockDpSec", class_=(" " + cls) if cls else "", title=title, body=body)
         )
 
-    steps_html = "".join(f"<li>{e(s)}</li>" for s in steps) or f"<li>{e(ui('see_official'))}</li>"
+    steps_html = "".join(H("DealLi9", s=s) for s in steps) or H("DealLi8", ui_see_official=ui('see_official'))
 
     secs = []
     # 2026-12-16 英文详情页首屏快答（front matter 的 answer_en）：纯文字，复用现有的
     # .dp-sec / .dp-lead 样式，零新 CSS；中文页没有这一段。
     if answer:
-        secs.append(block("Short answer", f'<p class="dp-lead">{e(answer)}</p>'))
+        secs.append(block("Short answer", H("DealDpLead2", answer=answer)))
     # 少数老条目数据里没有 highlight：这一栏就不出现（不拿正文首句顶替，避免同段文字出现两遍）
     # 亮点与优惠内容大段重合时只留优惠内容（体检 #5）
     # 有首屏快答的英文页不再单列 Highlight（同一件事说两遍）。
     if highlight and not highlight_redundant(highlight, content) and not answer:
-        secs.append(block(ui("dp_highlight"), f'<p class="dp-lead">{e(highlight)}</p>'))
+        secs.append(block(ui("dp_highlight"), H("DealDpLead", highlight=highlight)))
     if content or deal.get("shots"):
         body_sections = _dp_body_sections(content) if is_en else None
         if body_sections:
@@ -4058,17 +3947,17 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     if elig_entries:
         chips = []
         for label, value, badges in elig_entries:
-            cell = f'<span class="dp-plats">{plat_badges(badges)}</span>' if badges else f"<b>{e(value)}</b>"
-            chips.append(f'<li class="dp-chip"><span>{e(label)}</span>{cell}</li>')
-        how_html += f'<ul class="dp-chips" {al(*U["dp_elig_aria"])}>{"".join(chips)}</ul>'
-    how_html += f'<ol class="dp-steps">{steps_html}</ol>'
+            cell = H("DealDpPlats", plat_badges=plat_badges(badges)) if badges else H("DealB", value=value)
+            chips.append(H("DealDpChip", label=label, cell=cell))
+        how_html += H("DealDpChips", attrs=al(*U["dp_elig_aria"]), chips="".join(chips))
+    how_html += H("DealDpSteps", steps_html=steps_html)
     if conditions:
         reqs = _split_prose_bullets(conditions) or [conditions]
         if len(reqs) == 1 and len(conditions) > 60:
             # 只用句号串起来的长段：按句切
             reqs = [r for r in re.split(r"(?<=[。！？])|(?<=[a-z0-9)%]\.)\s+(?=[A-Z])", conditions) if r and r.strip()]
-        lis = "".join(f"<li>{_bold_amounts(e(r.strip()))}</li>" for r in reqs)
-        how_html += f'<div class="dp-req"><h3>{ui("dp_req")}</h3><ul class="dp-list dp-req-list">{lis}</ul></div>'
+        lis = "".join(H("DealLi7", bold_amounts=_bold_amounts(e(r.strip()))) for r in reqs)
+        how_html += H("DealDpReq", ui_dp_req=ui("dp_req"), lis=lis)
     secs.append(block(ui("dp_how"), how_html, "is-how"))
     # 2026-12-08 站长：eSIM 详情页在「怎么参与」（步骤 + 前提）之后嵌一张紧凑版工具，
     # 只有激活码没二维码时当场生成；页面上半部分（头部要点 / 字段 / 按钮）一个字不动。
@@ -4083,19 +3972,22 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
         if is_en:
             risk_parts = [r[:1].upper() + r[1:] for r in risk_parts]
         if len(risk_parts) > 1:
-            risk_body = '<ul class="dp-list dp-risk-list">' + "".join(
-                f"<li>{e(r)}</li>" for r in risk_parts) + "</ul>"
+            risk_body = H(
+                "DealDpList",
+                deal_li6s="".join(
+                H("DealLi6", r=r) for r in risk_parts),
+            )
         else:
-            risk_body = f'<p>{e(risk)}</p>'
+            risk_body = H("DealP", risk=risk)
         secs.append(block(ui("dp_risk"), risk_body, "is-risk"))
 
     # 2026-12-16 英文详情页 FAQ（front matter 的 faq_en）：可见问答与 FAQPage 结构化同源，
     # 只出英文页；复用分类页现成的 .cat-faq 样式（detail.min.css 已有），不新增 CSS。
     if faq:
         qa_html = "".join(
-            f'<dt>{e(item.get("q", ""))}</dt><dd>{e(item.get("a", ""))}</dd>' for item in faq
+            H("DealDt", q=item.get("q", ""), a=item.get("a", "")) for item in faq
         )
-        secs.append(f'<section class="cat-faq"><h2>{ui("cat_faq_h2")}</h2><dl>{qa_html}</dl></section>')
+        secs.append(H("DealCatFaq", ui_cat_faq_h2=ui("cat_faq_h2"), qa_html=qa_html))
 
     # 来源 / 核验 / 收录：SEO 与“这条到底谁说的”都要的细节
     # 2026-12-08 #14（站长截图：指南元信息行一行三个相同日期）：核验日与收录日同一天时只写一次，
@@ -4105,11 +3997,11 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     lm_deal = {**deal, "last_verified": verified_txt} if en_verified else deal
     added_txt = added_day(deal, today)
     meta_bits = [
-        f'<span><i>{ui("f_source")}</i>{e(clean_source_label(source, max_len=10_000))}</span>',
-        f'<span><i>{ui("f_last_verified")}</i>{e(verified_txt)}</span>',
+        H("Deal3", ui_f_source=ui("f_source"), clean_source_label=clean_source_label(source, max_len=10_000)),
+        H("Deal2", ui_f_last_verified=ui("f_last_verified"), verified_txt=verified_txt),
     ]
     if str(verified_txt)[:10] != str(added_txt)[:10]:
-        meta_bits.append(f'<span><i>{ui("f_added")}</i>{e(added_txt)}</span>')
+        meta_bits.append(H("Deal", ui_f_added=ui("f_added"), added_txt=added_txt))
     meta_html = "".join(meta_bits)
 
     # 字段分主次（体检 #1/#4）：头一排只放 4 个要点；状态已在徽章里，不再重复；
@@ -4117,9 +4009,13 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     # 取值未知的项不各占一格，收成一行灰字「未确认：VoWiFi、长期保号」。
     facts = [
         # 详情页的「实际价值」跟卡片用同一套收窄，符号两侧的松散空格一致
-        f'<li><span>{ui("dp_facts_period")}</span>{dp_when(deal, today)}</li>',
-        f'<li class="dp-rg"><span>{ui("f_regions")}</span><b>{region_value_html(region_code_of(deal), strip_region_bracket(regions))}</b></li>',
-        f'<li><span>{ui("dp_facts_cost")}</span><b><span class="dtag {cost_cls}">{e(cost_label)}</span></b></li>',
+        H("DealLi5", ui_dp_facts_period=ui("dp_facts_period"), dp_when=dp_when(deal, today)),
+        H(
+            "DealDpRg",
+            ui_f_regions=ui("f_regions"),
+            region_value_html=region_value_html(region_code_of(deal), strip_region_bracket(regions)),
+        ),
+        H("DealLi4", ui_dp_facts_cost=ui("dp_facts_cost"), cost_cls=cost_cls, cost_label=cost_label),
     ]
     minor: list[tuple[str, str]] = []
     unknown: list[str] = []
@@ -4146,39 +4042,48 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
                     for lb in yes_labels[1:]
                 ]
                 minor_html.append(
-                    f'<li class="dp-yes-all"><span>{e(" · ".join(short))}</span><b>{e(yes_word)}</b></li>')
+                    H("DealDpYesAll", short=" · ".join(short), yes_word=yes_word))
                 merged_done = True
-            minor_html.append(f'<li class="dp-yes"><span>{e(label)}</span><b>{e(value)}</b></li>')
+            minor_html.append(H("DealDpYes", label=label, value=value))
         elif label == "VoWiFi" and value.startswith(("VoWiFi 未确认", "VoWiFi unconfirmed")):
             unknown_m.append(value[len("VoWiFi 未确认" if not is_en else "VoWiFi unconfirmed"):].strip().strip("（）()"))
-            minor_html.append(f'<li class="dp-mdup"><span>{e(label)}</span><b>{_dp_note_html(value)}</b></li>')
+            minor_html.append(H("DealDpMdup", label=label, dp_note_html=_dp_note_html(value)))
         else:
-            minor_html.append(f'<li><span>{e(label)}</span><b>{_dp_note_html(value)}</b></li>')
+            minor_html.append(H("DealLi3", label=label, dp_note_html=_dp_note_html(value)))
     # 2026-12-05 Jun：核验状态不再占字段格，挪到标题下胶囊行（状态胶囊后），图标与配色照旧。
     verify_badge_html = (
-        f'<span class="dp-vf dp-ok">{icon3d("verified-shield", "vs-i")}{ui("verified")}</span>'
-        if deal.get("verified") else f'<span class="dp-vf dp-wait">{ui("unverified")}</span>'
+        H("DealDpVf3", icon3d=icon3d("verified-shield", "vs-i"), ui_verified=ui("verified"))
+        if deal.get("verified") else H("DealDpVf2", ui_unverified=ui("unverified"))
     )
     # 2026-12-13 站长定稿（方案 1、「1别增加颜色」）：亲手实测过的条目（md 里写 hand_tested），
     # 在「已核验」旁挂一枚同款胶囊——复用 dp-vf/dp-ok，不引入任何新配色 / 字号 / 圆角；
     # 纯文字不带盾形图标（与站长点头的定型预览一致），日期仍只在下方的「最后验证」行。
     # 同时要求 verified：否则会出现「待核实」+「本站实测」同排自相矛盾（Hark 12-13 评审）。
     hand_tested_html = (
-        f'<span class="dp-vf dp-ok">{ui("hand_tested")}</span>'
+        H("DealDpVf", ui_hand_tested=ui("hand_tested"))
         if deal.get("hand_tested") and deal.get("verified") else ""
     )
-    facts2_html = f'<ul class="dp-facts dp-facts-2">{"".join(minor_html)}</ul>' if minor_html else ""
+    facts2_html = H("DealDpFacts", minor_html="".join(minor_html)) if minor_html else ""
     sep = ", " if is_en else "、"
     colon = ": " if is_en else "："
     if unknown:
         extra = ""
         if unknown_m:
-            extra = (f'<span class="dp-unk-mx">{e(sep)}VoWiFi</span>'
-                     + "".join(f'<small class="dp-fnote dp-unk-mx">{e(n)}</small>' for n in unknown_m if n))
-        facts2_html += f'<p class="dp-unk">{e(ui("dp_unconfirmed"))}{colon}{e(sep.join(unknown))}{extra}</p>'
+            extra = (H(
+                "DealDpUnkMx",
+                sep=sep,
+                deal_dp_fnote2s="".join(H("DealDpFnote2", n_=n) for n in unknown_m if n),
+            ))
+        facts2_html += H(
+            "DealDpUnk2",
+            ui_dp_unconfirmed=ui("dp_unconfirmed"),
+            colon=colon,
+            unknown=sep.join(unknown),
+            extra=extra,
+        )
     elif unknown_m:
-        notes = "".join(f'<small class="dp-fnote">{e(n)}</small>' for n in unknown_m if n)
-        facts2_html += f'<p class="dp-unk dp-unk-m">{e(ui("dp_unconfirmed"))}{colon}VoWiFi{notes}</p>'
+        notes = "".join(H("DealDpFnote", n_=n) for n in unknown_m if n)
+        facts2_html += H("DealDpUnk", ui_dp_unconfirmed=ui("dp_unconfirmed"), colon=colon, notes=notes)
 
     # 内链：给搜索引擎更多可爬路径，也给读者一个继续逛的入口
     rel_items = []
@@ -4190,11 +4095,15 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
         # （.gd-link-card：小标签 + 标题 + 箭头）；小标签 = 地区 · 价值。
         # 2026-12-13：当前语言标题没方括号时（英文前缀被剥）回退到 title_region_code，别丢地区小标。
         rel_kick = region_label_text(rel_rtag) or title_region_code(rel_deal)  # 2026-12-07 Jun：去掉预估金额
-        rel_kick_html = f'<span class="gd-link-k">{e(rel_kick)}</span>' if rel_kick else ""
+        rel_kick_html = H("DealGdLinkK", rel_kick=rel_kick) if rel_kick else ""
         rel_items.append(
-            f'<li><a class="gd-link-card is-mini" href="/{e(deal_path(rel_deal["id"], lang))}">'
-            f'<span class="gd-link-b">{rel_kick_html}<span class="gd-link-t">{e(rel_title)}</span></span>'
-            f'{icon("chevron", "gd-link-i")}</a></li>'
+            H(
+                "DealLi2",
+                deal_path=deal_path(rel_deal["id"], lang),
+                rel_kick_html=rel_kick_html,
+                rel_title=rel_title,
+                icon=icon("chevron", "gd-link-i"),
+            )
         )
     # 2026-12-03：被常青指南收录的条目，在详情页底部挂回对应指南（沿用分类页 .cat-guide 入口卡），
     # 让指南从「只链出」变成主题中心页；收录关系从指南数据里自动推出，不另维护名单。
@@ -4202,15 +4111,19 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     rel_html = ""
     if rel_items:
         rel_html = (
-            f'<section class="dp-more" aria-label="{e(ui("dp_related_aria"))}">'
-            f'<h2>{ui("dp_more")}</h2><ul class="gd-links gd-cards">{"".join(rel_items)}</ul></section>'
+            H(
+                "DealDpMore",
+                ui_dp_related_aria=ui("dp_related_aria"),
+                ui_dp_more=ui("dp_more"),
+                rel_items="".join(rel_items),
+            )
         )
 
     aff_badge_html = (
-        f'<span class="dtag aff">{e(ui("aff_badge"))}</span>' if aff else ""
+        H("DealDtag", ui_aff_badge=ui("aff_badge")) if aff else ""
     )
     aff_note_html = (
-        f'<p class="dp-aff-note">{icon("external", "dp-aff-i")}{e(ui("aff_note"))}</p>'
+        H("DealDpAffNote", icon=icon("external", "dp-aff-i"), ui_aff_note=ui("aff_note"))
         if aff else ""
     )
 
@@ -4223,8 +4136,8 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     cat_page = cat in CAT_PAGE_SLUGS
     cat_href = "/" + cat_path(cat, lang) if cat_page else home + "#" + cat
     cat_crumb_html = (
-        f'<a href="{cat_href}">{cat_label}</a>' if cat_page
-        else f'<span class="dp-cur">{cat_label}</span>'
+        H("DealA", cat_href=cat_href, cat_label=cat_label) if cat_page
+        else H("DealDpCur", cat_label=cat_label)
     )
     other = "/d/" if is_en else "/en/d/"
     switch_href = other + deal_id + "/"
@@ -4351,8 +4264,11 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
     if expired:
         end_zh, end_en = dp_end_pair(deal, today)
         archive_html = (
-            f'<p class="dp-note is-archive">{icon("archive", "dp-ico")}'
-            f'<span>{ui("dp_archived", d=bi(end_zh, end_en))}</span></p>'
+            H(
+                "DealDpNote",
+                icon=icon("archive", "dp-ico"),
+                ui_dp_archived=ui("dp_archived", d=bi(end_zh, end_en)),
+            )
         )
 
     alt_html = ""
@@ -4363,19 +4279,21 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
             a_raw = (alt_en.get("title") or alt.get("title", "")) if is_en else alt.get("title", "")
             a_rtag, a_title = title_parts(a_raw)
             a_dl = short_deadline(alt, today)[1 if is_en else 0]
-            a_tag = f'<i>{e(a_rtag)}</i>' if a_rtag else ""
+            a_tag = H("DealI", a_rtag=a_rtag) if a_rtag else ""
             alt_items.append(
-                f'<li><a class="dp-alt-card" href="/{e(deal_path(alt["id"], lang))}">'
-                f'<span class="dp-alt-t">{a_tag}{e(a_title)}</span>'
-                f'<span class="dp-alt-m">'
-                f'<span class="dp-alt-d">{e(a_dl)}</span></span></a></li>'
+                H("DealLi", deal_path=deal_path(alt["id"], lang), a_tag=a_tag, a_title=a_title, a_dl=a_dl)
             )
         alt_html = (
-            f'<section class="dp-alt" aria-label="{e(ui("alt_aria"))}">'
-            f'<p class="dp-alt-head">{icon("archive", "dp-alt-i")}<span>{ui("alt_head")}</span></p>'
-            f'<ul class="dp-alt-list">{"".join(alt_items)}</ul>'
-            f'<a class="dp-alt-more" href="{cat_href}">{ui("cat_open")}{icon("chevron", "dp-alt-arr")}</a>'
-            f"</section>"
+            H(
+                "DealDpAlt",
+                ui_alt_aria=ui("alt_aria"),
+                icon=icon("archive", "dp-alt-i"),
+                ui_alt_head=ui("alt_head"),
+                alt_items="".join(alt_items),
+                cat_href=cat_href,
+                ui_cat_open=ui("cat_open"),
+                icon_2=icon("chevron", "dp-alt-arr"),
+            )
         )
 
     # 2026-12-06 站长定：归档页「先看档案，再看推荐」——替代卡区块从正文前挪到正文后
@@ -4385,14 +4303,14 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
 
     # 2026-12-13：详情页 H1 徽标同 card()/cat_row()——按 title_region_code 出，英文标题没前缀也不再丢。
     h1_region_tag = title_region_code(deal) or rtag
-    title_tag = f'<span class="rtag">{e(h1_region_tag)}</span>' if h1_region_tag else ""
+    title_tag = H("DealRtag", h1_region_tag=h1_region_tag) if h1_region_tag else ""
 
     # 归档条目不在投票白名单（data/deal-ids.json）里，GAS 回 unknown_id、按钮点了又弹回：
     # 已结束的详情页不出赞/踩（2026-12-06 体检 #2）
     # 英文侧暂停的条目（_EN_HELD）同样不在投票清单里，中文页也不出赞/踩
     vote_html = (
         "" if deal.get("status") == "expired" or deal_id in _EN_HELD
-        else f'<div class="dp-vote">{vote_bar(deal_id)}</div>'
+        else H("DealDpVote", vote_bar=vote_bar(deal_id))
     )
     return _page_model('DealPage', {
         'html_lang': _av(format('en' if is_en else 'zh-CN')),
@@ -4423,11 +4341,11 @@ def render_deal_page(deal: dict, en: dict, lang: str, today, en_map: dict, relat
         'sprite_svg': format(sprite_svg(dp_icon_keys)),
         'vector_defs': format(vector_defs()),
         'href_home': _av(format(home)),
-        'brand_attrs': _attrs(format(al(*U['brand_aria']))),
+        'brand_attrs': _attrs(al(*U['brand_aria'])),
         'top_tg_html': format(top_tg_html()),
         'dp_guides_pill': format(dp_guides_pill()),
         'float_html': format(dp_float_html(switch_href, switch_lang, switch_aria)),
-        'crumb_attrs': _attrs(format(al(*U['dp_crumb_aria']))),
+        'crumb_attrs': _attrs(al(*U['dp_crumb_aria'])),
         'ui_dp_crumb_home': format(ui('dp_crumb_home')),
         'cat_crumb_html': format(cat_crumb_html),
         'archive_html': format(archive_html),
@@ -4914,29 +4832,34 @@ def legal_footer(lang: str) -> str:
     面板本身是 position: fixed 的抽屉，打开前后都不推动页面（零 CLS）。
     """
     is_en = lang == "en"
-    sep = '<span class="foot-legal-sep" aria-hidden="true">·</span>'
+    sep = H("LegalFooterFootLegalSep")
     links = sep.join(
-        f'<a href="/{e(legal_path(kind, lang))}">{e(U[key][1] if is_en else U[key][0])}</a>'
+        H("LegalFooterA2", legal_path=legal_path(kind, lang), U=U[key][1] if is_en else U[key][0])
         for kind, key in LEGAL_LINKS
     )
     # 只发 consent.min.js 是不够的：开关为 "0" 时页脚入口也得一起收掉，
     # 否则点了没有任何反应（没有可设的类别，面板本身也不必存在）。
     cookie = (
-        f'<button class="foot-cookie" type="button" data-consent-open '
-        f'{al(*U["cookie_settings_aria"])}>{e(ui("cookie_settings"))}</button>'
+        H(
+            "LegalFooterFootCookie",
+            attrs=al(*U["cookie_settings_aria"]),
+            ui_cookie_settings=ui("cookie_settings"),
+        )
         if CONSENT_REQUIRED == "1" else ""
     )
     # 2026-12-10 站长：「页脚加友链两个字就行了 放备案号前面」——只在法务行尾多这一条链接，
     # 文案、顺序、样式一个都不动（Cookie 设置仍在它前面，备案号仍由 icp_footer 接在后面）。
     links_entry = (
-        f'<a href="/{e(legal_path("links", lang))}">'
-        f'{e(U["links_nav"][1] if is_en else U["links_nav"][0])}</a>'
+        H(
+            "LegalFooterA",
+            legal_path=legal_path("links", lang),
+            links_nav=U["links_nav"][1] if is_en else U["links_nav"][0],
+        )
     )
     tail = (sep + cookie if cookie else "") + sep + links_entry
     # 2026-12-04 Jun：页脚的「实操指南 / Guides」入口下线（顶栏胶囊保留）
     return (
-        f'<span class="foot-legal" {al(*U["legal_nav_aria"])}>'
-        f'{links}{tail}</span>'
+        H("LegalFooterFootLegal", attrs=al(*U["legal_nav_aria"]), links=links, tail=tail)
     )
 
 
@@ -4953,9 +4876,7 @@ def icp_footer() -> str:
     右下角语言切换圆钮（只看更窄的屏才靠 flex-wrap 回落成两行）。
     """
     return (
-        f'<span class="foot-icp">'
-        f'<a href="{e(ICP_BEIAN_HREF)}" target="_blank" rel="noopener noreferrer">'
-        f'{e(ICP_BEIAN_TEXT)}</a></span>'
+        H("IcpFooterFootIcp", ICP_BEIAN_HREF=ICP_BEIAN_HREF, ICP_BEIAN_TEXT=ICP_BEIAN_TEXT)
     )
 
 
@@ -4976,11 +4897,9 @@ def render_legal_page(kind: str, lang: str, today) -> str:
     # 分节可以带第三个元素当锚点 id（目前只有日语外部送信告知用：#ja-external-transmission）；
     # 没有 id 的分节照旧，元素结构与样式一个字不动。
     def _sec_html(sec) -> str:
-        sid = f' id="{e(sec[2])}"' if len(sec) > 2 else ""
+        sid = {"id": sec[2]} if len(sec) > 2 else {}
         return (
-            f'<section class="dp-sec"{sid}><h2>{e(sec[0])}</h2>'
-            + "".join(f"<p>{e(para)}</p>" for para in sec[1])
-            + "</section>"
+            H("SecDpSec", attrs=sid, sec=sec[0], sec_ps="".join(H("SecP", para=para) for para in sec[1]))
         )
 
     sections = "".join(_sec_html(sec) for sec in page["sections"])
@@ -5017,110 +4936,50 @@ def render_legal_page(kind: str, lang: str, today) -> str:
         indent=2,
     )
 
-    return f"""<!DOCTYPE html>
-<html lang="{"en" if is_en else "zh-CN"}" data-lang="{"en" if is_en else "zh"}" data-today="{today.isoformat()}" data-consent-required="{CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{security_meta()}
-<title>{e(page["title"])}</title>
-<meta name="description" content="{e(page["desc"])}">
-<meta name="author" content="{site_name}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{canon}">
-<link rel="alternate" hreflang="{HREFLANG_ZH}" href="{SITE_URL + legal_path(kind, "zh")}">
-<link rel="alternate" hreflang="en" href="{SITE_URL + legal_path(kind, "en")}">
-<link rel="alternate" hreflang="x-default" href="{SITE_URL + legal_path(kind, "en")}">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{SITE_WEB_NAME}">
-<meta property="og:locale" content="{"en_US" if is_en else "zh_CN"}">
-<meta property="og:locale:alternate" content="{"zh_CN" if is_en else "en_US"}">
-<meta property="og:title" content="{e(page["title"])}">
-<meta property="og:description" content="{e(page["desc"])}">
-<meta property="og:url" content="{canon}">
-<meta property="og:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(page["title"])}">
-<meta name="twitter:description" content="{e(page["desc"])}">
-<meta name="twitter:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta name="twitter:image:alt" content="{e(page["title"])}">
-
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={asset_ver('assets/css/detail.min.css')}">
-{consent_css_link()}
-
-<script type="application/ld+json">
-{ld}
-</script>
-{adsense_head()}
-</head>
-<body class="dp">
-
-{sprite_svg(("chevron",))}
-{vector_defs()}
-
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="{home}" {al(*U['brand_aria'])}>
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">
-      {dp_guides_pill()}
-    </div>
-  </div>
-</header>
-{dp_float_html(switch_href, switch_lang, switch_aria)}
-
-<main id="top">
-  <div class="shell dp-wrap">
-    <nav class="dp-crumbs" {al(*U['dp_crumb_aria'])}>
-      <a href="{home}">{ui('dp_crumb_home')}</a>
-      <span class="dp-sep" aria-hidden="true">/</span>
-      <span class="dp-cur">{e(page["h1"])}</span>
-    </nav>
-
-    <article class="dp-card">
-      <h1 class="dp-title">{e(page["h1"])}</h1>
-      <p class="legal-lead">{e(page["lead"])}</p>
-      <p class="legal-stamp">{ui('legal_updated', d=page.get('updated') or LEGAL_UPDATED)}</p>
-    </article>
-
-    {sections}
-
-    <nav class="dp-nav" aria-label="{e(ui('legal_nav_aria'))}">
-      <a class="dp-nav-home" href="{home}">{ui('dp_back')}</a>
-      {"".join(f'<a href="/{e(legal_path(kind2, lang))}">{e(U[key][1] if is_en else U[key][0])}</a>' for kind2, key in LEGAL_LINKS if kind2 != kind)}
-    </nav>
-  </div>
-</main>
-
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{ui('foot_brand', y=today.year)}</span>
-    {legal_footer(lang)}
-    {icp_footer()}
-  </div>
-</footer>
-
-{consent_js()}
-</body>
-</html>
-"""
+    return H(
+        "LegalPage",
+        lang="en" if is_en else "zh-CN",
+        data_lang="en" if is_en else "zh",
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=CONSENT_REQUIRED,
+        security_meta=security_meta(),
+        title=page["title"],
+        desc=page["desc"],
+        site_name=site_name,
+        canon=canon,
+        HREFLANG_ZH=HREFLANG_ZH,
+        SITE_URL=SITE_URL + legal_path(kind, "zh"),
+        SITE_URL_2=SITE_URL + legal_path(kind, "en"),
+        SITE_WEB_NAME=SITE_WEB_NAME,
+        content="en_US" if is_en else "zh_CN",
+        content_2="zh_CN" if is_en else "en_US",
+        og_image=og_image,
+        OG_IMAGE_VER=OG_IMAGE_VER,
+        asset_ver=asset_ver('assets/css/style.min.css'),
+        asset_ver_2=asset_ver('assets/css/detail.min.css'),
+        consent_css_link=consent_css_link(),
+        script=f"<script type=\"application/ld+json\">\n{ld}\n</script>",
+        adsense_head=adsense_head(),
+        sprite_svg=sprite_svg(("chevron",)),
+        vector_defs=vector_defs(),
+        home=home,
+        attrs=al(*U['brand_aria']),
+        dp_guides_pill=dp_guides_pill(),
+        dp_float_html=dp_float_html(switch_href, switch_lang, switch_aria),
+        attrs_2=al(*U['dp_crumb_aria']),
+        ui_dp_crumb_home=ui('dp_crumb_home'),
+        h1=page["h1"],
+        lead=page["lead"],
+        ui_legal_updated=ui('legal_updated', d=page.get('updated') or LEGAL_UPDATED),
+        sections=sections,
+        ui_legal_nav_aria=ui('legal_nav_aria'),
+        ui_dp_back=ui('dp_back'),
+        legal_as="".join(H("LegalA", legal_path=legal_path(kind2, lang), U=U[key][1] if is_en else U[key][0]) for kind2, key in LEGAL_LINKS if kind2 != kind),
+        ui_foot_brand=ui('foot_brand', y=today.year),
+        legal_footer=legal_footer(lang),
+        icp_footer=icp_footer(),
+        consent_js=consent_js(),
+    )
 
 
 def write_legal_pages(today) -> int:
@@ -5130,9 +4989,7 @@ def write_legal_pages(today) -> int:
         for lang, base in (("zh", ROOT), ("en", ROOT / "en")):
             out = base / kind / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(
-                compact_html(render_legal_page(kind, lang, today)), encoding="utf-8"
-            )
+            emit_tree(out, render_legal_page(kind, lang, today))
             count += 1
     return count
 
@@ -5148,7 +5005,7 @@ def write_legal_pages(today) -> int:
 # 进第 1 行，导语与计数各占整行；老浏览器不认 contents 时退回「左文案块 / 右标志」两列，同样并排。
 # 注意：<style> 里的内容会被英文页中文兜底扫描当成可见文字，所以这段 CSS 不能写中文注释。
 
-LINKS_CSS = """<style>
+LINKS_CSS = R("""<style>
 .fl-hero{position:relative;display:flex;align-items:center;gap:20px;margin:6px 0 30px;padding:4px 0}
 .fl-hero h1{font-size:26px;line-height:1.25;margin:0 0 6px;color:var(--ink);letter-spacing:-.01em}
 .fl-hero p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.7}
@@ -5210,7 +5067,7 @@ LINKS_CSS = """<style>
  .fl-apply:not(.is-form){padding-bottom:118px}
  .fl-peek{width:88px;right:18px;bottom:12px}
 }
-</style>"""
+</style>""")
 
 # 「提交申请」表单：纯原生 fetch 直投现有 GAS（和首页投稿弹窗同一个端点、同一套字段与
 # 防刷：蜜罐 hp_x7 + 停留时长 elapsed_ms + 5 秒客户端冷却）。CFG 由渲染时按页面语言注入。
@@ -5280,18 +5137,16 @@ def links_card(site: dict, lang: str) -> str:
     name = str(site["name"][pick])
     monogram = e(name[:1])
     return (
-        f'<a class="fl-card" href="{e(site["url"])}" target="_blank" rel="noopener">'
-        f'<span class="fl-ic"><img src="{e(site["logo"])}" width="40" height="40" alt="" '
-        f'loading="lazy" decoding="async" '
-        f'onerror="window.__favFallback&&window.__favFallback(this)">'
-        f'<span class="fav-fallback" style="display:none" aria-hidden="true">{monogram}</span></span>'
-        f'<span class="fl-tx"><span class="fl-n">{e(name)}'
-        f'<em class="fl-tag">{e(str(site["tag"][pick]))}</em></span>'
-        f'<span class="fl-d">{e(str(site["desc"][pick]))}</span>'
-        f'<span class="fl-u">{e(str(site["display"]))}</span></span>'
-        '<svg class="fl-ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" '
-        'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
-        'stroke-linejoin="round"/></svg></a>'
+        H(
+            "LinksCardFlCard",
+            url=site["url"],
+            logo=site["logo"],
+            monogram=monogram,
+            name=name,
+            tag=str(site["tag"][pick]),
+            desc=str(site["desc"][pick]),
+            display=str(site["display"]),
+        )
     )
 
 
@@ -5321,8 +5176,7 @@ def render_links_page(lang: str, today) -> str:
     empty_name, empty_desc = page["empty"]
     own_vals = [meta_desc if value is None else str(value) for _label, value, _cls in page["own"]]
     own = "".join(
-        f'<dt>{e(label)}</dt>'
-        + (f'<dd class="{cls}">{e(val)}</dd>' if cls else f'<dd>{e(val)}</dd>')
+        H("LinksDt", label=label, links_dd2=H("LinksDd2", cls=cls, val=val) if cls else H("LinksDd", val=val))
         for (label, _value, cls), val in zip(page["own"], own_vals)
     )
     # 一键复制的四行：名称 / 链接 / Logo / 简介（顺序照对方友链表，粘过去一格一行）
@@ -5332,17 +5186,14 @@ def render_links_page(lang: str, today) -> str:
         labels, hints, phs = form["labels"], form["hints"], form["placeholders"]
         if multiline:
             ctl = (
-                f'<textarea id="fl-{fid}" rows="2" maxlength="{maxlen}" '
-                f'placeholder="{e(phs[i])}"></textarea>'
+                H("LinksFieldTextarea", fid=fid, maxlen=maxlen, phs=phs[i])
             )
         else:
             ctl = (
-                f'<input id="fl-{fid}" type="text" maxlength="{maxlen}" autocomplete="off" '
-                f'spellcheck="false" placeholder="{e(phs[i])}">'
+                H("LinksFieldInput", fid=fid, maxlen=maxlen, phs=phs[i])
             )
         return (
-            f'<div class="fl-f"><label for="fl-{fid}">{e(labels[i])}</label>{ctl}'
-            f'<span class="fl-hint">{e(hints[i])}</span></div>'
+            H("LinksFieldFlF", fid=fid, labels=labels[i], ctl=ctl, hints=hints[i])
         )
 
     # 站名前端就卡 80：服务端 MAX_NAME=80（docs/apps-script-submit.gs）会静默截断，两头对齐才不丢字
@@ -5362,7 +5213,7 @@ def render_links_page(lang: str, today) -> str:
         },
         ensure_ascii=False,
     )
-    form_js = LINKS_FORM_JS.replace("__CFG__", js_cfg)
+    form_js = R(LINKS_FORM_JS.replace("__CFG__", js_cfg))
 
     ld = ld_json(
         [
@@ -5396,149 +5247,67 @@ def render_links_page(lang: str, today) -> str:
         indent=2,
     )
 
-    return f"""<!DOCTYPE html>
-<html lang="{"en" if is_en else "zh-CN"}" data-lang="{"en" if is_en else "zh"}" data-today="{today.isoformat()}" data-consent-required="{CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{security_meta()}
-<title>{e(page["title"])}</title>
-<meta name="description" content="{e(page["desc"])}">
-<meta name="author" content="{site_name}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{canon}">
-<link rel="alternate" hreflang="{HREFLANG_ZH}" href="{SITE_URL + legal_path("links", "zh")}">
-<link rel="alternate" hreflang="en" href="{SITE_URL + legal_path("links", "en")}">
-<link rel="alternate" hreflang="x-default" href="{SITE_URL + legal_path("links", "en")}">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{SITE_WEB_NAME}">
-<meta property="og:locale" content="{"en_US" if is_en else "zh_CN"}">
-<meta property="og:locale:alternate" content="{"zh_CN" if is_en else "en_US"}">
-<meta property="og:title" content="{e(page["title"])}">
-<meta property="og:description" content="{e(page["desc"])}">
-<meta property="og:url" content="{canon}">
-<meta property="og:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(page["title"])}">
-<meta name="twitter:description" content="{e(page["desc"])}">
-<meta name="twitter:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta name="twitter:image:alt" content="{e(page["title"])}">
-
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={asset_ver('assets/css/detail.min.css')}">
-{consent_css_link()}
-<meta name="dh-copy" content="{e(page["copy_done"])}|{e(page["copy_manual"])}">
-<script src="/assets/js/copy.min.js?v={asset_ver('assets/js/copy.min.js')}" defer></script>
-{LINKS_CSS}
-
-<script type="application/ld+json">
-{ld}
-</script>
-{adsense_head()}
-</head>
-<body class="dp">
-
-{sprite_svg(("chevron",))}
-{vector_defs()}
-
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="{home}" {al(*U['brand_aria'])}>
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">
-      {dp_guides_pill()}
-    </div>
-  </div>
-</header>
-{dp_float_html(switch_href, switch_lang, switch_aria)}
-
-<main id="top">
-  <div class="shell dp-wrap">
-    <nav class="dp-crumbs" {al(*U['dp_crumb_aria'])}>
-      <a href="{home}">{ui('dp_crumb_home')}</a>
-      <span class="dp-sep" aria-hidden="true">/</span>
-      <span class="dp-cur">{e(page["h1"])}</span>
-    </nav>
-
-    <header class="fl-hero">
-      <div>
-        <h1>{e(page["h1"])}</h1>
-        <p>{e(page["lead"])}</p>
-        <p class="fl-cnt">{e(count_line)}</p>
-      </div>
-      <img class="fl-logo" src="/assets/links/bricksub-logo.webp?v={asset_ver('assets/links/bricksub-logo.webp')}" alt="{e(site_name)}"
-           width="240" height="62" decoding="async">
-    </header>
-
-    <h2 class="fl-h2">{e(page["list_h"])}</h2>
-    <div class="fl-grid">
-{cards}
-<a class="fl-card is-empty" href="#apply">
-<img class="fl-sheep-s" src="/assets/links/sheep.webp" alt="" width="40" height="33" loading="lazy" decoding="async">
-<span class="fl-tx"><span class="fl-n">{e(empty_name)}</span><span class="fl-d">{e(empty_desc)}</span></span></a>
-    </div>
-
-    <h2 class="fl-h2" id="apply">{e(page["apply_h"])}</h2>
-    <section class="fl-apply" id="fl-apply">
-      <ol>
-        {"".join(f"<li>{e(step)}</li>" for step in page["steps"])}
-      </ol>
-      <dl class="fl-info">
-        {own}
-      </dl>
-      <div class="fl-btns">
-        <button class="fl-btn" type="button" id="fl-open" aria-expanded="false" aria-controls="fl-form">{e(page["apply_btn"])}</button>
-        <button class="fl-btn ghost url-copy" type="button" data-copy="{copy_attr}">{e(page["copy_btn"])}</button>
-      </div>
-      <form class="fl-form" id="fl-form" hidden novalidate>
-        {fields}
-        <div class="fl-btns">
-          <button class="fl-btn" type="button" id="fl-send">{e(form["send"])}</button>
-          <button class="fl-btn ghost" type="button" id="fl-close">{e(form["close"])}</button>
-        </div>
-        <p class="fl-msg" id="fl-msg" role="status" aria-live="polite"></p>
-      </form>
-      <!-- 蜜罐：机器人才会填的陷阱字段，视觉上移出屏幕。写法照首页 #sd-hp（build_site.py 的 sd-form）：
-           ① textarea 而不是 input type=text（安卓 Chrome 只按控件类型弹填充辅助栏）；
-           ② 没有 label（原来那个「公司/组织」会让 Chrome 地址自动填充当成 organization 字段填上）；
-           ③ 不在 <form> 里——安卓 Chrome 的 Autofill 启发式看到 <form> 加这样的框就会填，
-           ④ 带密码管理器的四个豁免属性。id 仍是 fl-hp，表单 JS 照旧读它。 -->
-      <div class="fl-hp" aria-hidden="true"><textarea id="fl-hp" rows="1" tabindex="-1" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"></textarea></div>
-      <img class="fl-peek" src="/assets/links/sheep.webp" alt="" width="150" height="122" loading="lazy" decoding="async">
-    </section>
-  </div>
-</main>
-
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{ui('foot_brand', y=today.year)}</span>
-    {legal_footer(lang)}
-    {icp_footer()}
-  </div>
-</footer>
-
-{DP_FAV_JS}
-{form_js}
-{consent_js()}
-</body>
-</html>
-"""
+    return H(
+        "LinksPage",
+        lang="en" if is_en else "zh-CN",
+        data_lang="en" if is_en else "zh",
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=CONSENT_REQUIRED,
+        security_meta=security_meta(),
+        title=page["title"],
+        desc=page["desc"],
+        site_name=site_name,
+        canon=canon,
+        HREFLANG_ZH=HREFLANG_ZH,
+        SITE_URL=SITE_URL + legal_path("links", "zh"),
+        SITE_URL_2=SITE_URL + legal_path("links", "en"),
+        SITE_WEB_NAME=SITE_WEB_NAME,
+        content="en_US" if is_en else "zh_CN",
+        content_2="zh_CN" if is_en else "en_US",
+        og_image=og_image,
+        OG_IMAGE_VER=OG_IMAGE_VER,
+        asset_ver=asset_ver('assets/css/style.min.css'),
+        asset_ver_2=asset_ver('assets/css/detail.min.css'),
+        consent_css_link=consent_css_link(),
+        copy_done=page["copy_done"],
+        copy_manual=page["copy_manual"],
+        script=f"<script src=\"/assets/js/copy.min.js?v={asset_ver('assets/js/copy.min.js')}\" defer></script>",
+        LINKS_CSS=LINKS_CSS,
+        script_2=f"<script type=\"application/ld+json\">\n{ld}\n</script>",
+        adsense_head=adsense_head(),
+        sprite_svg=sprite_svg(("chevron",)),
+        vector_defs=vector_defs(),
+        home=home,
+        attrs=al(*U['brand_aria']),
+        dp_guides_pill=dp_guides_pill(),
+        dp_float_html=dp_float_html(switch_href, switch_lang, switch_aria),
+        attrs_2=al(*U['dp_crumb_aria']),
+        ui_dp_crumb_home=ui('dp_crumb_home'),
+        h1=page["h1"],
+        lead=page["lead"],
+        count_line=count_line,
+        asset_ver_3=asset_ver('assets/links/bricksub-logo.webp'),
+        site_name_2=site_name,
+        list_h=page["list_h"],
+        cards=cards,
+        empty_name=empty_name,
+        empty_desc=empty_desc,
+        apply_h=page["apply_h"],
+        links_lis="".join(H("LinksLi", step=step) for step in page["steps"]),
+        own=own,
+        apply_btn=page["apply_btn"],
+        copy_attr=copy_attr,
+        copy_btn=page["copy_btn"],
+        fields=fields,
+        send=form["send"],
+        close=form["close"],
+        ui_foot_brand=ui('foot_brand', y=today.year),
+        legal_footer=legal_footer(lang),
+        icp_footer=icp_footer(),
+        DP_FAV_JS=DP_FAV_JS,
+        form_js=form_js,
+        consent_js=consent_js(),
+    )
 
 
 def write_links_pages(today) -> int:
@@ -5547,7 +5316,7 @@ def write_links_pages(today) -> int:
     for lang, base in (("zh", ROOT), ("en", ROOT / "en")):
         out = base / "links" / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(compact_html(render_links_page(lang, today)), encoding="utf-8")
+        emit_tree(out, render_links_page(lang, today))
         count += 1
     return count
 
@@ -5558,7 +5327,7 @@ def write_links_pages(today) -> int:
 # 样式全部 .lb- 前缀、随页面内联，全站 style.min.css / detail.min.css 一个字不动。
 # 注意：<style> 里的内容会被英文页中文兜底扫描当成可见文字，所以这段 CSS 不能写中文注释。
 
-LB_CSS = """<style>
+LB_CSS = R("""<style>
 /* .dp .shell resets padding to 0, so use a higher-specificity selector for the top gap */
 .shell.lb-wrap{max-width:432px;margin:0 auto;padding-top:56px;padding-bottom:48px;text-align:center}
 .lb-logo{display:block;width:208px;height:auto;margin:0 auto 22px;transform:rotate(-2deg);filter:drop-shadow(0 6px 14px rgba(154,74,16,.14))}
@@ -5581,7 +5350,7 @@ a.lb-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
  .lb-lead{font-size:13px;margin-bottom:30px}
  .lb-btn{min-height:60px;font-size:15px;padding:15px 16px}
 }
-</style>"""
+</style>""")
 
 
 def lb_button(link: dict, lang: str, idx: int = 0) -> str:
@@ -5596,15 +5365,18 @@ def lb_button(link: dict, lang: str, idx: int = 0) -> str:
     note = str(link["note"][pick])
     icon_html = tg_logo_svg(f"lb-tg-g{idx}") if link.get("url") else icon("send")
     inner = (
-        f"{icon_html}<span class=\"lb-t\">{e(label)}</span>"
-        + (f'<span class="lb-note">{e(note)}</span>' if note else "")
+        H(
+            "LbButton",
+            icon_html=icon_html,
+            label=label,
+            lb_button_lb_note=H("LbButtonLbNote", note=note) if note else "",
+        )
     )
     if link.get("url"):
         return (
-            f'<a class="lb-btn" href="{e(str(link["url"]))}" target="_blank" rel="noopener noreferrer">'
-            f"{inner}</a>"
+            H("LbButtonLbBtn2", url=str(link["url"]), inner=inner)
         )
-    return f'<span class="lb-btn is-soon">{inner}</span>'
+    return H("LbButtonLbBtn", inner=inner)
 
 
 def render_linkbio_page(lang: str, today) -> str:
@@ -5639,101 +5411,48 @@ def render_linkbio_page(lang: str, today) -> str:
         indent=2,
     )
 
-    return f"""<!DOCTYPE html>
-<html lang="{"en" if is_en else "zh-CN"}" data-lang="{"en" if is_en else "zh"}" data-today="{today.isoformat()}" data-consent-required="{CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{security_meta()}
-<title>{e(page["title"])}</title>
-<meta name="description" content="{e(page["desc"])}">
-<meta name="author" content="{site_name}">
-<meta name="robots" content="index, follow">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{canon}">
-<link rel="alternate" hreflang="{HREFLANG_ZH}" href="{SITE_URL + legal_path("i", "zh")}">
-<link rel="alternate" hreflang="en" href="{SITE_URL + legal_path("i", "en")}">
-<link rel="alternate" hreflang="x-default" href="{SITE_URL + legal_path("i", "en")}">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{SITE_WEB_NAME}">
-<meta property="og:locale" content="{"en_US" if is_en else "zh_CN"}">
-<meta property="og:locale:alternate" content="{"zh_CN" if is_en else "en_US"}">
-<meta property="og:title" content="{e(page["title"])}">
-<meta property="og:description" content="{e(page["desc"])}">
-<meta property="og:url" content="{canon}">
-<meta property="og:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(page["title"])}">
-<meta name="twitter:description" content="{e(page["desc"])}">
-<meta name="twitter:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta name="twitter:image:alt" content="{e(page["title"])}">
-
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={asset_ver('assets/css/detail.min.css')}">
-{consent_css_link()}
-{LB_CSS}
-
-<script type="application/ld+json">
-{ld}
-</script>
-{adsense_head()}
-</head>
-<body class="dp">
-
-{sprite_svg(("send",))}
-{vector_defs()}
-
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="{home}" {al(*U['brand_aria'])}>
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">
-      {dp_guides_pill()}
-    </div>
-  </div>
-</header>
-{dp_float_html(switch_href, switch_lang, switch_aria)}
-
-<main id="top">
-  <div class="shell lb-wrap">
-    <img class="lb-logo" src="/assets/links/bricksub-logo.webp?v={asset_ver('assets/links/bricksub-logo.webp')}" alt="{e(page["logo_alt"])}"
-         width="208" decoding="async">
-    <h1 class="lb-name">{e(page["name"])}</h1>
-    <p class="lb-lead">{e(page["lead"])}</p>
-
-    <nav class="lb-links" {al(*U['nav_aria'])}>
-{buttons}
-    </nav>
-  </div>
-</main>
-
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{ui('foot_brand', y=today.year)}</span>
-    {legal_footer(lang)}
-    {icp_footer()}
-  </div>
-</footer>
-
-{consent_js()}
-</body>
-</html>
-"""
+    return H(
+        "LinkbioPage",
+        lang="en" if is_en else "zh-CN",
+        data_lang="en" if is_en else "zh",
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=CONSENT_REQUIRED,
+        security_meta=security_meta(),
+        title=page["title"],
+        desc=page["desc"],
+        site_name=site_name,
+        canon=canon,
+        HREFLANG_ZH=HREFLANG_ZH,
+        SITE_URL=SITE_URL + legal_path("i", "zh"),
+        SITE_URL_2=SITE_URL + legal_path("i", "en"),
+        SITE_WEB_NAME=SITE_WEB_NAME,
+        content="en_US" if is_en else "zh_CN",
+        content_2="zh_CN" if is_en else "en_US",
+        og_image=og_image,
+        OG_IMAGE_VER=OG_IMAGE_VER,
+        asset_ver=asset_ver('assets/css/style.min.css'),
+        asset_ver_2=asset_ver('assets/css/detail.min.css'),
+        consent_css_link=consent_css_link(),
+        LB_CSS=LB_CSS,
+        script=f"<script type=\"application/ld+json\">\n{ld}\n</script>",
+        adsense_head=adsense_head(),
+        sprite_svg=sprite_svg(("send",)),
+        vector_defs=vector_defs(),
+        home=home,
+        attrs=al(*U['brand_aria']),
+        dp_guides_pill=dp_guides_pill(),
+        dp_float_html=dp_float_html(switch_href, switch_lang, switch_aria),
+        asset_ver_3=asset_ver('assets/links/bricksub-logo.webp'),
+        logo_alt=page["logo_alt"],
+        name=page["name"],
+        lead=page["lead"],
+        attrs_2=al(*U['nav_aria']),
+        buttons=buttons,
+        ui_foot_brand=ui('foot_brand', y=today.year),
+        legal_footer=legal_footer(lang),
+        icp_footer=icp_footer(),
+        consent_js=consent_js(),
+    )
 
 
 def write_linkbio_pages(today) -> int:
@@ -5742,7 +5461,7 @@ def write_linkbio_pages(today) -> int:
     for lang, base in (("zh", ROOT), ("en", ROOT / "en")):
         out = base / "i" / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(compact_html(render_linkbio_page(lang, today)), encoding="utf-8")
+        emit_tree(out, render_linkbio_page(lang, today))
         count += 1
     return count
 
@@ -6154,7 +5873,7 @@ def write_deal_pages(deals: list[dict], en_map: dict, today, zh_only: list[dict]
             out = base / deal["id"] / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
             if lang == "en" and deal["id"] in _EN_HELD:
-                out.write_text(redirect_stub(deal_url(deal["id"], "zh"), "en"), encoding="utf-8")
+                emit_tree(out, redirect_stub(deal_url(deal["id"], "zh"), "en"), compact=False)
             else:
                 emit_page(out, finalize_model(render_deal_page(
                     deal, en, lang, today, en_map, related_zh if lang == "zh" else related_en, alternatives
@@ -6184,21 +5903,13 @@ def load_redirects() -> dict[str, str]:
 def redirect_stub(target: str, lang: str) -> str:
     is_en = lang == "en"
     text = "This page has moved:" if is_en else "本页已迁移至："
-    return f"""<!DOCTYPE html>
-<html lang="{'en' if is_en else 'zh-CN'}">
-<head>
-<meta charset="utf-8">
-{security_meta()}
-<title>{e(target)}</title>
-<meta name="robots" content="noindex, follow">
-<link rel="canonical" href="{e(target)}">
-<meta http-equiv="refresh" content="0; url={e(target)}">
-</head>
-<body>
-<p>{text} <a href="{e(target)}">{e(target)}</a></p>
-</body>
-</html>
-"""
+    return H(
+        "RedirectPage",
+        lang='en' if is_en else 'zh-CN',
+        security_meta=security_meta(),
+        target=target,
+        text=text,
+    )
 
 
 def write_redirect_stubs(live_ids: set[str], today) -> int:
@@ -6230,7 +5941,7 @@ def write_redirect_stubs(live_ids: set[str], today) -> int:
                 break
             out = base / old_id / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(redirect_stub(target, lang), encoding="utf-8")
+            emit_tree(out, redirect_stub(target, lang), compact=False)
             count += 1
     if errors:
         print("data/redirects.json 有问题，已停止构建：", file=sys.stderr)
@@ -6267,10 +5978,10 @@ def cn_badge(deal: dict, is_en: bool, sep: bool = True, bare: bool = False) -> s
     label = U["gd_cn"][1 if is_en else 0]
     if bare:
         # 首页卡片 row3：地区说明已下线，「大陆可用」单独靠右挂在官网/原文胶囊前，不带「·」
-        return f'<span class="cn-ok" title="{e(tip)}">{e(label)}</span>'
+        return H("CnBadgeCnOk2", tip=tip, label=label)
     if sep:
-        return f'<span class="sep">·</span><span class="cn-ok" title="{e(tip)}">{e(label)}</span>'
-    return f'<span class="cn-ok" title="{e(tip)}">· {e(label)}</span>'
+        return H("CnBadgeSep", tip=tip, label=label)
+    return H("CnBadgeCnOk", tip=tip, label=label)
 
 
 def cat_row(deal: dict, en: dict, lang: str, today, ended_label: bool = False) -> str:
@@ -6284,7 +5995,7 @@ def cat_row(deal: dict, en: dict, lang: str, today, ended_label: bool = False) -
     rtag, title = title_parts(raw)
     # 2026-12-13：同 card()——徽标由 title_region_code 生成，英文标题没有前缀也照出，不再看 rtag 是否存在。
     region_tag = title_region_code(deal) or rtag
-    tag = f'<i>{e(region_tag)}</i>' if region_tag else ""
+    tag = H("CatRowI", region_tag=region_tag) if region_tag else ""
     cost = deal.get("cost", "")
     cost_cls = COST_CLASS.get(cost, "cost-invite")
     cost_label = (COST_EN.get(cost, cost) if is_en else cost)
@@ -6298,23 +6009,29 @@ def cat_row(deal: dict, en: dict, lang: str, today, ended_label: bool = False) -
     hot = " hot" if end and 0 <= (end - today).days <= EXPIRING_DAYS else ""
     aff, _ = deal_affiliate(deal)
     # 推广标识（2026-12-08 接回渲染）：费用胶囊旁的小标，样式见 .aff-tag（「卡片第二行」那一处）
-    aff_tag = f'<span class="aff-tag">{e(U["aff_badge"][1 if is_en else 0])}</span>' if aff else ""
+    aff_tag = H("CatRowAffTag", aff_badge=U["aff_badge"][1 if is_en else 0]) if aff else ""
     # 2026-12-07 Jun：底行地区代码与标题前缀重复，改放「大陆可用」；没有就不写
     cn_html = cn_badge(deal, is_en, bare=True)
     if cn_html:
-        region_line = (f'<span class="cat-region has-cn">{cn_html}<span class="cr-t">{e(regions)}</span></span>')
+        region_line = (H("CatRowCatRegion2", cn_html=cn_html, regions=regions))
     else:
-        region_line = f'<span class="cat-region">{e(regions)}</span>'
+        region_line = H("CatRowCatRegion", regions=regions)
     return (
-        f'<li><a class="cat-card" href="/{e(deal_path(deal["id"], lang))}">'
-        f'<span class="cat-crow"><span class="ico-col cat-ico-col">{fav_html(deal, 26, en)}</span><span class="cat-cmain">'
-        f'<h3 class="cat-ct">{tag}{e(title)}</h3>'
-        f'<span class="cat-csub">'
-        f'<span class="tag {cost_cls}">{e(cost_label)}</span>{aff_tag}{caut_html(deal)}'
-        f'<span class="cat-cdl{hot}">{e(dl)}</span></span></span></span>'
-        f'<span class="cat-snip">{e(highlight)}</span>'
-        f'{region_line}'
-        f"</a></li>"
+        H(
+            "CatRowLi",
+            deal_path=deal_path(deal["id"], lang),
+            fav_html=fav_html(deal, 26, en),
+            tag=tag,
+            title=title,
+            cost_cls=cost_cls,
+            cost_label=cost_label,
+            aff_tag=aff_tag,
+            caut_html=caut_html(deal),
+            hot=hot,
+            dl=dl,
+            highlight=highlight,
+            region_line=region_line,
+        )
     )
 
 
@@ -6519,12 +6236,7 @@ def vote_bar(deal_id: str) -> str:
     up_aria = "这条优惠有用" if zh else "This deal is useful"
     down_aria = "这条优惠没用" if zh else "This deal is not useful"
     return (
-        f'<div class="vote-bar" data-vote="{e(deal_id)}">'
-        f'<button class="vb up" type="button" data-v="1" aria-pressed="false" aria-label="{up_aria}">'
-        '<span aria-hidden="true">👍</span><span class="vb-n" data-n="up"></span></button>'
-        f'<button class="vb down" type="button" data-v="-1" aria-pressed="false" aria-label="{down_aria}">'
-        '<span aria-hidden="true">👎</span><span class="vb-n" data-n="down"></span></button>'
-        "</div>"
+        H("VoteBarVoteBar", deal_id=deal_id, up_aria=up_aria, down_aria=down_aria)
     )
 
 
@@ -7426,9 +7138,9 @@ def text_ad_card(ad: dict, is_en: bool, cls: str) -> str:
     label = "Ad" if is_en else "广告"
     d = f'<span class="gd-ix-x">{e(desc)}</span>' if desc else ""
     return (
-        f'<a class="{cls}" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener">'
+        R(f'<a class="{cls}" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener">'
         f'<span class="gd-ix-top"><span class="gd-ix-topic">{label}</span></span>'
-        f'<span class="gd-ix-t">{e(title)}</span>{d}</a>'
+        f'<span class="gd-ix-t">{e(title)}</span>{d}</a>')
     )
 
 
@@ -7437,8 +7149,8 @@ def detail_ads_html(cat: str, lang: str) -> str:
     parts = []
     for ad in DETAIL_ADS.get(cat, []):
         if ad.get("google"):
-            return (f'<aside class="dp-sp ga-slot" aria-label="{"Ads" if is_en else "广告"}">'
-                    f'{ga_unit(ad, is_en)}</aside>')
+            return (R(f'<aside class="dp-sp ga-slot" aria-label="{"Ads" if is_en else "广告"}">'
+                    f'{ga_unit(ad, is_en)}</aside>'))
         title = ad["title"][1] if is_en else ad["title"][0]
         if not title:
             continue
@@ -7447,7 +7159,7 @@ def detail_ads_html(cat: str, lang: str) -> str:
         break  # 只放一张（2026-12-08 批准）
     if not parts:
         return ""
-    return f'<aside class="dp-sp" aria-label="{"Ads" if is_en else "广告"}">{"".join(parts)}</aside>'
+    return R(f'<aside class="dp-sp" aria-label="{"Ads" if is_en else "广告"}">{"".join(parts)}</aside>')
 
 
 GUIDE_PAGE_ADS = _load_simple_ads("guide-page-ads", ("ai", "crypto", "bank", "cloud", "esim", "software"))
@@ -7458,8 +7170,8 @@ def guide_page_ads_html(cat: str, lang: str) -> str:
     parts = []
     for ad in GUIDE_PAGE_ADS.get(cat, []):
         if ad.get("google"):
-            return (f'<aside class="gd-sp-box ga-slot" aria-label="{"Ads" if is_en else "广告"}">'
-                    f'{ga_unit(ad, is_en)}</aside>')
+            return (R(f'<aside class="gd-sp-box ga-slot" aria-label="{"Ads" if is_en else "广告"}">'
+                    f'{ga_unit(ad, is_en)}</aside>'))
         title = ad["title"][1] if is_en else ad["title"][0]
         if not title:
             continue
@@ -7468,7 +7180,7 @@ def guide_page_ads_html(cat: str, lang: str) -> str:
         break  # 只放一张（2026-12-08 批准）
     if not parts:
         return ""
-    return f'<aside class="gd-sp-box" aria-label="{"Ads" if is_en else "广告"}">{"".join(parts)}</aside>'
+    return R(f'<aside class="gd-sp-box" aria-label="{"Ads" if is_en else "广告"}">{"".join(parts)}</aside>')
 
 
 def gi_cards_with_ads(cards: list[str], lang: str, page: int) -> list[str]:
@@ -7490,7 +7202,7 @@ def gi_ads_tpl(lang: str) -> str:
     items = guide_ad_items(lang)
     if not items:
         return ""
-    return '<template id="gi-ads">' + "".join(it["html"] for it in items) + "</template>"
+    return R('<template id="gi-ads">' + "".join(it["html"] for it in items) + "</template>")
 
 
 def guide_ad_items(lang: str) -> list[dict]:
@@ -7500,27 +7212,27 @@ def guide_ad_items(lang: str) -> list[dict]:
     for ad in GUIDE_ADS:
         if ad.get("google"):
             out.append({"pos": ad["pos"], "cat": ad["cat"],
-                        "html": f'<li class="gd-sp ga-slot" data-sp-pos="{ad["pos"]}" data-k="{e(ad["cat"])}">'
-                                f'{ga_unit(ad, is_en)}</li>'})
+                        "html": R(f'<li class="gd-sp ga-slot" data-sp-pos="{ad["pos"]}" data-k="{e(ad["cat"])}">'
+                                  f'{ga_unit(ad, is_en)}</li>')})
             continue
         title = ad["title"][1] if is_en else ad["title"][0]
         if not title:
             continue
         inner = ad_banner_link(ad, is_en) if ad.get("banner") else text_ad_card(ad, is_en, "gd-ix-card")
         out.append({"pos": ad["pos"], "cat": ad["cat"],
-                    "html": f'<li class="gd-sp" data-sp-pos="{ad["pos"]}" data-k="{e(ad["cat"])}">{inner}</li>'})
+                    "html": R(f'<li class="gd-sp" data-sp-pos="{ad["pos"]}" data-k="{e(ad["cat"])}">{inner}</li>')})
     return out
 
 
 def cat_ad_row(ad: dict, lang: str) -> str:
     is_en = lang == "en"
     if ad.get("google"):
-        return f'<li class="cat-sp ga-slot">{ga_unit(ad, is_en)}</li>'
+        return R(f'<li class="cat-sp ga-slot">{ga_unit(ad, is_en)}</li>')
     title = ad["title"][1] if is_en else ad["title"][0]
     if not title:
         return ""
     if ad.get("banner"):
-        return f'<li class="cat-sp is-ban">{ad_banner_link(ad, is_en)}</li>'
+        return R(f'<li class="cat-sp is-ban">{ad_banner_link(ad, is_en)}</li>')
     desc = ad["desc"][1] if is_en else ad["desc"][0]
     label = "Ad" if is_en else "广告"
     img = ad["image"]
@@ -7530,11 +7242,11 @@ def cat_ad_row(ad: dict, lang: str) -> str:
            if img else f'<span class="fav-fallback" aria-hidden="true">{e(title[:1].upper())}</span>')
     snip = f'<span class="cat-snip">{e(desc)}</span>' if desc else ""
     return (
-        f'<li class="cat-sp"><a class="cat-card" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener">'
+        R(f'<li class="cat-sp"><a class="cat-card" href="{e(ad["url"])}" target="_blank" rel="sponsored noopener">'
         f'<span class="cat-crow"><span class="ico-col cat-ico-col">{ico}</span><span class="cat-cmain">'
         f'<h3 class="cat-ct">{e(title)}</h3>'
         f'<span class="cat-csub"><span class="aff-tag">{label}</span></span></span></span>'
-        f'{snip}</a></li>'
+        f'{snip}</a></li>')
     )
 
 
@@ -7688,19 +7400,25 @@ def cat_guide_card(lang: str, slug: str) -> str:
         title = card["title"][1] if is_en else card["title"][0]
         desc = card["desc"][1] if is_en else card["desc"][0]
         html.append(
-            f'<a class="cat-guide" href="/{e(guide_path(str(guide["slug"]), lang))}">'
-            f'<span class="cat-guide-i">{icon(str(card["icon"]), "cat-guide-ico")}</span>'
-            f'<span class="cat-guide-body">'
-            f'<span class="cat-guide-k">{e(kicker)}</span>'
-            f'<strong class="cat-guide-t">{e(title)}</strong>'
-            f'<span class="cat-guide-d">{e(desc)}</span></span>'
-            f'{icon("chevron", "cat-guide-arr")}</a>'
+            H(
+                "CatGuideCardCatGuide",
+                guide_path=guide_path(str(guide["slug"]), lang),
+                icon=icon(str(card["icon"]), "cat-guide-ico"),
+                kicker=kicker,
+                title=title,
+                desc=desc,
+                icon_2=icon("chevron", "cat-guide-arr"),
+            )
         )
     if len(shown) > CAT_GUIDE_MAX:
         # 2026-12-08 Jun：分类页最多挂 CAT_GUIDE_MAX 篇（按「分类页文章」顺序），其余走「全部指南」
         html.append(
-            f'<p class="cat-arch"><span>{"More guides in this category" if is_en else "本分类还有更多指南"}</span>'
-            f'<a href="/{"en/" if is_en else ""}guides/">{"All guides" if is_en else "全部指南"}</a></p>'
+            H(
+                "CatGuideCardCatArch",
+                value="More guides in this category" if is_en else "本分类还有更多指南",
+                href="en/" if is_en else "",
+                value_2="All guides" if is_en else "全部指南",
+            )
         )
     return "".join(html)
 
@@ -7988,14 +7706,17 @@ def deal_guide_cards(deal_id: str, lang: str, deal: dict | None = None, today=No
         title = card["title"][1] if is_en else card["title"][0]
         # 2026-12-05 用户：关联挂件（本条所属指南）比普通推荐高亮，统一用 .gd-link-card.is-key。
         cards.append(
-            f'<li><a class="gd-link-card is-key" href="/{e(guide_path(str(guide["slug"]), lang))}">'
-            f'<span class="gd-link-b"><span class="gd-link-k">{e(kicker)}</span>'
-            f'<span class="gd-link-t">{e(title)}</span></span>'
-            f'{icon("chevron", "gd-link-i")}</a></li>'
+            H(
+                "DealGuideCardsLi",
+                guide_path=guide_path(str(guide["slug"]), lang),
+                kicker=kicker,
+                title=title,
+                icon=icon("chevron", "gd-link-i"),
+            )
         )
     if not cards:
         return ""
-    return f'<ul class="dp-guides gd-links gd-cards">{"".join(cards)}</ul>'
+    return H("DealGuideCardsDpGuides", cards="".join(cards))
 
 
 # 分类页英文标题里的月份（{my} 占位）：按构建当天的北京时间生成，不写死月份。
@@ -8060,7 +7781,7 @@ def render_category_page(
 
     rows = "".join(cat_row(d, en_map.get(d["id"], {}), lang, today) for d in cat_deals)
     if not rows:
-        rows = f'<li class="cat-empty">{ui("cat_empty")}</li>'
+        rows = H("CategoryCatEmpty", ui_cat_empty=ui("cat_empty"))
 
     # H2 子主题分区（2026-12-01）：整块列表按 CAT_SECTIONS 拆开，每节一个 <h2> + 一句导语 +
     # 原来的 ul.cat-list。卡片标记与样式一字未改（还是 a.cat-card），只是多了上层锚点，
@@ -8079,11 +7800,14 @@ def render_category_page(
         sec_rows = cat_rows_with_ads(
             [cat_row(d, en_map.get(d["id"], {}), lang, today) for d in sec_deals], slug, key, lang)
         sections_html.append(
-            f'<section class="cat-sec" id="sec-{e(key)}">'
-            f'<h2 class="cat-h2">{e(sec["h2"][pick])}'
-            f'<span class="cat-h2-n">{len(sec_deals)}</span></h2>'
-            f'<p class="cat-h2-lead">{e(sec["lead"][pick])}</p>'
-            f'<ul class="cat-list">{sec_rows}</ul></section>'
+            H(
+                "CategoryCatSec2",
+                key=key,
+                h2=sec["h2"][pick],
+                len=len(sec_deals),
+                lead=sec["lead"][pick],
+                sec_rows=sec_rows,
+            )
         )
     # 小节快捷跳转条：分类页有 ≥2 个 H2 小节时才出现（手机 138 条一屏滑不动）。
     # 只做锚点跳转，不改变条目归属；计数来自同一份 split 结果，和 H2 上的数字一致。
@@ -8102,19 +7826,18 @@ def render_category_page(
             cls = "cat-jump-a is-on" if idx == 0 else "cat-jump-a"
             n_aria = f" {len(sec_deals)}" if sec_deals else ""
             jump_lis += (
-                f'<li><a class="{cls}" href="#sec-{e(skey)}" data-sec="sec-{e(skey)}" '
-                f'aria-label="{e(sec_title)}{n_aria}">'
-                f'<span class="cat-jump-t">{lbl_html}</span></a></li>'
+                H("CategoryLi2", cls=cls, skey=skey, sec_title=sec_title, n_aria=n_aria, lbl_html=lbl_html)
             )
         jump_html = (
-            f'<nav class="cat-jump" aria-label="{e("快速跳转" if not is_en else "Jump to section")}">'
-            f'<ul>{jump_lis}</ul>'
-            f'<button class="cat-jump-more" type="button" '
-            f'aria-label="{e("向右看更多小节" if not is_en else "More sections")}">'
-            f'<span aria-hidden="true">•••</span></button></nav>'
+            H(
+                "CategoryCatJump",
+                aria_label="快速跳转" if not is_en else "Jump to section",
+                jump_lis=jump_lis,
+                aria_label_2="向右看更多小节" if not is_en else "More sections",
+            )
         )
     if not sections_html:
-        sections_html.append(f'<ul class="cat-list">{rows}</ul>')
+        sections_html.append(H("CategoryCatList", rows=rows))
 
     # 底部 FAQ：每个分类 4 条专属长尾问答，同时输出 FAQPage 结构化数据（同一段 JSON-LD
     # 里并列一组节点，CollectionPage/ItemList 仍各自合法，check_schema.py 照旧通过）。
@@ -8123,9 +7846,9 @@ def render_category_page(
     faqs = CAT_FAQ.get(slug) or []
     if faqs:
         dt_dd = "".join(
-            f'<dt>{e(item["q"][pick])}</dt><dd>{e(item["a"][pick])}</dd>' for item in faqs
+            H("CategoryDt", q=item["q"][pick], a=item["a"][pick]) for item in faqs
         )
-        faq_html = f'<section class="cat-faq"><h2>{ui("cat_faq_h2")}</h2><dl>{dt_dd}</dl></section>'
+        faq_html = H("CategoryCatFaq", ui_cat_faq_h2=ui("cat_faq_h2"), dt_dd=dt_dd)
         faq_nodes.append(
             {
                 "@context": "https://schema.org",
@@ -8158,14 +7881,20 @@ def render_category_page(
             raw_t = (en_map.get(d["id"], {}).get("title") or d.get("title", "")) if is_en else d.get("title", "")
             _, t_text = title_parts(raw_t)
             latest_lis.append(
-                f'<li><a href="/{e(deal_path(d["id"], lang))}">'
-                f'<span class="cl-t">{e(t_text)}</span>'
-                f'<span class="cl-d">{e(added_day(d, today))}</span></a></li>'
+                H(
+                    "CategoryLi",
+                    deal_path=deal_path(d["id"], lang),
+                    t_text=t_text,
+                    added_day=added_day(d, today),
+                )
             )
         latest_html = (
-            f'<section class="cat-latest"><h2>{ui("cat_latest_h2")}</h2>'
-            f'<p class="cat-h2-lead">{ui("cat_latest_note")}</p>'
-            f'<ul class="cat-latest-list">{"".join(latest_lis)}</ul></section>'
+            H(
+                "CategoryCatLatest",
+                ui_cat_latest_h2=ui("cat_latest_h2"),
+                ui_cat_latest_note=ui("cat_latest_note"),
+                latest_lis="".join(latest_lis),
+            )
         )
 
     # 其他分类的横向切换条（不包含当前分类），图标与首页分区一致；
@@ -8178,16 +7907,24 @@ def render_category_page(
             continue
         label = CAT_EN.get(other_slug, (other_meta["label"], ""))[0] if is_en else other_meta["label"]
         chips.append(
-            f'<a class="cat-chip" href="/{e(cat_path(other_slug, lang))}">'
-            f'{icon(CAT_ICON.get(other_slug, "software"), "cat-chip-i")}<span>{e(label)}</span></a>'
+            H(
+                "CategoryCatChip",
+                cat_path=cat_path(other_slug, lang),
+                icon=icon(CAT_ICON.get(other_slug, "software"), "cat-chip-i"),
+                label=label,
+            )
         )
 
     archive_line = ""
     if expired_n:
         archive_line = (
-            f'<p class="cat-arch">{icon("archive", "cat-arch-i")}'
-            f'<span>{ui("cat_archive_note", n=expired_n)}</span>'
-            f'<a href="/{e(archive_path(lang))}">{ui("cat_archive_link")}</a></p>'
+            H(
+                "CategoryCatArch",
+                icon=icon("archive", "cat-arch-i"),
+                ui_cat_archive_note=ui("cat_archive_note", n=expired_n),
+                archive_path=archive_path(lang),
+                ui_cat_archive_link=ui("cat_archive_link"),
+            )
         )
 
     # 底部「更多...」小节（2026-12-01 Jun 定稿）：每个分类页都有，就算一条未归类条目都没有
@@ -8196,28 +7933,32 @@ def render_category_page(
     # H2 不带计数徽标（「0」很难看，也会让读屏把它当成一个空小节）。
     if more_sec is not None:
         mk = str(more_sec["key"])
-        more_head_n = f'<span class="cat-h2-n">{len(more_deals)}</span>' if more_deals else ""
+        more_head_n = H("CategoryCatH2N", len=len(more_deals)) if more_deals else ""
         more_body = ""
         if more_deals:
             more_rows = cat_rows_with_ads(
                 [cat_row(d, en_map.get(d["id"], {}), lang, today) for d in more_deals], slug, mk, lang)
             more_body = (
-                f'<p class="cat-h2-lead">{e(more_sec["lead"][pick])}</p>'
-                f'<ul class="cat-list">{more_rows}</ul>'
+                H("CategoryCatH2Lead", lead=more_sec["lead"][pick], more_rows=more_rows)
             )
         tail_html = (
-            f'<section class="cat-sec cat-sec-more" id="sec-{e(mk)}">'
-            f'<h2 class="cat-h2">{e(more_sec["h2"][pick])}{more_head_n}</h2>'
-            f'{cat_guide_card(lang, slug)}'
-            f'{more_body}{archive_line}'
-            f'<p class="cat-lead cat-lead-foot">{e(lead)}</p>'
-            f'{faq_html}{latest_html}</section>'
+            H(
+                "CategoryCatSec",
+                mk=mk,
+                h2=more_sec["h2"][pick],
+                more_head_n=more_head_n,
+                cat_guide_card=cat_guide_card(lang, slug),
+                more_body=more_body,
+                archive_line=archive_line,
+                lead=lead,
+                faq_html=faq_html,
+                latest_html=latest_html,
+            )
         )
     else:
         # 没定义 "more" 的分类（目前 6 个都有，留作兼容）：底部三块照旧平铺
         tail_html = (
-            f'{archive_line}<p class="cat-lead cat-lead-foot">{e(lead)}</p>'
-            f'{faq_html}{latest_html}'
+            H("Category", archive_line=archive_line, lead=lead, faq_html=faq_html, latest_html=latest_html)
         )
 
     items = []
@@ -8274,7 +8015,10 @@ def render_category_page(
     # 吸顶胶囊条的滚动同步只活在这一类页面（app.min.js 不上分类页），单独一个 ~1KB 的小脚本，
     # 没胶囊就不加载，首页与详情页一字节都不多背。
     jump_js = (
-        f'<script src="/assets/js/jump.min.js?v={asset_ver("assets/js/jump.min.js")}" defer></script>'
+        H(
+            "CategoryScript",
+            script=f"<script src=\"/assets/js/jump.min.js?v={asset_ver("assets/js/jump.min.js")}\" defer></script>",
+        )
         if jump_html
         else ""
     )
@@ -8308,12 +8052,12 @@ def render_category_page(
         'adsense_head': format(adsense_head()),
         'sprite_svg': format(sprite_svg(CAT_PAGE_ICONS)),
         'href_home': _av(format(home)),
-        'brand_attrs': _attrs(format(al(*U['brand_aria']))),
+        'brand_attrs': _attrs(al(*U['brand_aria'])),
         'top_tg_html': format(top_tg_html()),
         'cs_btn': format(cs_btn),
         'dp_guides_pill': format(dp_guides_pill()),
         'float_html': format(dp_float_html(switch_href, switch_lang, switch_aria)),
-        'crumb_attrs': _attrs(format(al(*U['dp_crumb_aria']))),
+        'crumb_attrs': _attrs(al(*U['dp_crumb_aria'])),
         'ui_dp_crumb_home': format(ui('dp_crumb_home')),
         'cat_short': format(e(cat_short)),
         'icon_cat_icon': format(icon(cat_icon)),
@@ -8399,8 +8143,13 @@ def top_tg_html() -> str:
     """
     href = "/en/i/" if CUR_LANG == "en" else "/i/"
     return (
-        f'<a class="top-tg" href="{href}" '
-        f'{al(*U["community_icon_aria"])} {tt(*U["community_icon_aria"])}>{community_icon_svg()}</a>'
+        H(
+            "TopTgTopTg",
+            href=href,
+            attrs=al(*U["community_icon_aria"]),
+            attrs_2=tt(*U["community_icon_aria"]),
+            community_icon_svg=community_icon_svg(),
+        )
     )
 
 
@@ -8415,20 +8164,20 @@ def top_home_html(lang: str) -> str:
     href = "/en/" if lang == "en" else "/"
     label = "Home" if lang == "en" else "首页"
     return (
-        f'<a class="top-guides" href="{href}" {al("回首页", "Back to home")} {tt("回首页", "Back to home")}>'
-        '<svg class="top-guides-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" '
-        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-        '<path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.8 9v10.7h12.4V9"/><path d="M10 19.7v-5.4h4v5.4"/></svg>'
-        f'<span class="top-guides-t">{e(label)}</span><span class="top-guides-s">{e(label)}</span></a>'
+        H(
+            "TopHomeTopGuides",
+            href=href,
+            attrs=al("回首页", "Back to home"),
+            attrs_2=tt("回首页", "Back to home"),
+            label=label,
+        )
     )
 
 
 def top_search_btn(btn_id: str, aria: str, text: str) -> str:
     """顶栏搜索圆钮：标记与首页 .search-btn 同一套（放大镜 + 文案 + ⌘K），在 .top-right 里只显示放大镜。"""
     return (
-        f'<button class="search-btn top-search" id="{btn_id}" type="button" aria-haspopup="dialog" '
-        f'aria-label="{e(aria)}"><span class="sb-q">{icon("search")}<span class="sb-text">{e(text)}</span></span>'
-        f'<kbd>⌘K</kbd></button>'
+        H("TopSearchBtnSearchBtn", btn_id=btn_id, aria=aria, icon=icon("search"), text=text)
     )
 
 
@@ -8440,40 +8189,15 @@ def cat_search_parts(lang: str) -> tuple[str, str]:
     """
     btn = top_search_btn("open-search", ui("search_open_aria"), ui("search_open"))
     title = ui("search_field_aria")
-    modal = f"""<div class="modal cs-modal" id="search-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="{e(title)}">
-  <div class="modal-bg" data-close></div>
-  <div class="sheet cs-sheet">
-    <div class="sheet-top"><h2>{e(title)}</h2><button class="sheet-close" type="button" data-close aria-label="{e(ui('close'))}">✕</button></div>
-    <div class="input-wrap">{icon('search')}<input id="q" type="search" placeholder="{e(ui('search_ph'))}" aria-label="{e(title)}" autocomplete="off" spellcheck="false"></div>
-    <ul class="cat-list cs-res" id="cs-res"></ul>
-    <p class="cs-empty" id="cs-empty" hidden>{e(ui('mod_empty'))}</p>
-  </div>
-</div>
-<script>
-(function(){{
-  var m=document.getElementById('search-modal'),q=document.getElementById('q'),res=document.getElementById('cs-res'),
-      emp=document.getElementById('cs-empty'),last=null,seen={{}},items=[];
-  [].forEach.call(document.querySelectorAll('main .cat-list > li'),function(li){{
-    var a=li.querySelector('a'),h=a&&a.getAttribute('href');if(!h||seen[h])return;seen[h]=1;
-    items.push({{li:li,t:li.textContent.toLowerCase()}});
-  }});
-  function draw(){{
-    var ws=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),n=0;res.innerHTML='';
-    if(!ws.length){{emp.hidden=true;return;}}
-    items.forEach(function(x){{if(ws.every(function(w){{return x.t.indexOf(w)>=0;}})){{res.appendChild(x.li.cloneNode(true));n++;}}}});
-    emp.hidden=n>0;
-  }}
-  function open(){{last=document.activeElement;m.classList.add('on');m.setAttribute('aria-hidden','false');setTimeout(function(){{q.focus();}},30);}}
-  function close(){{m.classList.remove('on');m.setAttribute('aria-hidden','true');if(last)last.focus();}}
-  document.getElementById('open-search').addEventListener('click',open);
-  m.addEventListener('click',function(ev){{if(ev.target.closest('[data-close]'))close();}});
-  q.addEventListener('input',draw);
-  document.addEventListener('keydown',function(ev){{
-    if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){{ev.preventDefault();m.classList.contains('on')?close():open();}}
-    else if(ev.key==='Escape'&&m.classList.contains('on'))close();
-  }});
-}})();
-</script>"""
+    modal = H(
+        "CatSearchPartsModal",
+        title=title,
+        ui_close=ui('close'),
+        icon=icon('search'),
+        ui_search_ph=ui('search_ph'),
+        ui_mod_empty=ui('mod_empty'),
+        script="<script>\n(function(){\n  var m=document.getElementById('search-modal'),q=document.getElementById('q'),res=document.getElementById('cs-res'),\n      emp=document.getElementById('cs-empty'),last=null,seen={},items=[];\n  [].forEach.call(document.querySelectorAll('main .cat-list > li'),function(li){\n    var a=li.querySelector('a'),h=a&&a.getAttribute('href');if(!h||seen[h])return;seen[h]=1;\n    items.push({li:li,t:li.textContent.toLowerCase()});\n  });\n  function draw(){\n    var ws=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),n=0;res.innerHTML='';\n    if(!ws.length){emp.hidden=true;return;}\n    items.forEach(function(x){if(ws.every(function(w){return x.t.indexOf(w)>=0;})){res.appendChild(x.li.cloneNode(true));n++;}});\n    emp.hidden=n>0;\n  }\n  function open(){last=document.activeElement;m.classList.add('on');m.setAttribute('aria-hidden','false');setTimeout(function(){q.focus();},30);}\n  function close(){m.classList.remove('on');m.setAttribute('aria-hidden','true');if(last)last.focus();}\n  document.getElementById('open-search').addEventListener('click',open);\n  m.addEventListener('click',function(ev){if(ev.target.closest('[data-close]'))close();});\n  q.addEventListener('input',draw);\n  document.addEventListener('keydown',function(ev){\n    if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();m.classList.contains('on')?close():open();}\n    else if(ev.key==='Escape'&&m.classList.contains('on'))close();\n  });\n})();\n</script>",
+    )
     return btn, modal
 
 
@@ -8485,73 +8209,28 @@ def guide_find_parts(lang: str) -> tuple[str, str]:
     ph = "Find in this guide" if is_en else "在本文中查找"
     prev_l, next_l, close_l = ("Previous", "Next", "Close") if is_en else ("上一个", "下一个", "关闭")
     btn = top_search_btn("gf-open", ph, ph)
-    bar = f"""<div class="gf-bar" id="gf-bar" role="search" hidden>
-  <div class="shell gf-in">
-    <div class="input-wrap">{icon('search')}<input id="gf-q" type="search" placeholder="{e(ph)}" aria-label="{e(ph)}" autocomplete="off" spellcheck="false" enterkeyhint="next"></div>
-    <span class="gf-n" id="gf-n" aria-live="polite">0/0</span>
-    <button class="gf-b" type="button" id="gf-prev" aria-label="{e(prev_l)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
-    <button class="gf-b" type="button" id="gf-next" aria-label="{e(next_l)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button class="gf-b gf-x" type="button" id="gf-close" aria-label="{e(close_l)}">✕</button>
-  </div>
-</div>
-<script>
-(function(){{
-  var bar=document.getElementById('gf-bar'),q=document.getElementById('gf-q'),out=document.getElementById('gf-n'),
-      root=document.querySelector('main'),hits=[],cur=-1,tm=null;
-  function clear(){{
-    hits.forEach(function(m){{var p=m.parentNode;if(!p)return;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();}});
-    hits=[];cur=-1;out.textContent='0/0';
-  }}
-  function run(){{
-    clear();var w=q.value.trim().toLowerCase();if(!w)return;
-    var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{{acceptNode:function(n){{
-      var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT)$/.test(p.nodeName))return 2;
-      return n.nodeValue.toLowerCase().indexOf(w)<0?2:1;}}}}),ns=[],n;
-    while((n=tw.nextNode()))ns.push(n);
-    ns.forEach(function(node){{
-      var t=node.nodeValue,lt=t.toLowerCase(),i=0,j,f=document.createDocumentFragment();
-      while((j=lt.indexOf(w,i))>=0){{
-        if(j>i)f.appendChild(document.createTextNode(t.slice(i,j)));
-        var m=document.createElement('mark');m.className='gf-hit';m.textContent=t.slice(j,j+w.length);f.appendChild(m);hits.push(m);i=j+w.length;
-      }}
-      if(i<t.length)f.appendChild(document.createTextNode(t.slice(i)));
-      node.parentNode.replaceChild(f,node);
-    }});
-    if(hits.length)go(0);else out.textContent='0/0';
-  }}
-  function go(k){{
-    if(!hits.length)return;
-    if(cur>=0&&hits[cur])hits[cur].classList.remove('is-cur');
-    cur=(k+hits.length)%hits.length;var m=hits[cur];m.classList.add('is-cur');
-    for(var d=m.parentNode;d&&d!==root;d=d.parentNode)if(d.nodeName==='DETAILS')d.open=true;
-    out.textContent=(cur+1)+'/'+hits.length;
-    m.scrollIntoView({{block:'center',behavior:'smooth'}});
-  }}
-  function open(){{bar.hidden=false;document.body.classList.add('gf-on');setTimeout(function(){{q.focus();q.select();}},30);}}
-  function close(){{clear();q.value='';bar.hidden=true;document.body.classList.remove('gf-on');}}
-  document.getElementById('gf-open').addEventListener('click',function(){{bar.hidden?open():close();}});
-  document.getElementById('gf-close').addEventListener('click',close);
-  document.getElementById('gf-prev').addEventListener('click',function(){{go(cur-1);}});
-  document.getElementById('gf-next').addEventListener('click',function(){{go(cur+1);}});
-  q.addEventListener('input',function(){{clearTimeout(tm);tm=setTimeout(run,180);}});
-  q.addEventListener('keydown',function(ev){{
-    if(ev.key==='Enter'){{ev.preventDefault();if(cur<0)run();else go(ev.shiftKey?cur-1:cur+1);}}
-    else if(ev.key==='Escape'){{close();}}
-  }});
-  document.addEventListener('keydown',function(ev){{
-    if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='f'&&bar.hidden){{ev.preventDefault();open();}}
-    else if(ev.key==='Escape'&&!bar.hidden)close();
-  }});
-}})();
-</script>"""
+    bar = H(
+        "GuideFindPartsGfBar",
+        icon=icon('search'),
+        ph=ph,
+        prev_l=prev_l,
+        next_l=next_l,
+        close_l=close_l,
+        script="<script>\n(function(){\n  var bar=document.getElementById('gf-bar'),q=document.getElementById('gf-q'),out=document.getElementById('gf-n'),\n      root=document.querySelector('main'),hits=[],cur=-1,tm=null;\n  function clear(){\n    hits.forEach(function(m){var p=m.parentNode;if(!p)return;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});\n    hits=[];cur=-1;out.textContent='0/0';\n  }\n  function run(){\n    clear();var w=q.value.trim().toLowerCase();if(!w)return;\n    var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){\n      var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT)$/.test(p.nodeName))return 2;\n      return n.nodeValue.toLowerCase().indexOf(w)<0?2:1;}}),ns=[],n;\n    while((n=tw.nextNode()))ns.push(n);\n    ns.forEach(function(node){\n      var t=node.nodeValue,lt=t.toLowerCase(),i=0,j,f=document.createDocumentFragment();\n      while((j=lt.indexOf(w,i))>=0){\n        if(j>i)f.appendChild(document.createTextNode(t.slice(i,j)));\n        var m=document.createElement('mark');m.className='gf-hit';m.textContent=t.slice(j,j+w.length);f.appendChild(m);hits.push(m);i=j+w.length;\n      }\n      if(i<t.length)f.appendChild(document.createTextNode(t.slice(i)));\n      node.parentNode.replaceChild(f,node);\n    });\n    if(hits.length)go(0);else out.textContent='0/0';\n  }\n  function go(k){\n    if(!hits.length)return;\n    if(cur>=0&&hits[cur])hits[cur].classList.remove('is-cur');\n    cur=(k+hits.length)%hits.length;var m=hits[cur];m.classList.add('is-cur');\n    for(var d=m.parentNode;d&&d!==root;d=d.parentNode)if(d.nodeName==='DETAILS')d.open=true;\n    out.textContent=(cur+1)+'/'+hits.length;\n    m.scrollIntoView({block:'center',behavior:'smooth'});\n  }\n  function open(){bar.hidden=false;document.body.classList.add('gf-on');setTimeout(function(){q.focus();q.select();},30);}\n  function close(){clear();q.value='';bar.hidden=true;document.body.classList.remove('gf-on');}\n  document.getElementById('gf-open').addEventListener('click',function(){bar.hidden?open():close();});\n  document.getElementById('gf-close').addEventListener('click',close);\n  document.getElementById('gf-prev').addEventListener('click',function(){go(cur-1);});\n  document.getElementById('gf-next').addEventListener('click',function(){go(cur+1);});\n  q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(run,180);});\n  q.addEventListener('keydown',function(ev){\n    if(ev.key==='Enter'){ev.preventDefault();if(cur<0)run();else go(ev.shiftKey?cur-1:cur+1);}\n    else if(ev.key==='Escape'){close();}\n  });\n  document.addEventListener('keydown',function(ev){\n    if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='f'&&bar.hidden){ev.preventDefault();open();}\n    else if(ev.key==='Escape'&&!bar.hidden)close();\n  });\n})();\n</script>",
+    )
     return btn, bar
 
 
 def dp_float_html(switch_href: str, switch_lang: str, switch_aria: str) -> str:
     return (
-        f'<a class="lang-switch dp-lang" id="lang-switch" href="{switch_href}" hreflang="{switch_lang}" '
-        f'{al(switch_aria, switch_aria)}><span lang="{switch_lang}">{ui("dp_switch")}</span></a>'
-        + totop_html()
+        H(
+            "DpFloatLangSwitch",
+            switch_href=switch_href,
+            switch_lang=switch_lang,
+            attrs=al(switch_aria, switch_aria),
+            ui_dp_switch=ui("dp_switch"),
+            totop_html=totop_html(),
+        )
     )
 
 
@@ -8563,11 +8242,12 @@ def totop_html() -> str:
     （原来两者共用一个滚动控制器，现在解耦，火箭不看滚动方向、不随语言圆钮变）。
     """
     return (
-        f'<a class="to-top" href="#top" {al("回到顶部", "Back to top")}>{icon("rocket")}</a>'
-        "<script>!function(){var t=document.querySelectorAll('.to-top');"
-        "var f=function(){var c=scrollY;"
-        "t.forEach(function(x){x.classList.toggle('is-on',c>innerHeight*.8)})};"
-        "addEventListener('scroll',f,{passive:true});f()}()</script>"
+        H(
+            "TotopToTop",
+            attrs=al("回到顶部", "Back to top"),
+            icon=icon("rocket"),
+            script="<script>!function(){var t=document.querySelectorAll('.to-top');var f=function(){var c=scrollY;t.forEach(function(x){x.classList.toggle('is-on',c>innerHeight*.8)})};addEventListener('scroll',f,{passive:true});f()}()</script>",
+        )
     )
 
 
@@ -8613,9 +8293,9 @@ def _gd_strong(text: str) -> str:
         label = _gd_bold(m.group(1))
         href = m.group(2)
         if _GD_HREF_SITE.match(href):
-            out.append(f'<a href="{e(href)}">{label}</a>')
+            out.append(H("GdStrongA2", href=href, label=label))
         elif _GD_HREF_WEB.match(href):
-            out.append(f'<a href="{e(href)}" target="_blank" rel="noopener noreferrer">{label}</a>')
+            out.append(H("GdStrongA", href=href, label=label))
         else:
             out.append(label)
         pos = m.end()
@@ -8625,12 +8305,12 @@ def _gd_strong(text: str) -> str:
 
 def _gd_bold(text: str) -> str:
     """_gd_strong 的粗体部分：先转义，再把 **…** 换回 <b>。"""
-    return re.sub(r"\*\*(.+?)\*\*", lambda m: f"<b>{e(m.group(1))}</b>", e(text))
+    return re.sub(r"\*\*(.+?)\*\*", lambda m: H("GdBoldB", group=m.group(1)), e(text))
 
 
 def _gd_ps(text: str, cls: str) -> str:
     """一段或多段 → 多个 <p class=cls>。"""
-    return "".join(f'<p class="{cls}">{_gd_strong(x)}</p>' for x in _gd_paras(text))
+    return "".join(H("GdPsP", cls=cls, gd_strong=_gd_strong(x)) for x in _gd_paras(text))
 
 
 def _gd_inline(text: str) -> str:
@@ -8638,7 +8318,7 @@ def _gd_inline(text: str) -> str:
     parts = _gd_paras(text)
     if not parts:
         return ""
-    return e(parts[0]) + "".join(f'<span class="gd-para">{e(x)}</span>' for x in parts[1:])
+    return e(parts[0]) + "".join(H("GdInlineGdPara", x=x) for x in parts[1:])
 
 
 # ── 指南合集 / 文章页共用部件（2026-12-05 用户：合集卡片换发布日期、专题文字筛选；
@@ -8697,16 +8377,17 @@ def gi_card_html(slug: str, lang: str) -> str:
     title = _gd(card["title"], is_en)
     iso = gd_published(slug)
     return (
-        f'<li><a class="gd-ix-card" href="/{e(guide_path(slug, lang))}">'
-        # 2026-12-05 用户（二改）：回到线上卡片样式，只把发布日期放到顶行最右端
-        f'<span class="gd-ix-top">'
-        # 2026-12-05 审计 N4：顶行只留「专题 + 日期」（副标题和专题重复，删掉）；L9：标题用 h2，读屏有大纲
-        f'<span class="gd-ix-topic">{e(_gd(guide["topic"], is_en))}</span>'
-        f'<time class="gd-ix-date" datetime="{e(iso)}">{e(gd_date_label(iso, is_en))}</time></span>'
-        f'<h2 class="gd-ix-t">{e(title)}</h2>'
-        + (f'<span class="gd-ix-x">{e(excerpt)}</span>' if excerpt else "")
-        + f'<span class="gd-ix-more">{ui("gi_read")}{icon("chevron", "gd-ix-arr")}</span>'
-        f'</a></li>'
+        H(
+            "GiCardLi",
+            guide_path=guide_path(slug, lang),
+            gd=_gd(guide["topic"], is_en),
+            iso=iso,
+            gd_date_label=gd_date_label(iso, is_en),
+            title=title,
+            gi_card_gd_ix_x=H("GiCardGdIxX", excerpt=excerpt) if excerpt else "",
+            ui_gi_read=ui("gi_read"),
+            icon=icon("chevron", "gd-ix-arr"),
+        )
     )
 
 
@@ -8762,72 +8443,23 @@ def gi_search_parts(lang: str) -> tuple[str, str]:
     empty = "No guide matches. Try another word." if is_en else "没有匹配的指南，换个词试试。"
     close = "Close" if is_en else "关闭"
     btn = (
-        f'<button class="search-btn gi-search-btn top-search" id="gi-open" type="button" aria-haspopup="dialog" aria-label="{e(title)}">'
-        f'<span class="sb-q">{icon("search")}<span class="sb-text">{e(ph)}</span></span><kbd>⌘K</kbd></button>'
+        H("GiSearchPartsSearchBtn", title=title, icon=icon("search"), ph=ph)
     )
     # 索引取不到时用现有样式（.gi-empty / .idx-fail）写明原因：不加新版式、不动列表显隐以外的结构
     e_empty = json.dumps(empty, ensure_ascii=False)
     e_fail = json.dumps(ui("gi_load_fail"), ensure_ascii=False)
     # 内联脚本里的 window.__giLoad：全部指南的轻量数据，第一次点搜索 / 专题筛选时才取（专题筛选脚本也走这里）。
     # 注释留在 Python 里，不进产物（2026-12-05 审计：英文页内联 JS 不留中文注释）。
-    modal = f"""<div class="modal gi-modal" id="gi-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="{e(title)}" data-src="{gi_url}">
-  <div class="modal-bg" data-close></div>
-  <div class="sheet">
-    <div class="sheet-top"><h2>{e(title)}</h2><button class="sheet-close" type="button" data-close aria-label="{e(close)}">✕</button></div>
-    <div class="input-wrap">{icon('search')}<input id="q" type="search" placeholder="{e(ph)}" aria-label="{e(title)}" autocomplete="off" spellcheck="false"></div>
-    <ul class="gd-links gd-cards gi-res" id="gi-res"></ul>
-    <p class="gi-empty" id="gi-empty" hidden>{e(empty)}</p>
-  </div>
-</div>
-<script>
-(function(){{
-  var m=document.getElementById('gi-modal'),q=document.getElementById('q'),res=document.getElementById('gi-res'),
-      emp=document.getElementById('gi-empty'),emsg={e_empty},fmsg={e_fail},
-      data=null,req=null,failed=false,tries=0,last=null,WAIT=[1000,3000,9000];
-  /* Offline / 404: retry after 1s, 3s, 9s; give up after 4 requests in total and stop
-     retrying automatically. __giRetry() resets it (the "Retry" button calls it).
-     Comment kept in English: this inline script also lands on the English pages. */
-  window.__giLoad=function(){{
-    if(data)return Promise.resolve(data);
-    if(failed)return Promise.reject(new Error('gi-load-failed'));
-    if(req)return req;
-    tries=0;
-    function attempt(){{
-      return fetch(m.getAttribute('data-src')).then(function(r){{
-        if(!r.ok)throw new Error('HTTP '+r.status);
-        return r.json();
-      }}).then(function(j){{data=j;return j;}}).catch(function(err){{
-        tries++;
-        if(tries<=WAIT.length)return new Promise(function(ok){{setTimeout(ok,WAIT[tries-1]);}}).then(attempt);
-        failed=true;req=null;throw err;
-      }});
-    }}
-    req=attempt();
-    return req;
-  }};
-  window.__giRetry=function(){{ if(data)return true; failed=false;tries=0; window.__giLoad(); return true; }};
-  function esc(t){{return t.replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c];}});}}
-  function draw(){{
-    if(!data){{window.__giLoad().then(draw,function(){{ if(data)return; emp.textContent=fmsg; emp.hidden=false; res.innerHTML=''; }});return;}}
-    emp.textContent=emsg;
-    var ws=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),h='',n=0;
-    data.forEach(function(g){{
-      if(ws.every(function(w){{return g.q.indexOf(w)>-1;}})){{n++;
-        h+='<li><a class="gd-link-card is-mini" href="'+esc(g.u)+'"><span class="gd-link-b"><span class="gd-link-k">'+esc(g.k)+'</span><span class="gd-link-t">'+esc(g.t)+'</span></span></a></li>';}}
-    }});
-    res.innerHTML=h;emp.hidden=n>0;
-  }}
-  function open(){{last=document.activeElement;m.classList.add('on');m.setAttribute('aria-hidden','false');draw();setTimeout(function(){{q.focus();}},30);}}
-  function close(){{m.classList.remove('on');m.setAttribute('aria-hidden','true');if(last)last.focus();}}
-  document.getElementById('gi-open').addEventListener('click',open);
-  m.addEventListener('click',function(ev){{if(ev.target.closest('[data-close]'))close();}});
-  q.addEventListener('input',draw);
-  document.addEventListener('keydown',function(ev){{
-    if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){{ev.preventDefault();m.classList.contains('on')?close():open();}}
-    else if(ev.key==='Escape'&&m.classList.contains('on'))close();
-  }});
-}})();
-</script>"""
+    modal = H(
+        "GiSearchPartsModal",
+        title=title,
+        gi_url=gi_url,
+        close=close,
+        icon=icon('search'),
+        ph=ph,
+        empty=empty,
+        script=f"<script>\n(function(){{\n  var m=document.getElementById('gi-modal'),q=document.getElementById('q'),res=document.getElementById('gi-res'),\n      emp=document.getElementById('gi-empty'),emsg={e_empty},fmsg={e_fail},\n      data=null,req=null,failed=false,tries=0,last=null,WAIT=[1000,3000,9000];\n  /* Offline / 404: retry after 1s, 3s, 9s; give up after 4 requests in total and stop\n     retrying automatically. __giRetry() resets it (the \"Retry\" button calls it).\n     Comment kept in English: this inline script also lands on the English pages. */\n  window.__giLoad=function(){{\n    if(data)return Promise.resolve(data);\n    if(failed)return Promise.reject(new Error('gi-load-failed'));\n    if(req)return req;\n    tries=0;\n    function attempt(){{\n      return fetch(m.getAttribute('data-src')).then(function(r){{\n        if(!r.ok)throw new Error('HTTP '+r.status);\n        return r.json();\n      }}).then(function(j){{data=j;return j;}}).catch(function(err){{\n        tries++;\n        if(tries<=WAIT.length)return new Promise(function(ok){{setTimeout(ok,WAIT[tries-1]);}}).then(attempt);\n        failed=true;req=null;throw err;\n      }});\n    }}\n    req=attempt();\n    return req;\n  }};\n  window.__giRetry=function(){{ if(data)return true; failed=false;tries=0; window.__giLoad(); return true; }};\n  function esc(t){{return t.replace(/[&<>\"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}}[c];}});}}\n  function draw(){{\n    if(!data){{window.__giLoad().then(draw,function(){{ if(data)return; emp.textContent=fmsg; emp.hidden=false; res.innerHTML=''; }});return;}}\n    emp.textContent=emsg;\n    var ws=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),h='',n=0;\n    data.forEach(function(g){{\n      if(ws.every(function(w){{return g.q.indexOf(w)>-1;}})){{n++;\n        h+='<li><a class=\"gd-link-card is-mini\" href=\"'+esc(g.u)+'\"><span class=\"gd-link-b\"><span class=\"gd-link-k\">'+esc(g.k)+'</span><span class=\"gd-link-t\">'+esc(g.t)+'</span></span></a></li>';}}\n    }});\n    res.innerHTML=h;emp.hidden=n>0;\n  }}\n  function open(){{last=document.activeElement;m.classList.add('on');m.setAttribute('aria-hidden','false');draw();setTimeout(function(){{q.focus();}},30);}}\n  function close(){{m.classList.remove('on');m.setAttribute('aria-hidden','true');if(last)last.focus();}}\n  document.getElementById('gi-open').addEventListener('click',open);\n  m.addEventListener('click',function(ev){{if(ev.target.closest('[data-close]'))close();}});\n  q.addEventListener('input',draw);\n  document.addEventListener('keydown',function(ev){{\n    if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){{ev.preventDefault();m.classList.contains('on')?close():open();}}\n    else if(ev.key==='Escape'&&m.classList.contains('on'))close();\n  }});\n}})();\n</script>",
+    )
     return btn, modal
 
 
@@ -8851,69 +8483,25 @@ def gi_filter_parts(lang: str) -> tuple[str, str]:
     cats = [c for c in GI_FILTER_CATS if c in present]
     all_l = "All" if is_en else "全部"
     aria = "Filter by category" if is_en else "按分类筛选"
-    btns = [f'<button type="button" class="gi-f is-on" aria-pressed="true" data-k="">{all_l}</button>']
+    btns = [H("GiFilterPartsGiF2", all_l=all_l)]
     btns += [
-        f'<button type="button" class="gi-f" aria-pressed="false" data-k="{c}">{e(GI_FILTER_LABEL[c][1 if is_en else 0])}</button>'
+        H("GiFilterPartsGiF", c=c, GI_FILTER_LABEL=GI_FILTER_LABEL[c][1 if is_en else 0])
         for c in cats
     ]
     # 2026-12-05 站长：手机端固定两行、前多后少（7 个 → 4 + 3），不留孤行；桌面一行（换行点只在 ≤768 生效）
     if len(btns) > 4:
         cut = (len(btns) + 1) // 2
-        btns.insert(cut, '<span class="gi-f-br" aria-hidden="true"></span>')
-    nav = f'<div class="gi-filter" id="gi-filter" role="group" aria-label="{aria}">{"".join(btns)}</div>'
+        btns.insert(cut, H("GiFilterPartsGiFBr"))
+    nav = H("GiFilterPartsGiFilter", aria=aria, btns="".join(btns))
     # 专题索引取不到时的一行轻提示 + 「重试」：沿用搜索弹窗里 .idx-fail / .idx-retry 同一套样式，
     # 默认 hidden（不占位）；失败时原列表照旧显示，不拿空白替换它。
     nav += (
-        f'<p class="idx-fail" id="gi-filter-fail" hidden><span>{e(ui("gi_filter_fail"))}</span>'
-        f'<button class="idx-retry" type="button" data-gi-retry>{e(ui("idx_retry"))}</button></p>'
+        H("GiFilterPartsIdxFail", ui_gi_filter_fail=ui("gi_filter_fail"), ui_idx_retry=ui("idx_retry"))
     )
-    js = f"""<script>
-(function(){{
-  var bar=document.getElementById('gi-filter'),list=document.getElementById('gi-list'),flt=document.getElementById('gi-flt'),
-      pager=document.querySelector('.gd-pager'),hit=document.getElementById('gi-filter-fail'),
-      more={json.dumps(ui('gi_read'), ensure_ascii=False)},arr={json.dumps(icon("chevron", "gd-ix-arr"), ensure_ascii=False)},
-      cur='',want='';
-  if(!bar||!list||!flt)return;
-  function paint(k){{
-    [].forEach.call(bar.querySelectorAll('.gi-f'),function(b){{var on=b.getAttribute('data-k')===k;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');}});
-  }}
-  function esc(t){{return String(t).replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c];}});}}
-  function pick(k){{
-    paint(k);
-    want=k;
-    if(hit)hit.hidden=true;
-    if(!k){{flt.hidden=true;flt.innerHTML='';list.hidden=false;if(pager)pager.hidden=false;cur='';return;}}
-    window.__giLoad().then(function(data){{
-    if(bar.querySelector('.gi-f.is-on').getAttribute('data-k')!==k)return;
-    var h='';
-    data.forEach(function(g){{if(g.g!==k)return;
-      h+='<li><a class="gd-ix-card" href="'+esc(g.u)+'">'+
-         '<span class="gd-ix-top"><span class="gd-ix-topic">'+esc(g.k)+'</span>'+
-         '<time class="gd-ix-date" datetime="'+esc(g.i)+'">'+esc(g.d)+'</time></span><h2 class="gd-ix-t">'+esc(g.t)+'</h2>'+
-         (g.x?'<span class="gd-ix-x">'+esc(g.x)+'</span>':'')+'<span class="gd-ix-more">'+esc(more)+arr+'</span></a></li>';}});
-    flt.innerHTML=h;
-      /* 2026-12-09 双路评审 P0：筛选视图原来把模板里的广告格 cloneNode 两次插进列表，
-         而 flt.innerHTML 每次点击都重建——等于每切一次分类就多一次广告请求，克隆出来的脚本
-         又不会执行（永远是空盒子）。审核期不赌这个灰区：筛选视图不再放广告格，
-         静态列表里的 2 个广告格（第 5 位与列表末尾）照旧由页面自己加载。 */
-      flt.hidden=false;list.hidden=true;if(pager)pager.hidden=true;cur=k;if(hit)hit.hidden=true;
-    }},function(){{
-      /* Load failed: keep the page list and the current filter results, revert the chips
-         to the last applied category, and show the hint line (with Retry) under the bar. */
-      if(bar.querySelector('.gi-f.is-on').getAttribute('data-k')!==k)return;
-      paint(cur);
-      if(hit)hit.hidden=false;
-    }});
-  }}
-  bar.addEventListener('click',function(ev){{var b=ev.target.closest('.gi-f');if(b)pick(b.getAttribute('data-k'));}});
-  if(hit)hit.addEventListener('click',function(ev){{
-    var b=ev.target.closest('[data-gi-retry]');
-    if(!b||!window.__giRetry)return;
-    window.__giRetry();
-    pick(want);
-  }});
-}})();
-</script>"""
+    js = H(
+        "GiFilterPartsScript",
+        script=f"<script>\n(function(){{\n  var bar=document.getElementById('gi-filter'),list=document.getElementById('gi-list'),flt=document.getElementById('gi-flt'),\n      pager=document.querySelector('.gd-pager'),hit=document.getElementById('gi-filter-fail'),\n      more={json.dumps(ui('gi_read'), ensure_ascii=False)},arr={json.dumps(icon_markup("chevron", "gd-ix-arr"), ensure_ascii=False)},\n      cur='',want='';\n  if(!bar||!list||!flt)return;\n  function paint(k){{\n    [].forEach.call(bar.querySelectorAll('.gi-f'),function(b){{var on=b.getAttribute('data-k')===k;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');}});\n  }}\n  function esc(t){{return String(t).replace(/[&<>\"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}}[c];}});}}\n  function pick(k){{\n    paint(k);\n    want=k;\n    if(hit)hit.hidden=true;\n    if(!k){{flt.hidden=true;flt.innerHTML='';list.hidden=false;if(pager)pager.hidden=false;cur='';return;}}\n    window.__giLoad().then(function(data){{\n    if(bar.querySelector('.gi-f.is-on').getAttribute('data-k')!==k)return;\n    var h='';\n    data.forEach(function(g){{if(g.g!==k)return;\n      h+='<li><a class=\"gd-ix-card\" href=\"'+esc(g.u)+'\">'+\n         '<span class=\"gd-ix-top\"><span class=\"gd-ix-topic\">'+esc(g.k)+'</span>'+\n         '<time class=\"gd-ix-date\" datetime=\"'+esc(g.i)+'\">'+esc(g.d)+'</time></span><h2 class=\"gd-ix-t\">'+esc(g.t)+'</h2>'+\n         (g.x?'<span class=\"gd-ix-x\">'+esc(g.x)+'</span>':'')+'<span class=\"gd-ix-more\">'+esc(more)+arr+'</span></a></li>';}});\n    flt.innerHTML=h;\n      /* 2026-12-09 双路评审 P0：筛选视图原来把模板里的广告格 cloneNode 两次插进列表，\n         而 flt.innerHTML 每次点击都重建——等于每切一次分类就多一次广告请求，克隆出来的脚本\n         又不会执行（永远是空盒子）。审核期不赌这个灰区：筛选视图不再放广告格，\n         静态列表里的 2 个广告格（第 5 位与列表末尾）照旧由页面自己加载。 */\n      flt.hidden=false;list.hidden=true;if(pager)pager.hidden=true;cur=k;if(hit)hit.hidden=true;\n    }},function(){{\n      /* Load failed: keep the page list and the current filter results, revert the chips\n         to the last applied category, and show the hint line (with Retry) under the bar. */\n      if(bar.querySelector('.gi-f.is-on').getAttribute('data-k')!==k)return;\n      paint(cur);\n      if(hit)hit.hidden=false;\n    }});\n  }}\n  bar.addEventListener('click',function(ev){{var b=ev.target.closest('.gi-f');if(b)pick(b.getAttribute('data-k'));}});\n  if(hit)hit.addEventListener('click',function(ev){{\n    var b=ev.target.closest('[data-gi-retry]');\n    if(!b||!window.__giRetry)return;\n    window.__giRetry();\n    pick(want);\n  }});\n}})();\n</script>",
+    )
     return nav, js
 
 
@@ -8922,7 +8510,7 @@ def gi_filter_parts(lang: str) -> tuple[str, str]:
 # 脚本跑起来才把「带小标的大节」变成展开/收起按钮（role=button + aria-expanded），
 # 小标默认收起。点「N 小标」那枚计数胶囊＝全部展开 / 全部收起（只在手机显示）。
 GD_TOC_JS = (
-    "<script>(function(){var d=document.getElementById('gd-toc');if(!d)return;"
+    R("<script>(function(){var d=document.getElementById('gd-toc');if(!d)return;"
     "if(window.matchMedia&&matchMedia('(min-width: 769px)').matches)d.open=true;"
     "var gs=d.querySelectorAll('.gd-toc-g');"
     "function sub(g){return g.getElementsByTagName('ol')[0];}"
@@ -8943,7 +8531,7 @@ GD_TOC_JS = (
     "if(h){var a2=null;try{a2=d.querySelector('a[href=\"#'+h+'\"]');}catch(e){}"
     "var p=a2&&a2.closest?a2.closest('.gd-toc-g'):null;"
     "if(p){d.open=true;set(p,true);}}"
-    "})();</script>"
+    "})();</script>")
 )
 
 
@@ -8953,7 +8541,7 @@ GD_TOC_JS = (
 # Markdown 正文不认识裸 <details>，所以正文只写一行 `tool: game-toc`，节点由 md_guides 按条目 start 日期算好；
 # 样式用 .gtc- 前缀随页面内联（照 /links/ 友链页先例），全站 style.min.css / detail.min.css 一个字不动。
 # 无 JS、无动画：折叠靠原生 <details>。CSS 里不能写中文（英文页的中文兜底扫描会把 <style> 内容当可见文字）。
-GAMETOC_CSS = """<style>
+GAMETOC_CSS = R("""<style>
 .gtc{margin:6px 0 10px;font:var(--font);}
 .gtc details{margin:0;border:0;}
 .gtc ul{list-style:none;margin:2px 0 8px;padding:0 0 0 18px;}
@@ -8981,13 +8569,13 @@ GAMETOC_CSS = """<style>
 .gd-points.gtc-games>li.gtc-g.is-ended{color:var(--ink-3);}
 .gd-points.gtc-games>li.gtc-g.is-ended a[href^="http"] b{text-decoration:line-through;text-decoration-color:var(--ink-4);color:var(--ink-3);}
 @media (max-width:768px){.gtc li{font-size:13.5px;} .gtc summary{padding:9px 0;} .gd-points.gtc-games>li.gtc-g{font-size:13.5px;}}
-</style>"""
+</style>""")
 
 # 常见问题折叠（2026-12-11 枢纽页先做，2026-12-14 站长「推广到其他几篇」「好几篇文章我看太长了」）：
 # 指南页「常见问题」的问答改成原生 <details>/<summary>：默认收起、零 JS 零动画、细线分行、右端向下箭头。
 # 从 GAMETOC_CSS 里拆出来单独注入，因为折叠不再是枢纽页专属——凡是有折叠 FAQ 的指南页都要这一份；
 # 选择器、属性、顺序与拆之前逐字相同（枢纽页视觉不变）。CSS 里不能写中文（英文页的中文兜底扫描会当可见文字）。
-FAQ_ACC_CSS = """<style>
+FAQ_ACC_CSS = R("""<style>
 .gtc-faq{display:block;}
 .gtc-faq details{border-top:1px solid var(--line-2);}
 .gtc-faq details:last-child{border-bottom:1px solid var(--line-2);}
@@ -8998,7 +8586,7 @@ FAQ_ACC_CSS = """<style>
 .gtc-faq summary:hover{color:var(--accent-strong);}
 .gtc-qa-b{padding:0 2px 14px;font-size:14px;line-height:1.75;color:var(--ink-2);}
 @media (max-width:768px){.gtc-faq summary{font-size:14px;padding:12px 2px;} .gtc-qa-b{font-size:13.5px;}}
-</style>"""
+</style>""")
 
 
 def game_toc_html(nodes: list, is_en: bool, lang: str) -> str:
@@ -9010,7 +8598,7 @@ def game_toc_html(nodes: list, is_en: bool, lang: str) -> str:
         return e(node["label"][1 if is_en else 0])
 
     def chip(n: int) -> str:
-        return f'<span class="gtc-n">{n}</span>' if n else ""
+        return H("GameTocChipGtcN", n_=n) if n else ""
 
     def leaf(it: dict) -> str:
         did = str(it.get("id") or "")
@@ -9019,7 +8607,7 @@ def game_toc_html(nodes: list, is_en: bool, lang: str) -> str:
         title = e(it["title"][1 if is_en else 0])
         # 已结束的条目名加中划线（2026-12-11 第三轮）：与正文那一行同一口径。
         if it.get("ended"):
-            title = f"<del>{title}</del>"
+            title = H("GameTocLeafDel", title=title)
         anchor = str(it.get("anchor") or "")
         if anchor:
             href = f"#{e(anchor)}"          # 页内跳到正文那一行（正文行有 id="g-<id>"）
@@ -9027,25 +8615,23 @@ def game_toc_html(nodes: list, is_en: bool, lang: str) -> str:
             href = f"/{e(deal_path(did, lang))}"  # 正文里没这行（只写在 frontmatter）才回详情页
         else:
             href = ""
-        end = ('<span class="gtc-e">' + ("Ended" if is_en else "已结束") + "</span>") if it.get("ended") else ""
-        name = f'<a href="{href}">{title}</a>' if href else title
-        return f'<li>{name}{end}</li>'
+        end = (H("GameTocLeafGtcE", value="Ended" if is_en else "已结束")) if it.get("ended") else ""
+        name = H("GameTocLeafA", href=href, title=title) if href else title
+        return H("GameTocLeafLi", name=name, end=end)
 
     def day(node: dict) -> str:
         items = [leaf(it) for it in node["items"]]
         items = [x for x in items if x]
         if not items:
             return ""
-        return (f'<p class="gtc-dh">{lab(node)}{chip(len(items))}</p>'
-                f'<ul>{"".join(items)}</ul>')
+        return (H("GameTocDayGtcDh", lab=lab(node), chip=chip(len(items)), items="".join(items)))
 
     def month(node: dict) -> str:
         days = [day(d) for d in node["days"]]
         days = [x for x in days if x]
         if not days:
             return ""
-        return (f'<details class="gtc-m"><summary>{lab(node)}{chip(node.get("n") or 0)}</summary>'
-                f'{"".join(days)}</details>')
+        return (H("GameTocMonthGtcM", lab=lab(node), chip=chip(node.get("n") or 0), days="".join(days)))
 
     years = []
     for i, node in enumerate(nodes):
@@ -9053,12 +8639,17 @@ def game_toc_html(nodes: list, is_en: bool, lang: str) -> str:
         months = [x for x in months if x]
         if not months:
             continue
-        years.append(f'<details class="gtc-y"{" open" if i == 0 else ""}>'
-                     f'<summary>{lab(node)}{chip(node.get("n") or 0)}</summary>{"".join(months)}</details>')
+        years.append(H(
+            "GameTocGtcY",
+            attrs=" open" if i == 0 else "",
+            lab=lab(node),
+            chip=chip(node.get("n") or 0),
+            months="".join(months),
+        ))
     if not years:
         return ""
     aria = "Free games by date" if is_en else "按日期浏览的免费游戏"
-    return f'<nav class="gtc" aria-label="{aria}">{"".join(years)}</nav>'
+    return H("GameTocGtc", aria=aria, years="".join(years))
 
 
 def gd_toc_html(aria: str, jump_items: list, is_en: bool) -> str:
@@ -9071,18 +8662,15 @@ def gd_toc_html(aria: str, jump_items: list, is_en: bool) -> str:
     <ol class="gd-toc-sub"> 是原来的小标清单，编号仍由 CSS 计数器出（2.1 / 2.2）。"""
 
     def one(it, sub: bool = False) -> str:
-        href = f'<a href="#{e(it[0])}">{e(it[1])}</a>'
+        href = H("GdTocOneA", it=it[0], it_2=it[1])
         kids = it[3] if len(it) > 3 else ()
         x = ' gd-toc-x' if (not sub and len(it) > 2 and it[2] == "x") else ""
         if not kids:
-            return f'<li class="{x.strip()}">{href}</li>' if x else f"<li>{href}</li>"
+            return H("GdTocOneLi3", strip=x.strip(), href=href) if x else H("GdTocOneLi2", href=href)
         sid = f"gd-toc-sub-{e(it[0])}"
-        lis = "".join(f'<li><a href="#{e(k[0])}">{e(k[1])}</a></li>' for k in kids)
+        lis = "".join(H("GdTocOneLi", k=k[0], k_2=k[1]) for k in kids)
         return (
-            f'<li class="gd-toc-g{x}">'
-            f'<span class="gd-toc-r">{href}<span class="gd-toc-tg" aria-hidden="true">'
-            f'{icon("chevron", "gd-toc-tg-i")}</span></span>'
-            f'<ol class="gd-toc-sub" id="{sid}">{lis}</ol></li>'
+            H("GdTocOneGdTocG", class_=x, href=href, icon=icon("chevron", "gd-toc-tg-i"), sid=sid, lis=lis)
         )
 
     lis = "".join(one(it) for it in jump_items)
@@ -9098,16 +8686,23 @@ def gd_toc_html(aria: str, jump_items: list, is_en: bool) -> str:
     n_subs = sum(len(it[3]) for it in jump_items if len(it) > 3)
     sub_bits = f"{n_subs} {cnt_sub(n_subs)}" if n_subs else ""
     n_html = (
-        f'<span class="gd-toc-n gd-toc-nd">{e(cnt(n))}</span>'
-        + (f'<span class="gd-toc-n gd-toc-nm">{e(cnt(n_body))}'
-           + (f" · {e(sub_bits)}" if sub_bits else "") + "</span>" if n_body != n
-           else (f'<span class="gd-toc-n">· {e(sub_bits)}</span>' if sub_bits else ""))
+        H(
+            "GdTocGdTocN3",
+            cnt=cnt(n),
+            x=H("GdTocGdTocN2", cnt=cnt(n_body), text=f" · {e(sub_bits)}" if sub_bits else "") if n_body != n
+           else (H("GdTocGdTocN", sub_bits=sub_bits) if sub_bits else ""),
+        )
     )
     return (
-        f'<details class="gd-toc{" has-x" if n_body != n else ""}" id="gd-toc"><summary class="gd-toc-k">'
-        f'<span>{e(ui("gd_toc"))}</span>{n_html}</summary>'
-        f'<nav aria-label="{e(aria)}"><ol>{lis}</ol></nav></details>'
-        + GD_TOC_JS
+        H(
+            "GdTocGdToc",
+            class_=" has-x" if n_body != n else "",
+            ui_gd_toc=ui("gd_toc"),
+            n_html=n_html,
+            aria=aria,
+            lis=lis,
+            GD_TOC_JS=GD_TOC_JS,
+        )
     )
 
 
@@ -9134,16 +8729,20 @@ def gd_meta_html(published: str, topic: str, verified: str, is_en: bool) -> str:
       · 署名后面不再跟日期（署名带日期 = 再抄一遍发布日期）。
     所以常青指南现在就是「2026-12-07 · 银行与汇款 · 编辑:Rob」。
     """
-    dot = '<span class="gd-dot" aria-hidden="true">·</span>'
+    dot = H("GdMetaGdDot")
     checked = ""
     if (verified or "")[:10] and (verified or "")[:10] != (published or "")[:10]:
-        checked = f'<span class="gd-meta-n">{ui("gd_updated", d=gd_date_label(verified, is_en))}</span>{dot}'
+        checked = H("GdMetaGdMetaN", ui_gd_updated=ui("gd_updated", d=gd_date_label(verified, is_en)), dot=dot)
     return (
-        f'<p class="gd-meta gd-meta-1">'
-        f'<time class="gd-meta-d" datetime="{e(published)}">{e(gd_date_label(published, is_en))}</time>{dot}'
-        f'<span class="gd-meta-k">{e(topic)}</span>{dot}'
-        f'{checked}'
-        f'<span class="gd-meta-a">{e(guide_byline(is_en))}</span></p>'
+        H(
+            "GdMetaGdMeta",
+            published=published,
+            gd_date_label=gd_date_label(published, is_en),
+            dot=dot,
+            topic=topic,
+            checked=checked,
+            guide_byline=guide_byline(is_en),
+        )
     )
 
 
@@ -9174,9 +8773,9 @@ def _gd_spec_li(name_html: str, pairs: list[tuple[str, str]]) -> str:
     gd-points 清单（b 标签自带「：」），每一列都带自己的标签，任何屏宽都不丢信息。
     name_html / value 传已经转义好的 HTML（可能含站内链接与来源外链）。
     """
-    lines = [f'<b>{e(label)}</b>{value}' for label, value in pairs]
-    body = f'<br>{"<br>".join(lines)}' if lines else ""
-    return f'<li>{name_html}{body}</li>'
+    lines = [H("GdSpecLiB", label=label, value=value) for label, value in pairs]
+    body = H("GdSpecLiBr2", lines=H("GdSpecLiBr").join(lines)) if lines else ""
+    return H("GdSpecLiLi", name_html=name_html, body=body)
 
 
 def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
@@ -9202,20 +8801,21 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             me = who.strip().lower() in ("我", "me", "i")
             tr = _gd(m.get("tr") or ("", ""), is_en).strip()
             turns.append(
-                f'<div class="gd-dlg{" is-me" if me else ""}">'
-                f'<p class="gd-dlg-t"><span class="gd-dlg-who">{e(who)}</span>'
-                f'{_gd_strong(_gd(m["text"], is_en))}</p>'
-                + (f'<p class="gd-dlg-tr">{_gd_strong(tr)}</p>' if tr else "")
-                + "</div>"
+                H(
+                    "GdBlockGdDlg",
+                    class_=" is-me" if me else "",
+                    who=who,
+                    gd_strong=_gd_strong(_gd(m["text"], is_en)),
+                    gd_block_gd_dlg_tr=H("GdBlockGdDlgTr", gd_strong=_gd_strong(tr)) if tr else "",
+                )
             )
         cap = _gd(block.get("caption") or ("", ""), is_en).strip()
-        cap_html = f'<div class="gd-dlg-cap">{e(cap)}</div>' if cap else ""
-        return f'<div class="gd-dlg-box">{cap_html}{"".join(turns)}</div>'
+        cap_html = H("GdBlockGdDlgCap", cap=cap) if cap else ""
+        return H("GdBlockGdDlgBox", cap_html=cap_html, turns="".join(turns))
     if t == "h3":
         # 节内小标题（2026-12-08 指南统一结构）：只出现在正文节里，锚点由渲染层给。
         bid = str(block.get("id") or "")
-        return (f'<h3 class="gd-h3"{f" id=\"{e(bid)}\"" if bid else ""}>'
-                f'{_gd_strong(_gd(block["text"], is_en))}</h3>')
+        return (H("GdBlockGdH3", attrs={"id": bid} if bid else {}, gd_strong=_gd_strong(_gd(block["text"], is_en))))
     if t == "p":
         return _gd_ps(_gd(block["text"], is_en), "gd-p")
     if t == "answer":
@@ -9223,48 +8823,48 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             # 常见问题折叠（2026-12-11 枢纽页先做，2026-12-14 推广到全部指南；站长「好几篇文章我看太长了」）：
             # 问答改成原生 <details>，默认收起、零 JS 零动画；细线分行 + 右端向下箭头，样式在 FAQ_ACC_CSS。
             rows = "".join(
-                f'<details class="gtc-qa"><summary>{e(_gd(r["k"], is_en))}</summary>'
-                f'<div class="gtc-qa-b">{_gd_inline(_gd(r["v"], is_en))}</div></details>'
+                H("GdBlockGtcQa", gd=_gd(r["k"], is_en), gd_inline=_gd_inline(_gd(r["v"], is_en)))
                 for r in block["rows"]
             )
-            return f'<div class="gtc-faq">{rows}</div>'
+            return H("GdBlockGtcFaq", rows=rows)
         rows = "".join(
-            f'<div class="gd-ans"><dt>{e(_gd(r["k"], is_en))}</dt>'
-            f'<dd>{_gd_inline(_gd(r["v"], is_en))}</dd></div>'
+            H("GdBlockGdAns", gd=_gd(r["k"], is_en), gd_inline=_gd_inline(_gd(r["v"], is_en)))
             for r in block["rows"]
         )
-        return f'<dl class="gd-answers">{rows}</dl>'
+        return H("GdBlockGdAnswers", rows=rows)
     if t == "steps":
         lis = []
         for i, it in enumerate(block["items"], start=1):
             say = ""
             if it.get("say"):
-                say = f'<span class="gd-said">{e(_gd(it["say"], is_en))}</span>'
+                say = H("GdBlockGdSaid", gd=_gd(it["say"], is_en))
             lis.append(
-                f'<li class="gd-step"><span class="gd-step-n" aria-hidden="true">{i}</span>'
-                f'<span class="gd-step-t">{_gd_inline(_gd(it["text"], is_en))}{say}</span></li>'
+                H("GdBlockGdStep", i=i, gd_inline=_gd_inline(_gd(it["text"], is_en)), say=say)
             )
-        return f'<ol class="gd-steps">{"".join(lis)}</ol>'
+        return H("GdBlockGdSteps", lis="".join(lis))
     if t == "quote":
         bubbles = []
         for m in block["msgs"]:
             who = " is-me" if m.get("who") == "me" else ""
             tr = ""
             if not is_en and m.get("zh"):
-                tr = f'<span class="gd-bubble-tr">{e(m["zh"])}</span>'
+                tr = H("GdBlockGdBubbleTr", zh=m["zh"])
             bubbles.append(
-                f'<div class="gd-bubble{who}"><p>{e(m["en"])}</p>{tr}</div>'
+                H("GdBlockGdBubble", who=who, en=m["en"], tr=tr)
             )
         return (
-            f'<div class="gd-chat"><div class="gd-chat-cap">{e(_gd(block["caption"], is_en))}</div>'
-            f'{"".join(bubbles)}</div>'
+            H("GdBlockGdChat", gd=_gd(block["caption"], is_en), bubbles="".join(bubbles))
         )
     if t == "tip":
         cls = " is-warn" if block.get("icon") == "warn" else ""
         return (
-            f'<div class="gd-tip{cls}">{icon(str(block.get("icon") or "info"), "gd-tip-i")}'
-            f'<div class="gd-tip-b"><b>{e(_gd(block["title"], is_en))}</b>'
-            f'<p>{_gd_inline(_gd(block["text"], is_en))}</p></div></div>'
+            H(
+                "GdBlockGdTip",
+                cls=cls,
+                icon=icon(str(block.get("icon") or "info"), "gd-tip-i"),
+                gd=_gd(block["title"], is_en),
+                gd_inline=_gd_inline(_gd(block["text"], is_en)),
+            )
         )
     if t == "list":
         def b_html(it: dict) -> str:
@@ -9274,7 +8874,7 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             if it.get("id"):
                 deal, _ = need_deal(str(it["id"]))
                 if not _deal_paused(deal["id"], is_en):
-                    lab = f'<a class="gd-brand" href="/{e(deal_path(deal["id"], lang))}">{lab}</a>'
+                    lab = H("GdBlockBGdBrand", deal_path=deal_path(deal["id"], lang), lab=lab)
             return lab
 
         def game_li(it: dict) -> str:
@@ -9283,13 +8883,13 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             # 游戏名（粗体 + ↗）链官方商店、「→ 详情」链站内详情页；已结束的行加 is-ended 中划线。
             deal, _ = need_deal(str(it["game"]))
             aid = str(it.get("anchor") or "")
-            idattr = f' id="{e(aid)}"' if aid else ""
+            idattr = {"id": aid} if aid else {}
             txt = _gd(it["text"], is_en)
             if _deal_paused(deal["id"], is_en):      # 暂停的条目只留文字，不出任何链接
                 plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", txt)
-                return f'<li class="gtc-g"{idattr}>{_gd_bold(plain)}</li>'
+                return H("GameLiGtcG2", attrs=idattr, gd_bold=_gd_bold(plain))
             ended = " is-ended" if it.get("ended") else ""
-            return f'<li class="gtc-g{ended}"{idattr}>{_gd_strong(txt)}</li>'
+            return H("GameLiGtcG", ended=ended, attrs=idattr, gd_strong=_gd_strong(txt))
 
         has_games = any(it.get("game") for it in block["items"])
         lis = "".join(
@@ -9297,13 +8897,13 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             # 没有粗体领头的条（材料清单这类平铺项）不出空的 <b>：b::after 会给空括号
             # 补一个孤零零的「：」（2026-12-08 指南统一结构）。
             game_li(it) if it.get("game") else
-            (f'<li><b>{b_html(it)}</b>{_gd_inline(_gd(it["text"], is_en))}</li>'
+            (H("GdBlockLi3", b_html=b_html(it), gd_inline=_gd_inline(_gd(it["text"], is_en)))
              if (_gd(it["b"], is_en).strip() or it.get("id"))
-             else f'<li>{_gd_inline(_gd(it["text"], is_en))}</li>')
+             else H("GdBlockLi2", gd_inline=_gd_inline(_gd(it["text"], is_en))))
             for it in block["items"]
         )
         cls = "gd-points gtc-games" if has_games else "gd-points"
-        return f'<ul class="{cls}">{lis}</ul>'
+        return H("GdBlockUl", cls=cls, lis=lis)
     if t == "sponsor":
         # 推广/邀请链接按钮（2026-12-03 TopCashback 攻略用）：外链一律 target=_blank +
         # rel="sponsored noopener noreferrer"，旁边固定一行「推广」小字披露——站规是
@@ -9316,15 +8916,18 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
         if not sp_href:
             return ""
         return (
-            f'<div class="gd-sponsor">'
-            f'<a class="gd-sponsor-btn" href="{e(sp_href)}" target="_blank" '
-            f'rel="sponsored noopener noreferrer">{e(_gd(block["label"], is_en))}'
-            f'{icon("chevron", "gd-sponsor-i")}</a>'
-            f'<p class="gd-sponsor-note"><span class="gd-sponsor-tag">{e(tag)}</span>'
-            f'{e(note)}</p></div>'
+            H(
+                "GdBlockGdSponsor",
+                sp_href=sp_href,
+                gd=_gd(block["label"], is_en),
+                icon=icon("chevron", "gd-sponsor-i"),
+                tag=tag,
+                note=note,
+            )
         )
     if t == "links":
         lis = []
+        minis: list[int] = []
         for it in block["items"]:
             if it["kind"] == "deal":
                 deal, _ = need_deal(it["id"])
@@ -9344,18 +8947,25 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             # 2026-12-05 用户（对齐详情页「相关推荐 / 相关指南」）：关联条目与指南做成白底无边框
             # 轻阴影卡片，整张可点：小标签 + 标题 + 箭头；一句说明保留在数据里不渲染。
             kick = _gd(it["kicker"], is_en) if it.get("kicker") else ""
-            kick_html = f'<span class="gd-link-k">{e(kick)}</span>' if kick else ""
+            kick_html = H("GdBlockGdLinkK", kick=kick) if kick else ""
             # 2026-12-05 用户：关联挂件（本指南讲的条目）高亮，普通推荐（其他指南）做小，排在后面。
             mod = "is-key" if it["kind"] == "deal" else "is-mini"
+            if mod == "is-mini":
+                minis.append(len(lis))
             lis.append(
-                f'<li><a class="gd-link-card {mod}" href="{e(href)}"><span class="gd-link-b">{kick_html}'
-                f'<span class="gd-link-t">{e(_gd(it["title"], is_en))}</span></span>'
-                f'{icon("chevron", "gd-link-i")}</a></li>'
+                H(
+                    "GdBlockLi",
+                    mod=mod,
+                    href=href,
+                    kick_html=kick_html,
+                    gd=_gd(it["title"], is_en),
+                    icon=icon("chevron", "gd-link-i"),
+                )
             )
         if block["items"] and not lis:  # 全是英文侧暂停的条目：英文页整块不出
             return ""
-        lis.sort(key=lambda x: "is-mini" in x)  # 关联挂件在前，稳定排序保留原顺序
-        return f'<ul class="gd-links gd-cards">{"".join(lis)}</ul>'
+        lis = [li for i, li in sorted(enumerate(lis), key=lambda x: x[0] in minis)]  # 关联挂件在前，稳定排序保留原顺序
+        return H("GdBlockGdLinks2", lis="".join(lis))
     if t == "table":
         # 文章式指南里的对照表 → 「条目领头 + 小标签」清单（2026-12-07 站长：指南去表格）。
         # 原版是 .gd-table，手机上第 4、5 列被 display:none 藏掉；现在每列都带标签。
@@ -9365,18 +8975,19 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
         li_html = []
         for row in block["rows"]:
             name = e(_gd(row["name"], is_en))
+            linked = False
             if row.get("id"):
                 deal, _ = need_deal(row["id"])
                 if not _deal_paused(deal["id"], is_en):  # 本次暂停：只留文字，不做站内链
-                    name = f'<a class="gd-brand" href="/{e(deal_path(deal["id"], lang))}">{name}</a>'
-            if "<a " not in name:
+                    name = H("GdBlockGdBrand", deal_path=deal_path(deal["id"], lang), name=name)
+                    linked = True
+            if not linked:
                 # 没有站内详情页的行（或本次暂停的行）：名字同样是条目领头，用 strong 保持粗体
-                name = f'<strong>{name}</strong>'
+                name = H("GdBlockStrong", name=name)
             sep = ", " if is_en else "、"
             # 来源外链过 safe_url（与 refs 同一函数）：不合规的协议降级成不可点的文字（第三轮复检 1.6）
             srcs = sep.join(
-                f'<a href="{e(safe_url(s.get("href")))}" target="_blank" rel="noopener noreferrer">'
-                f'{e(_gd(s["label"], is_en))}</a>'
+                H("GdBlockA", href=safe_url(s.get("href")), gd=_gd(s["label"], is_en))
                 if safe_url(s.get("href")) else e(_gd(s["label"], is_en))
                 for s in row.get("src", [])
             )
@@ -9390,8 +9001,7 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             li_html.append(_gd_spec_li(name, pairs))
         key = e(str(block["key"]))
         return (
-            f'<p class="gd-table-note" id="gd-tbl-{key}">{e(_gd(block["caption"], is_en))}</p>'
-            f'<ul class="gd-points" aria-describedby="gd-tbl-{key}">{"".join(li_html)}</ul>'
+            H("GdBlockGdTableNote", key=key, gd=_gd(block["caption"], is_en), li_html="".join(li_html))
         )
     if t == "img":
         src = str(block.get("src") or "")
@@ -9400,9 +9010,14 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
         # 指南里的截图（2026-12-05 Maya 邀请指南，站长本人截图、敏感字段已遮盖）：
         # 图放 assets/guides/（guides/ 每次构建会整目录重建），懒加载、写死宽高防布局抖动。
         return (
-            f'<figure class="gd-fig"><img src="{e(block["src"])}" width="{int(block["w"])}" '
-            f'height="{int(block["h"])}" loading="lazy" decoding="async" alt="{e(_gd(block["alt"], is_en))}">'
-            f'<figcaption>{e(_gd(block["caption"], is_en))}</figcaption></figure>'
+            H(
+                "GdBlockGdFig",
+                src=block["src"],
+                w=int(block["w"]),
+                h=int(block["h"]),
+                gd=_gd(block["alt"], is_en),
+                gd_2=_gd(block["caption"], is_en),
+            )
         )
     if t == "refs":
         # 来源与参考（2026-12-04 Workspace 土区域名指南）：站外官方 / 社区页面，
@@ -9419,14 +9034,14 @@ def _gd_block_html(block: dict, is_en: bool, lang: str, need_deal) -> str:
             aff = str(desc).lstrip().startswith(("邀请链接", "Referral link"))
             rel = "sponsored noopener noreferrer" if aff else "noopener noreferrer"
             head = (
-                f'<a class="gd-link-t" href="{e(href)}" target="_blank" rel="{rel}">{title}</a>'
-                if href else f'<span class="gd-link-t">{title}</span>'
+                H("GdBlockRefLiGdLinkT2", href=href, rel=rel, title=title)
+                if href else H("GdBlockRefLiGdLinkT", title=title)
             )
-            tag = '<span class="gd-sponsor-tag">aff</span>' if aff else ""
-            return f'<li>{head}<span class="gd-link-d">{tag}{e(desc)}</span></li>'
+            tag = H("GdBlockRefLiGdSponsorTag") if aff else ""
+            return H("GdBlockRefLiLi", head=head, tag=tag, desc=desc)
 
         lis = "".join(ref_li(it) for it in block["items"])
-        return f'<ul class="gd-links gd-refs">{lis}</ul>'
+        return H("GdBlockGdLinks", lis=lis)
     raise SystemExit(f"指南里出现未知内容块：{t}")
 
 
@@ -9637,7 +9252,6 @@ _ESIMQR_UI = {
 }
 
 # 只有用到工具的页面才挂这份样式和脚本（其余页面逐字节不变）；库全部本地，不用 CDN。
-ESIMQR_CSS = '<link rel="stylesheet" href="/assets/css/esim-qr.min.css?v={ver}">'
 ESIMQR_JS = (
     '<script src="/assets/js/qrcode.min.js?v={ver_q}" defer></script>\n'
     '<script src="/assets/js/esim-qr.min.js?v={ver_e}" defer></script>'
@@ -9646,31 +9260,28 @@ ESIMQR_JS = (
 
 def esimqr_head() -> str:
     """工具页 / eSIM 详情页 <head> 里的样式行（其它页面不输出，保持逐字节一致）。"""
-    return ESIMQR_CSS.format(ver=asset_ver("assets/css/esim-qr.min.css"))
+    return H("EsimqrHeadLink", asset_ver=asset_ver("assets/css/esim-qr.min.css"))
 
 
 # 指南目录折叠样式：只给指南页的 <head> 加一行（其它页面不输出，保持逐字节一致）。
-GD_TOC_CSS_LINK = '<link rel="stylesheet" href="/assets/css/gd-toc.min.css?v={ver}">'
 
 
 def gd_toc_head() -> str:
     """指南页 <head> 里的目录折叠样式行（2026-12-08 小标折叠）。"""
-    return GD_TOC_CSS_LINK.format(ver=asset_ver("assets/css/gd-toc.min.css"))
+    return H("GdTocHeadLink", asset_ver=asset_ver("assets/css/gd-toc.min.css"))
 
 
 def esimqr_scripts() -> str:
     """工具页 / eSIM 详情页 </body> 前的脚本（defer，不阻塞首屏）。"""
-    return ESIMQR_JS.format(
+    return R(ESIMQR_JS.format(
         ver_q=asset_ver("assets/js/qrcode.min.js"),
         ver_e=asset_ver("assets/js/esim-qr.min.js"),
-    )
+    ))
 
 
 def _esimqr_field(name: str, label: str, ph: str, wide: bool = False) -> str:
     return (
-        f'<label class="esimqr-field{" is-wide" if wide else ""}"><span>{e(label)}</span>'
-        f'<input class="esimqr-input" type="text" data-f="{name}" placeholder="{e(ph)}" '
-        'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>'
+        H("EsimqrFieldEsimqrField", class_=" is-wide" if wide else "", label=label, name=name, ph=ph)
     )
 
 
@@ -9689,22 +9300,17 @@ def esim_qr_html(lang: str, cfg: dict | None = None, compact: bool = False) -> s
 def _eq2_ico(name: str, cls: str = "eq2-ico") -> str:
     """新工具的线性小图标（24×24，stroke 跟 currentColor）。"""
     p = {
-        "signal": '<path d="M5 20.5h3v-5.5H5v5.5zM10.5 20.5h3V11h-3v9.5zM16 20.5h3V6h-3v14.5z"/>',
-        "grid": '<path d="M4 4h6.2v6.2H4zM13.8 4H20v6.2h-6.2zM4 13.8h6.2V20H4zM13.8 13.8H20V20h-6.2z"/>',
-        "trash": '<path d="M4 7h16M9.5 7V4.8h5V7M6.2 7l.9 13h9.8l.9-13M10 10.6v6.4M14 10.6v6.4"/>',
-        "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.6"/>',
-        "spark": '<path d="M11 3.5l1.7 4.4 4.4 1.7-4.4 1.7L11 15.7 9.3 11.3 4.9 9.6l4.4-1.7L11 3.5z"/>'
-                 '<path d="M17.6 14.4l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z"/>',
-        "bolt": '<path d="M13.4 2.5L5 13.6h5.4L10.6 21.5 19 10.4h-5.4l-.2-7.9z"/>',
-        "shield": '<path d="M12 3l7.2 2.8v6c0 4.1-3 7.3-7.2 9.2-4.2-1.9-7.2-5.1-7.2-9.2v-6L12 3z"/>'
-                  '<path d="M8.8 12.1l2.2 2.2 4.3-4.5"/>',
-        "rocket": '<path d="M13.8 3.4c2.6 1.4 4.3 4.2 4.3 7.6 0 1.3-.2 2.5-.7 3.5l-2.5 2.5H9.1L6.6 14.5c-.5-1-.7-2.2-.7-3.5 0-3.4 1.7-6.2 4.3-7.6"/>'
-                  '<path d="M12 3.4c1 1 1.6 2.4 1.6 4.2 0 1.4-.6 2.7-1.6 3.9-1-1.2-1.6-2.5-1.6-3.9 0-1.8.6-3.2 1.6-4.2z"/>'
-                  '<path d="M9.3 14.6L6 18.9M14.7 14.6l3.3 4.3"/>',
-        "smile": '<circle cx="12" cy="12" r="9"/><path d="M8.6 10.3v.4M15.4 10.3v.4"/>'
-                 '<path d="M8.4 14.3c.9 1.4 2.2 2.1 3.6 2.1s2.7-.7 3.6-2.1"/>',
+        "signal": H("Eq2IcoPath7"),
+        "grid": H("Eq2IcoPath6"),
+        "trash": H("Eq2IcoPath5"),
+        "info": H("Eq2IcoCircle2"),
+        "spark": H("Eq2IcoPath4"),
+        "bolt": H("Eq2IcoPath3"),
+        "shield": H("Eq2IcoPath2"),
+        "rocket": H("Eq2IcoPath"),
+        "smile": H("Eq2IcoCircle"),
     }[name]
-    return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{p}</svg>'
+    return H("Eq2IcoSvg", cls=cls, p_=p)
 
 
 def esim_qr_html_v2(lang: str, cfg: dict | None = None) -> str:
@@ -9726,128 +9332,87 @@ def esim_qr_html_v2(lang: str, cfg: dict | None = None) -> str:
 
     def F(name: str, label: str, ph: str, kind: str = "text", extra: str = "") -> str:
         return (
-            f'<label class="eq2-f"><span>{e(label)}</span>'
-            f'<input class="eq2-in" type="{kind}" data-f="{name}" placeholder="{e(ph)}" {extra}'
-            ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>'
+            H("EsimQrV2FEq2F", label=label, kind=kind, name=name, ph=ph, attrs=extra)
         )
 
     def box(field_name: str, ph: str, rows: int = 4) -> str:
         return (
-            '<div class="eq2-box">'
-            f'<textarea data-f="{field_name}" rows="{rows}" placeholder="{e(ph)}" spellcheck="false" '
-            'autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>'
-            f'<button type="button" class="eq2-trash" data-act="clear" aria-label="{e(ui["clear"])}">'
-            f'{_eq2_ico("trash", "eq2-trash-i")}</button>'
-            '</div>'
+            H(
+                "EsimQrV2BoxEq2Box",
+                field_name=field_name,
+                rows=rows,
+                ph=ph,
+                clear=ui["clear"],
+                eq2_ico=_eq2_ico("trash", "eq2-trash-i"),
+            )
         )
 
     pane_esim = (
-        '<div class="eq2-pane" data-pane="esim">'
-        f'<div class="eq2-step"><span class="eq2-n">1</span><h3 class="eq2-step-t">{e(ui["step1"])}</h3></div>'
-        + box("in", ui["v2_ph"])
-        + '<div class="eq2-row">'
-        f'<p class="eq2-hint" data-hint="esim" role="status" aria-live="polite">{e(ui["v2_idle"])}</p>'
-        '<span class="eq2-tools">'
-        f'<button type="button" class="eq2-mini-btn" data-act="paste">{e(ui["paste"])}</button>'
-        f'<button type="button" class="eq2-mini-btn" data-act="clear2">{e(ui["clear"])}</button>'
-        '</span></div>'
-        + '<div class="eq2-meta">'
-        + F("title", ui["title_f"], ui["title_ph"], "text", 'maxlength="60"')
-        + F("sub", ui["sub_f"], ui["sub_ph"], "text", 'maxlength="40"')
-        + '</div>'
-        f'<label class="eq2-chk"><input type="checkbox" data-f="num" checked><span>{e(ui["num"])}</span></label>'
-        '<button type="button" class="eq2-go" data-act="go" disabled>'
-        f'{_eq2_ico("spark", "eq2-go-i")}<span>{e(ui["v2_go"])}</span></button>'
-        '</div>'
+        H(
+            "EsimQrV2Eq2Pane2",
+            step1=ui["step1"],
+            box=box("in", ui["v2_ph"]),
+            v2_idle=ui["v2_idle"],
+            paste=ui["paste"],
+            clear=ui["clear"],
+            F=F("title", ui["title_f"], ui["title_ph"], "text", 'maxlength="60"'),
+            F_2=F("sub", ui["sub_f"], ui["sub_ph"], "text", 'maxlength="40"'),
+            num=ui["num"],
+            eq2_ico=_eq2_ico("spark", "eq2-go-i"),
+            v2_go=ui["v2_go"],
+        )
     )
     pane_plain = (
-        '<div class="eq2-pane" data-pane="plain" hidden>'
-        f'<div class="eq2-step"><span class="eq2-n">1</span><h3 class="eq2-step-t">{e(ui["step_plain"])}</h3></div>'
-        + box("pin", ui["v2_plain_ph"])
-        + '<div class="eq2-row">'
-        f'<p class="eq2-hint" data-hint="plain" role="status" aria-live="polite"></p>'
-        '<span class="eq2-tools">'
-        f'<button type="button" class="eq2-mini-btn" data-act="clear2">{e(ui["clear"])}</button>'
-        '</span></div>'
-        + '<div class="eq2-meta">'
-        + F("pcap", ui["pcap_f"], ui["pcap_ph"], "text", 'maxlength="40"')
-        + '<div class="eq2-f is-swatches"><span>' + e(ui["themes"]) + '</span>'
-        + '<div class="eq2-themes" data-themes></div></div>'
-        + '</div>'
-        f'<label class="eq2-chk"><input type="checkbox" data-f="pline"><span>{e(ui["pline"])}</span></label>'
-        '<button type="button" class="eq2-go" data-act="go" disabled>'
-        f'{_eq2_ico("spark", "eq2-go-i")}<span>{e(ui["v2_go"])}</span></button>'
-        '</div>'
+        H(
+            "EsimQrV2Eq2Pane",
+            step_plain=ui["step_plain"],
+            box=box("pin", ui["v2_plain_ph"]),
+            clear=ui["clear"],
+            F=F("pcap", ui["pcap_f"], ui["pcap_ph"], "text", 'maxlength="40"'),
+            themes=ui["themes"],
+            pline=ui["pline"],
+            eq2_ico=_eq2_ico("spark", "eq2-go-i"),
+            v2_go=ui["v2_go"],
+        )
     )
     feats = "".join(
-        f'<li>{_eq2_ico(k)}{e(ui["feat_" + k])}</li>'
+        H("EsimQrV2Li", eq2_ico=_eq2_ico(k), ui=ui["feat_" + k])
         for k in ("bolt", "shield", "rocket", "smile")
     )
     return (
-        f'<div class="esimqr esimqr-v2" data-esimqr data-v2 data-mode="full" data-lang="{lang}" '
-        f'data-max="{mx}" data-tpl="/assets/img/esimqr/card-template.webp?v={tpl_v}" '
-        f'data-logo="/assets/img/esimqr/logo.webp?v={logo_v}" '
-        f'data-dark="{e(c["qr_dark"])}" data-accent="{e(c["qr_accent"])}" data-bg="{e(c["qr_bg"])}" '
-        f'data-default="{e(c["default_text"])}">'
-        '<div class="eq2-band">'
-        '<div class="eq2-head">'
-        f'<span class="eq2-logo"><img src="/assets/img/esimqr/logo.webp?v={logo_v}" width="620" height="159" '
-        f'alt="CLMOW.com" decoding="async" fetchpriority="low"></span>'
-        f'<p class="eq2-slogan"><span>{e(ui["slogan"])}</span></p>'
-        '<svg class="eq2-trail" viewBox="0 0 70 26" aria-hidden="true" focusable="false">'
-        '<path d="M2 22C18 8 40 4 64 11" fill="none" stroke="#EFA24B" stroke-width="2.4" '
-        'stroke-linecap="round" stroke-dasharray="5 6"/></svg>'
-        f'<img class="eq2-plane" src="/assets/img/esimqr/plane.webp?v={plane_v}" width="86" height="80" alt="" '
-        'decoding="async">'
-        '</div>'
-        f'<div class="eq2-modes" role="tablist" aria-label="{e(ui["mode_aria"])}">'
-        '<button type="button" role="tab" class="eq2-mode is-on" data-pane-btn="esim" aria-selected="true">'
-        f'{_eq2_ico("signal", "eq2-mico")}<span>{e(ui["mode_esim"])}</span>'
-        f'<em class="eq2-def">{e(ui["default_badge"])}</em></button>'
-        '<button type="button" role="tab" class="eq2-mode" data-pane-btn="plain" aria-selected="false">'
-        f'{_eq2_ico("grid", "eq2-mico")}<span>{e(ui["mode_plain"])}</span></button>'
-        '</div>'
-        '<div class="eq2-panel">'
-        + pane_esim + pane_plain
-        + '<div class="eq2-side">'
-        '<div class="eq2-frame"><canvas data-canvas width="600" height="600" role="img" '
-        f'aria-label="{e(ui["canvas_alt"])}"></canvas>'
-        f'<p class="eq2-frame-ph" data-frame-ph hidden>{e(ui["v2_multi_ph"])}</p></div>'
-        '<div class="eq2-acts">'
-        f'<button type="button" class="eq2-act" data-act="dl">{e(ui["dl"])}</button>'
-        f'<button type="button" class="eq2-act" data-act="copy">{e(ui["copy"])}</button>'
-        f'<button type="button" class="eq2-act" data-act="share">{e(ui["share"])}</button>'
-        '</div>'
-        f'<p class="eq2-side-tip">{e(ui["v2_side_tip"])}</p>'
-        '</div>'
-        '</div>'
-        f'<ul class="eq2-feats">{feats}</ul>'
-        '</div>'
-        '<div class="eq2-out" data-out hidden>'
-        '<div class="eq2-bar">'
-        '<h2 data-out-h></h2>'
-        f'<button type="button" class="eq2-act" data-act="zip" hidden>{e(ui["zip"])}</button>'
-        '</div>'
-        '<ol class="eq2-grid" data-grid></ol>'
-        '</div>'
-        '<div class="eq2-hist" data-hist>'
-        f'<b>{e(ui["hist"])}</b>'
-        f'<p class="eq2-hist-empty" data-hist-empty>{e(ui["hist_empty"])}</p>'
-        '<ul class="eq2-hist-list" data-hist-list></ul>'
-        '</div>'
-        f'<p class="eq2-keep">{e(ui["keep"])}</p>'
-        '<div class="esimqr-big" data-big hidden>'
-        '<div class="esimqr-big-in">'
-        f'<button type="button" class="esimqr-big-x" data-act="big-close" aria-label="{"Close" if is_en else "关闭"}">×</button>'
-        '<canvas width="600" height="600"></canvas>'
-        '<div class="esimqr-actions">'
-        f'<button type="button" class="esimqr-btn" data-act="big-dl">{e(ui["dl"])}</button>'
-        f'<button type="button" class="esimqr-btn ghost" data-act="big-copy">{e(ui["copy"])}</button>'
-        '</div>'
-        '</div>'
-        '</div>'
-        '<div class="eq2-toast" data-toast role="status" aria-live="polite"></div>'
-        '</div>'
+        H(
+            "EsimQrV2Esimqr",
+            lang=lang,
+            mx=mx,
+            tpl_v=tpl_v,
+            logo_v=logo_v,
+            qr_dark=c["qr_dark"],
+            qr_accent=c["qr_accent"],
+            qr_bg=c["qr_bg"],
+            default_text=c["default_text"],
+            slogan=ui["slogan"],
+            plane_v=plane_v,
+            mode_aria=ui["mode_aria"],
+            eq2_ico=_eq2_ico("signal", "eq2-mico"),
+            mode_esim=ui["mode_esim"],
+            default_badge=ui["default_badge"],
+            eq2_ico_2=_eq2_ico("grid", "eq2-mico"),
+            mode_plain=ui["mode_plain"],
+            pane_esim=pane_esim,
+            pane_plain=pane_plain,
+            canvas_alt=ui["canvas_alt"],
+            v2_multi_ph=ui["v2_multi_ph"],
+            dl=ui["dl"],
+            copy=ui["copy"],
+            share=ui["share"],
+            v2_side_tip=ui["v2_side_tip"],
+            feats=feats,
+            zip=ui["zip"],
+            hist=ui["hist"],
+            hist_empty=ui["hist_empty"],
+            keep=ui["keep"],
+            aria_label="Close" if is_en else "关闭",
+        )
     )
 
 
@@ -9872,80 +9437,60 @@ def esim_qr_html_v2_embed(lang: str, cfg: dict | None = None) -> str:
 
     def F(name: str, label: str, ph: str, extra: str = "") -> str:
         return (
-            f'<label class="eq2-f"><span>{e(label)}</span>'
-            f'<input class="eq2-in" type="text" data-f="{name}" placeholder="{e(ph)}" {extra}'
-            ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>'
+            H("EsimQrEmbedFEq2F", label=label, name=name, ph=ph, attrs=extra)
         )
 
     def box(field_name: str, ph: str, rows: int = 3) -> str:
         return (
-            '<div class="eq2-box">'
-            f'<textarea data-f="{field_name}" rows="{rows}" placeholder="{e(ph)}" spellcheck="false" '
-            'autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>'
-            f'<button type="button" class="eq2-trash" data-act="clear" aria-label="{e(ui["clear"])}">'
-            f'{_eq2_ico("trash", "eq2-trash-i")}</button>'
-            '</div>'
+            H(
+                "EsimQrEmbedBoxEq2Box",
+                field_name=field_name,
+                rows=rows,
+                ph=ph,
+                clear=ui["clear"],
+                eq2_ico=_eq2_ico("trash", "eq2-trash-i"),
+            )
         )
 
     go = (
-        '<button type="button" class="eq2-go" data-act="go" disabled>'
-        f'{_eq2_ico("spark", "eq2-go-i")}<span>{e(ui["v2_go"])}</span></button>'
+        H("EsimQrEmbedEq2Go", eq2_ico=_eq2_ico("spark", "eq2-go-i"), v2_go=ui["v2_go"])
     )
     pane_esim = (
-        '<div class="eq2-pane" data-pane="esim">'
-        f'<div class="eq2-step"><span class="eq2-n">1</span><h3 class="eq2-step-t">{e(ui["step1"])}</h3></div>'
-        + box("in", ui["v2_ph_embed"])
-        + '<div class="eq2-row">'
-        f'<p class="eq2-hint" data-hint="esim" role="status" aria-live="polite">{e(ui["v2_idle"])}</p>'
-        '<span class="eq2-tools">'
-        f'<button type="button" class="eq2-mini-btn" data-act="paste">{e(ui["paste"])}</button>'
-        f'<button type="button" class="eq2-mini-btn" data-act="clear2">{e(ui["clear"])}</button>'
-        '</span></div>'
-        '<details class="eq2-adv">'
-        f'<summary>{e(ui["adv"])}</summary>'
-        '<div class="eq2-adv-fields">'
-        + F("addr2", ui["addr"], ui["addr_ph"])
-        + F("code2", ui["code"], ui["code_ph"])
-        + '</div></details>'
-        + '<div class="eq2-meta">'
-        + F("title", ui["c_title"], ui["title_ph"], 'maxlength="60"')
-        + F("sub", ui["c_sub"], ui["sub_ph"], 'maxlength="40"')
-        + '</div>'
-        f'<label class="eq2-chk"><input type="checkbox" data-f="num" checked><span>{e(ui["num"])}</span></label>'
-        + go
-        + '</div>'
+        H(
+            "EsimQrEmbedEq2Pane",
+            step1=ui["step1"],
+            box=box("in", ui["v2_ph_embed"]),
+            v2_idle=ui["v2_idle"],
+            paste=ui["paste"],
+            clear=ui["clear"],
+            adv=ui["adv"],
+            F=F("addr2", ui["addr"], ui["addr_ph"]),
+            F_2=F("code2", ui["code"], ui["code_ph"]),
+            F_3=F("title", ui["c_title"], ui["title_ph"], 'maxlength="60"'),
+            F_4=F("sub", ui["c_sub"], ui["sub_ph"], 'maxlength="40"'),
+            num=ui["num"],
+            go=go,
+        )
     )
     return (
-        f'<div class="esimqr esimqr-v2 is-embed" data-esimqr data-v2 data-mode="compact" data-lang="{lang}" '
-        f'data-max="{mx}" data-tpl="/assets/img/esimqr/card-template.webp?v={tpl_v}" '
-        f'data-logo="/assets/img/esimqr/logo.webp?v={logo_v}" '
-        f'data-dark="{e(c["qr_dark"])}" data-accent="{e(c["qr_accent"])}" data-bg="{e(c["qr_bg"])}" '
-        f'data-default="{e(c["default_text"])}">'
-        '<div class="eq2-embed">'
-        '<div class="eq2-panel is-embed">'
-        + pane_esim
-        + '<div class="eq2-out" data-out hidden>'
-        '<div class="eq2-bar">'
-        '<h2 data-out-h></h2>'
-        f'<button type="button" class="eq2-act" data-act="zip" hidden>{e(ui["zip"])}</button>'
-        '</div>'
-        '<ol class="eq2-grid" data-grid></ol>'
-        '</div>'
-        f'<p class="eq2-privline">{_eq2_ico("shield", "eq2-priv-i")}<span>{e(ui["priv"])}</span></p>'
-        '</div>'
-        '</div>'
-        '<div class="esimqr-big" data-big hidden>'
-        '<div class="esimqr-big-in">'
-        f'<button type="button" class="esimqr-big-x" data-act="big-close" aria-label="{"Close" if is_en else "关闭"}">×</button>'
-        '<canvas width="600" height="600"></canvas>'
-        '<div class="esimqr-actions">'
-        f'<button type="button" class="esimqr-btn" data-act="big-dl">{e(ui["dl"])}</button>'
-        f'<button type="button" class="esimqr-btn ghost" data-act="big-copy">{e(ui["copy"])}</button>'
-        '</div>'
-        '</div>'
-        '</div>'
-        '<div class="eq2-toast" data-toast role="status" aria-live="polite"></div>'
-        '</div>'
+        H(
+            "EsimQrEmbedEsimqr",
+            lang=lang,
+            mx=mx,
+            tpl_v=tpl_v,
+            logo_v=logo_v,
+            qr_dark=c["qr_dark"],
+            qr_accent=c["qr_accent"],
+            qr_bg=c["qr_bg"],
+            default_text=c["default_text"],
+            pane_esim=pane_esim,
+            zip=ui["zip"],
+            eq2_ico=_eq2_ico("shield", "eq2-priv-i"),
+            priv=ui["priv"],
+            aria_label="Close" if is_en else "关闭",
+            dl=ui["dl"],
+            copy=ui["copy"],
+        )
     )
 
 
@@ -9977,140 +9522,95 @@ def esim_qr_html_legacy(lang: str, cfg: dict | None = None, compact: bool = Fals
     modeswitch = ""
     if not compact:
         modeswitch = (
-            f'<div class="esimqr-modes" role="group" aria-label="{e(ui["mode_aria"])}">'
-            f'<button type="button" class="esimqr-mode is-on" data-emode="esim" aria-pressed="true">'
-            f'{e(ui["mode_esim"])}</button>'
-            f'<button type="button" class="esimqr-mode" data-emode="plain" aria-pressed="false">'
-            f'{e(ui["mode_plain"])}</button>'
-            '</div>'
+            H(
+                "EsimQrLegacyEsimqrModes",
+                mode_aria=ui["mode_aria"],
+                mode_esim=ui["mode_esim"],
+                mode_plain=ui["mode_plain"],
+            )
         )
     qr_icon = (
-        '<svg class="esimqr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        '<path fill="currentColor" d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5z'
-        'm9-2h3v3h-3v-3zm5 0h2v2h-2v-2zm-5 5h2v2h-2v-2zm3 1h2v2h-2v-2zm2 2h2v2h-2v-2z"/></svg>'
+        H("EsimQrLegacyEsimqrIco")
     )
     priv = (
-        '<p class="esimqr-priv">'
-        f'<b>{e(ui["priv"])}</b> '
-        f'<span>{e(ui["priv_more"])}</span>'
-        '</p>'
+        H("EsimQrLegacyEsimqrPriv", priv=ui["priv"], priv_more=ui["priv_more"])
     )
     single = (
-        '<div class="esimqr-single-body">'
-        '<div>'
-        '<div class="esimqr-fields" data-group="esim">'
-        f'<p class="esimqr-legend">{e(ui["legend_esim"])}</p>'
-        '<div class="esimqr-fcard">'
-        + _esimqr_field("addr", ui["addr"], ui["addr_ph"])
-        + _esimqr_field("code", ui["code"], ui["code_ph"])
-        + _esimqr_field("lpa", ui["lpa"], ui["lpa_ph"], wide=True)
-        + '</div>'
-        '</div>'
-        '<div class="esimqr-fields" data-group="plain" hidden>'
-        f'<p class="esimqr-legend">{e(ui["legend_plain"])}</p>'
-        '<div class="esimqr-fcard is-pill is-multi">'
-        '<label class="esimqr-field is-wide"><span>'
-        f'{e(ui["plain_text"])}</span>'
-        f'<textarea data-f="text" rows="4" placeholder="{e(ui["plain_ph"])}" spellcheck="false"></textarea>'
-        '</label>'
-        '</div>'
-        '</div>'
-        '<div class="esimqr-fields">'
-        + ('' if compact else f'<p class="esimqr-legend" data-lbl="legend_caption">{e(ui["legend_caption"])}</p>')
-        + ('<div class="esimqr-fcard">'
-           + _esimqr_field("title", ui["c_title"], ui["c_title_ph"], wide=True)
-           + _esimqr_field("sub", ui["c_sub"], ui["c_sub_ph"], wide=True)
-           + '</div>'
+        H(
+            "EsimQrLegacyEsimqrSingleBody",
+            legend_esim=ui["legend_esim"],
+            esimqr_field=_esimqr_field("addr", ui["addr"], ui["addr_ph"]),
+            esimqr_field_2=_esimqr_field("code", ui["code"], ui["code_ph"]),
+            esimqr_field_3=_esimqr_field("lpa", ui["lpa"], ui["lpa_ph"], wide=True),
+            legend_plain=ui["legend_plain"],
+            plain_text=ui["plain_text"],
+            plain_ph=ui["plain_ph"],
+            value='' if compact else H("EsimQrLegacyEsimqrLegend", legend_caption=ui["legend_caption"]),
+            x=H(
+            "EsimQrLegacyEsimqrFcard2",
+            esimqr_field=_esimqr_field("title", ui["c_title"], ui["c_title_ph"], wide=True),
+            esimqr_field_2=_esimqr_field("sub", ui["c_sub"], ui["c_sub_ph"], wide=True),
+        )
            if compact else
-           '<div class="esimqr-fcard is-pill">'
-           + _esimqr_field("caption", ui["caption"], ui["caption_ph"], wide=True)
-           + '</div>')
-        + '</div>'
-        '<div class="esimqr-actions">'
-        f'<button type="button" class="esimqr-btn" data-act="single-go">{qr_icon}{e(ui["go"])}</button>'
-        f'<button type="button" class="esimqr-btn ghost" data-act="single-clear">{e(ui["clear"])}</button>'
-        '</div>'
-        '<p class="esimqr-msg" data-msg="single" role="status" aria-live="polite"></p>'
-        '</div>'
-        '<div class="esimqr-out" data-out hidden>'
-        f'<div class="esimqr-card"><canvas data-canvas width="600" height="680" role="img" '
-        f'aria-label="{e(ui["canvas_alt"])}"></canvas></div>'
-        '<div class="esimqr-actions">'
-        f'<button type="button" class="esimqr-btn" data-act="single-dl">{e(ui["dl"])}</button>'
-        f'<button type="button" class="esimqr-btn ghost" data-act="single-copy">{e(ui["copy"])}</button>'
-        f'<button type="button" class="esimqr-btn ghost" data-act="single-share">{e(ui["share"])}</button>'
-        '</div>'
-        '</div>'
-        '</div>'
+           H(
+               "EsimQrLegacyEsimqrFcard",
+               esimqr_field=_esimqr_field("caption", ui["caption"], ui["caption_ph"], wide=True),
+           ),
+            qr_icon=qr_icon,
+            go=ui["go"],
+            clear=ui["clear"],
+            canvas_alt=ui["canvas_alt"],
+            dl=ui["dl"],
+            copy=ui["copy"],
+            share=ui["share"],
+        )
     )
     tabs = ""
     batch = ""
     if not compact:
         tabs = (
-            '<div class="esimqr-tabs" role="tablist">'
-            f'<button type="button" class="esimqr-tab is-on" data-tab="single" role="tab" '
-            f'aria-selected="true">{e(ui["tab_single"])}</button>'
-            f'<button type="button" class="esimqr-tab" data-tab="batch" role="tab" aria-selected="false">'
-            f'{e(ui["tab_batch"])} · {mx}</button>'
-            '</div>'
+            H("EsimQrLegacyEsimqrTabs", tab_single=ui["tab_single"], tab_batch=ui["tab_batch"], mx=mx)
         )
         batch = (
-            '<div class="esimqr-pane" data-pane="batch" hidden>'
-            '<div class="esimqr-fields">'
-            f'<p class="esimqr-legend">{e(ui["legend_bulk"])}</p>'
-            '<div class="esimqr-fcard is-pill is-multi">'
-            '<label class="esimqr-field is-wide">'
-            f'<span data-lbl="bulk">{e(ui["bulk"])}</span>'
-            f'<textarea data-f="bulk" rows="7" placeholder="{e(ui["bulk_ph"])}" spellcheck="false"></textarea>'
-            '</label>'
-            '</div>'
-            '</div>'
-            '<p class="esimqr-msg" data-msg="batch" role="status" aria-live="polite"></p>'
-            f'<p class="esimqr-hint" data-count-tip><span data-lbl="list_tip">{e(ui["list_tip"])}</span>'
-            f'<span data-count-wrap hidden>{" (" if is_en else "（"}<span data-count></span>'
-            f'{")" if is_en else "）"}</span></p>'
-            '<ol class="esimqr-list" data-list></ol>'
-            '<div class="esimqr-actions">'
-            f'<button type="button" class="esimqr-btn" data-act="batch-go">{qr_icon}{e(ui["gen"])}</button>'
-            f'<button type="button" class="esimqr-btn ghost" data-act="batch-clear">{e(ui["clear"])}</button>'
-            f'<button type="button" class="esimqr-btn ghost" data-act="zip" hidden>{e(ui["zip"])}</button>'
-            '</div>'
-            '<div class="esimqr-grid" data-grid></div>'
-            '</div>'
+            H(
+                "EsimQrLegacyEsimqrPane",
+                legend_bulk=ui["legend_bulk"],
+                bulk=ui["bulk"],
+                bulk_ph=ui["bulk_ph"],
+                list_tip=ui["list_tip"],
+                value=" (" if is_en else "（",
+                value_2=")" if is_en else "）",
+                qr_icon=qr_icon,
+                gen=ui["gen"],
+                clear=ui["clear"],
+                zip=ui["zip"],
+            )
         )
     hist = ""
     keep = ""
     if not compact:
         hist = (
-            '<div class="esimqr-hist" data-hist>'
-            f'<b>{e(ui["hist"])}</b>'
-            f'<p class="esimqr-hist-empty" data-hist-empty>{e(ui["hist_empty"])}</p>'
-            '<ul class="esimqr-hist-list" data-hist-list></ul>'
-            '</div>'
+            H("EsimQrLegacyEsimqrHist", hist=ui["hist"], hist_empty=ui["hist_empty"])
         )
-        keep = f'<p class="esimqr-keep">{e(ui["keep"])}</p>'
+        keep = H("EsimQrLegacyEsimqrKeep", keep=ui["keep"])
     return (
-        f'<div class="{cls}" {attrs} {style}>'
-        + modeswitch
-        + tabs
-        + (f'<p class="esimqr-hint">{e(ui["msg_hint"])}</p>' if compact else "")
-        + priv
-        + '<div class="esimqr-pane" data-pane="single">' + single + '</div>'
-        + batch
-        + hist
-        + keep
-        + '<div class="esimqr-big" data-big hidden>'
-        '<div class="esimqr-big-in">'
-        f'<button type="button" class="esimqr-big-x" data-act="big-close" '
-        f'aria-label="{"Close" if is_en else "关闭"}">×</button>'
-        '<canvas width="600" height="680"></canvas>'
-        '<div class="esimqr-actions">'
-        f'<button type="button" class="esimqr-btn" data-act="big-dl">{e(ui["dl"])}</button>'
-        f'<button type="button" class="esimqr-btn ghost" data-act="big-copy">{e(ui["copy"])}</button>'
-        '</div>'
-        '</div>'
-        '</div>'
-        '</div>'
+        H(
+            "EsimQrLegacy",
+            cls=cls,
+            attrs=attrs,
+            attrs_2=style,
+            modeswitch=modeswitch,
+            tabs=tabs,
+            im_qr_legacy_esimqr_hint=H("EsimQrLegacyEsimqrHint", msg_hint=ui["msg_hint"]) if compact else "",
+            priv=priv,
+            single=single,
+            batch=batch,
+            hist=hist,
+            keep=keep,
+            aria_label="Close" if is_en else "关闭",
+            dl=ui["dl"],
+            copy=ui["copy"],
+        )
     )
 
 
@@ -10125,11 +9625,14 @@ def esim_qr_section(lang: str) -> str:
     body = esim_qr_html(lang, guide.get("tool_cfg") or {}, compact=True)
     href = "/" + guide_path(slug, lang)
     return (
-        f'<section class="dp-sec is-esimqr"><h2>{e(ui["sec_h"])}</h2>'
-        f'<p class="esimqr-hint">{e(ui["sec_lead"])}</p>'
-        + body
-        + f'<p class="esimqr-hint"><a class="esimqr-link" href="{e(href)}">{e(ui["sec_link"])}</a></p>'
-        '</section>'
+        H(
+            "EsimQrSectionDpSec",
+            sec_h=ui["sec_h"],
+            sec_lead=ui["sec_lead"],
+            body=body,
+            href=href,
+            sec_link=ui["sec_link"],
+        )
     )
 
 
@@ -10245,6 +9748,7 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
     if read_note and not any(sec_role(x) == "sources" for x in ordered):
         ordered.append({"key": "sources", "h2": PROSE_GUIDE_H2["sources"], "blocks": [], "jump": False})
     sections_html: list[str] = []
+    appx_secs: set[str] = set()  # 「附录」小节（gd-appx）：广告插在第一节之前
     jump_items: list[tuple[str, str]] = []
     appx_at: int | None = None  # 「站内相关 / 来源与参考」第一节的位置，页尾提醒插在它前面
     for sec in ordered:
@@ -10286,15 +9790,16 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
         else:
             body = "".join(_gd_block_html(b, is_en, lang, need_deal) for b in blocks)
         if role == "sources" and read_note:
-            body += f'<p class="gd-src-note">{e(read_note)}</p>'
+            body += H("GuideGdSrcNote", read_note=read_note)
         h2 = _gd(PROSE_GUIDE_H2[role], is_en) if role in PROSE_GUIDE_H2 else _gd(sec["h2"], is_en)
         sec_lead = _gd(sec["lead"], is_en) if role == "body" and sec.get("lead") else ""
-        lead_html = f'<p class="gd-sec-lead">{e(sec_lead)}</p>' if sec_lead else ""
+        lead_html = H("GuideGdSecLead", sec_lead=sec_lead) if sec_lead else ""
         appx = " gd-appx" if role in PROSE_GUIDE_APPENDIX else ""
         sections_html.append(
-            f'<section class="gd-sec{appx}" id="{sid}">'
-            f'<h2 class="gd-h2">{e(h2)}</h2>{lead_html}{body}</section>'
+            H("GuideGdSec2", appx=appx, sid=sid, h2=h2, lead_html=lead_html, body=body)
         )
+        if appx:
+            appx_secs.add(sections_html[-1])
         if sec.get("jump") is not False:
             jump_items.append((sid, h2, "x" if role in ("faq", "caution", "related", "sources") else "",
                                h3_items))
@@ -10307,14 +9812,16 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
     cav = guide.get("caveats")
     if cav:
         caveats_html = "".join(
-            f'<div class="gd-caveat"><h3>{icon(str(c["icon"]), "gd-caveat-i")}'
-            f'{e(_gd(c["t"], is_en))}</h3><p>{e(_gd(c["b"], is_en))}</p></div>'
+            H(
+                "GuideGdCaveat",
+                icon=icon(str(c["icon"]), "gd-caveat-i"),
+                gd=_gd(c["t"], is_en),
+                gd_2=_gd(c["b"], is_en),
+            )
             for c in cav["items"]
         )
         caveats_block = (
-            f'<section class="gd-sec gd-sec-cav" id="sec-{e(str(cav["key"]))}">'
-            f'<h2 class="gd-h2">{e(_gd(cav["h2"], is_en))}</h2>'
-            f'<div class="gd-caveats">{caveats_html}</div></section>'
+            H("GuideGdSec", key=str(cav["key"]), gd=_gd(cav["h2"], is_en), caveats_html=caveats_html)
         )
         if cav.get("jump") is not False:
             jump_items.append((f'sec-{cav["key"]}', _gd(cav["h2"], is_en), "x"))
@@ -10328,7 +9835,7 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
     # 工具型指南也放（2026-12-08 21:52 站长改为要加）。
     gad = guide_page_ads_html(_guide_cat(str(guide["slug"])), lang)
     if gad:
-        at = next((i for i, h in enumerate(sections_html) if h.startswith('<section class="gd-sec gd-appx"')),
+        at = next((i for i, h in enumerate(sections_html) if h in appx_secs),
                   len(sections_html))
         sections_html.insert(at, gad)
 
@@ -10344,10 +9851,12 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
     end_iso = str(guide.get("end") or "")
     if end_iso and guide.get("ended_t") and today > parse_date(end_iso):
         ended_html = (
-            f'<div class="gd-tip is-warn">{icon("warn", "gd-tip-i")}'
-            f'<div class="gd-tip-b"><b>{e(_gd(guide["ended_t"], is_en))}</b>'
-            + (f'<p>{_gd_inline(_gd(guide["ended_b"], is_en))}</p>' if _gd(guide.get("ended_b") or ("", ""), is_en) else "")
-            + '</div></div>'
+            H(
+                "GuideGdTip",
+                icon=icon("warn", "gd-tip-i"),
+                gd=_gd(guide["ended_t"], is_en),
+                guide_p=H("GuideP", gd_inline=_gd_inline(_gd(guide["ended_b"], is_en))) if _gd(guide.get("ended_b") or ("", ""), is_en) else "",
+            )
         )
 
     # 页底 CTA 的详情页入口：取正文里第一张 deal 链接卡，没有就退回分类页。
@@ -10360,16 +9869,18 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
     # 2026-12-05 用户：页底「相关详情」按钮全部指南统一去掉（正文条目已有链接；cta.deal 文案保留不渲染）。
     if False and cta_deal:
         cta_deal_html = (
-            f'<a href="/{e(deal_path(cta_deal, lang))}">{icon("bank", "gd-cta-i")}'
-            f'{e(_gd(guide["cta"]["deal"], is_en))}</a>'
+            H(
+                "GuideA",
+                deal_path=deal_path(cta_deal, lang),
+                icon=icon("bank", "gd-cta-i"),
+                gd=_gd(guide["cta"]["deal"], is_en),
+            )
         )
     # 2026-12-13：分类页已删（crypto）的文章不再出「看全部 X 优惠」这枚 CTA——指过去是 404，
     # 没有页可落就干脆不出一颗空按钮；页底 CTA 整块跟着不出（那块里只有它和一直在关着的 cta.deal）。
     # 其他分类逐字不变。
     cta_main_html = (
-        f'<a class="gd-cta-main" href="/{e(cat_path(cat_slug, lang))}">'
-        f'{e(_gd(guide["cta"]["main"], is_en))}'
-        '<span class="cta-arr" aria-hidden="true">→</span></a>'
+        H("GuideGdCtaMain", cat_path=cat_path(cat_slug, lang), gd=_gd(guide["cta"]["main"], is_en))
         if cat_slug in CAT_PAGE_SLUGS else ""
     )
     cta_nav_html = ""
@@ -10377,10 +9888,12 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
         # 分行拼而不是塞在模板里的一行：compact_html 会去掉行首缩进但保留换行，
         # 这样非 crypto 的文章页产物与改前逐字节一致（不影响任何已有页面）。
         cta_nav_html = (
-            f'<nav class="gd-cta" aria-label="{e(ui("cat_aria"))}">\n'
-            f'        {cta_main_html}\n'
-            f'        {cta_deal_html}\n'
-            f'      </nav>'
+            H(
+                "GuideGdCta",
+                ui_cat_aria=ui("cat_aria"),
+                cta_main_html=cta_main_html,
+                cta_deal_html=cta_deal_html,
+            )
         )
 
     # 文章式指南里的 table 块（2026-12-04 OpenCode 免费模型指南）：页面上有 .gd-table 时
@@ -10599,12 +10112,12 @@ def render_prose_guide_page(guide: dict, deals_by_id: dict, en_map: dict, today,
         'adsense_head': format(adsense_head()),
         'sprite_svg': format(sprite_svg(GUIDE_ICONS + ("search",))),
         'href_home': _av(format(home)),
-        'brand_attrs': _attrs(format(al(*U['brand_aria']))),
+        'brand_attrs': _attrs(al(*U['brand_aria'])),
         'top_tg_html': format(top_tg_html()),
         'gf_btn': format(gf_btn),
         'dp_guides_pill': format(dp_guides_pill()),
         'float_html': format(dp_float_html(switch_href, switch_lang, switch_aria)),
-        'crumb_attrs': _attrs(format(al(*U['dp_crumb_aria']))),
+        'crumb_attrs': _attrs(al(*U['dp_crumb_aria'])),
         'ui_dp_crumb_home': format(ui('dp_crumb_home')),
         'guides_href': _av('/', format(e(guides_index_path(lang)))),
         'ui_gi_crumb': format(ui('gi_crumb')),
@@ -10647,24 +10160,34 @@ def gi_pager(cur: int, total: int, lang: str) -> str:
     parts, last = [], 0
     for n in show:
         if n - last > 1:
-            parts.append('<span class="gd-pg-gap" aria-hidden="true">…</span>')
+            parts.append(H("GiPagerGdPgGap"))
         if n == cur:
-            parts.append(f'<span class="gd-pg-n is-cur" aria-current="page">{n}</span>')
+            parts.append(H("GiPagerGdPgN6", n_=n))
         else:
-            parts.append(f'<a class="gd-pg-n" href="/{e(gi_page_path(lang, n))}">{n}</a>')
+            parts.append(H("GiPagerGdPgN5", gi_page_path=gi_page_path(lang, n), n_=n))
         last = n
     prev_l = "Previous page" if is_en else "上一页"
     next_l = "Next page" if is_en else "下一页"
     if cur > 1:
-        prev = f'<a class="gd-pg-n gd-pg-arr" href="/{e(gi_page_path(lang, cur - 1))}" rel="prev" aria-label="{prev_l}">{icon("chevron", "gd-pg-i is-prev")}</a>'
+        prev = H(
+            "GiPagerGdPgN4",
+            gi_page_path=gi_page_path(lang, cur - 1),
+            prev_l=prev_l,
+            icon=icon("chevron", "gd-pg-i is-prev"),
+        )
     else:
-        prev = f'<span class="gd-pg-n gd-pg-arr is-off" aria-hidden="true">{icon("chevron", "gd-pg-i is-prev")}</span>'
+        prev = H("GiPagerGdPgN3", icon=icon("chevron", "gd-pg-i is-prev"))
     if cur < total:
-        nxt = f'<a class="gd-pg-n gd-pg-arr" href="/{e(gi_page_path(lang, cur + 1))}" rel="next" aria-label="{next_l}">{icon("chevron", "gd-pg-i")}</a>'
+        nxt = H(
+            "GiPagerGdPgN2",
+            gi_page_path=gi_page_path(lang, cur + 1),
+            next_l=next_l,
+            icon=icon("chevron", "gd-pg-i"),
+        )
     else:
-        nxt = f'<span class="gd-pg-n gd-pg-arr is-off" aria-hidden="true">{icon("chevron", "gd-pg-i")}</span>'
+        nxt = H("GiPagerGdPgN", icon=icon("chevron", "gd-pg-i"))
     aria = "Pagination" if is_en else "翻页"
-    return f'<nav class="gd-pager" aria-label="{aria}">{prev}{"".join(parts)}{nxt}</nav>'
+    return H("GiPagerGdPager", aria=aria, prev=prev, parts="".join(parts), nxt=nxt)
 
 
 def gi_total_pages(lang: str) -> int:
@@ -10739,23 +10262,24 @@ def render_guides_index_page(today, lang: str, deals_by_id: dict | None = None, 
     # hreflang：两种语言都有这一页才互指；第 2 页起只在对方也有同页时才写
     if page == 1:
         gi_alt_links = (
-            f'<link rel="alternate" hreflang="{HREFLANG_ZH}" href="{guides_index_url("zh")}">\n'
-            f'<link rel="alternate" hreflang="en" href="{guides_index_url("en")}">\n'
-            f'<link rel="alternate" hreflang="x-default" href="{guides_index_url("en")}">\n'
+            H(
+                "GuidesIndexLink4",
+                HREFLANG_ZH=HREFLANG_ZH,
+                guides_index_url=guides_index_url("zh"),
+                guides_index_url_2=guides_index_url("en"),
+            )
         )
     elif page <= gi_total_pages(other):
         zh_u, en_u = SITE_URL + gi_page_path("zh", page), SITE_URL + gi_page_path("en", page)
         gi_alt_links = (
-            f'<link rel="alternate" hreflang="{HREFLANG_ZH}" href="{zh_u}">\n'
-            f'<link rel="alternate" hreflang="en" href="{en_u}">\n'
-            f'<link rel="alternate" hreflang="x-default" href="{en_u}">\n'
+            H("GuidesIndexLink3", HREFLANG_ZH=HREFLANG_ZH, zh_u=zh_u, en_u=en_u)
         )
     else:
         gi_alt_links = ""
     if page > 1:
-        gi_alt_links += f'<link rel="prev" href="{SITE_URL + gi_page_path(lang, page - 1)}">\n'
+        gi_alt_links += H("GuidesIndexLink2", SITE_URL=SITE_URL + gi_page_path(lang, page - 1))
     if page < total_pages:
-        gi_alt_links += f'<link rel="next" href="{SITE_URL + gi_page_path(lang, page + 1)}">\n'
+        gi_alt_links += H("GuidesIndexLink", SITE_URL=SITE_URL + gi_page_path(lang, page + 1))
     pager = gi_pager(page, total_pages, lang)
     # 2026-12-05 用户：合集页顶栏加首页同款搜索按钮，但只搜指南（全部页）；标题下纯文字专题筛选读同一份数据
     gi_btn, gi_modal = gi_search_parts(lang)
@@ -10823,18 +10347,18 @@ def render_guides_index_page(today, lang: str, deals_by_id: dict | None = None, 
         'adsense_head': format(adsense_head()),
         'sprite_svg': format(sprite_svg(GUIDE_ICONS + ("search",))),
         'href_home': _av(format(home)),
-        'brand_attrs': _attrs(format(al(*U['brand_aria']))),
+        'brand_attrs': _attrs(al(*U['brand_aria'])),
         'top_tg_html': format(top_tg_html()),
         'gi_btn': format(gi_btn),
         'top_home_html': format(top_home_html(lang)),
         'float_html': format(dp_float_html(switch_href, switch_lang, switch_aria)),
-        'crumb_attrs': _attrs(format(al(*U['dp_crumb_aria']))),
+        'crumb_attrs': _attrs(al(*U['dp_crumb_aria'])),
         'ui_dp_crumb_home': format(ui('dp_crumb_home')),
         'ui_gi_crumb': format(ui('gi_crumb')),
         'h1': format(e(h1)),
         'lead': format(e(lead)),
         'gi_filter': format(gi_filter),
-        'attrs_al_U_gi_aria': _attrs(format(al(*U['gi_aria']))),
+        'attrs_al_U_gi_aria': _attrs(al(*U['gi_aria'])),
         'cards_html': format(''.join(gi_cards_with_ads(cards, lang, page))),
         'gi_ads_tpl': format(gi_ads_tpl(lang)),
         'pager': format(pager),
@@ -10992,7 +10516,7 @@ def write_guide_pages(deals: list[dict], en_map: dict, today) -> int:
                 continue
             out = base / slug / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(redirect_stub(target, lang), encoding="utf-8")
+            emit_tree(out, redirect_stub(target, lang), compact=False)
     # 本次发布的指南清单：下次构建 guard_published_guides() 的基线（见 published_guide_pages）
     GUIDES_PUBLISHED.write_text(json.dumps(
         {slug: [lang for lang in ("zh", "en") if guide_in(slug, lang)]
@@ -11048,7 +10572,7 @@ def render_archive_page(archived: list[dict], en_map: dict, today, lang: str,
         cat_row(d, en_map.get(d["id"], {}), lang, today, ended_label=True) for d in archived
     )
     if not rows:
-        rows = f'<li class="cat-empty">{ui("cat_empty")}</li>'
+        rows = H("ArchiveCatEmpty", ui_cat_empty=ui("cat_empty"))
 
     chips = []
     for slug, meta in CAT_META.items():
@@ -11058,8 +10582,12 @@ def render_archive_page(archived: list[dict], en_map: dict, today, lang: str,
             continue
         label = CAT_EN.get(slug, (meta["label"], ""))[0] if is_en else meta["label"]
         chips.append(
-            f'<a class="cat-chip" href="/{e(cat_path(slug, lang))}">'
-            f'{icon(CAT_ICON.get(slug, "software"), "cat-chip-i")}<span>{e(label)}</span></a>'
+            H(
+                "ArchiveCatChip",
+                cat_path=cat_path(slug, lang),
+                icon=icon(CAT_ICON.get(slug, "software"), "cat-chip-i"),
+                label=label,
+            )
         )
 
     items = []
@@ -11112,118 +10640,56 @@ def render_archive_page(archived: list[dict], en_map: dict, today, lang: str,
         indent=2,
     )
 
-    return f"""<!DOCTYPE html>
-<html lang="{'en' if is_en else 'zh-CN'}" data-lang="{'en' if is_en else 'zh'}" data-today="{today.isoformat()}" data-consent-required="{CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-{security_meta()}
-<title>{e(seo_title)}</title>
-<meta name="description" content="{e(desc)}">
-<meta name="author" content="{site_name}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FAF4EC">
-<link rel="canonical" href="{canon}">
-<link rel="alternate" hreflang="{HREFLANG_ZH}" href="{archive_url('zh')}">
-<link rel="alternate" hreflang="en" href="{archive_url('en')}">
-<link rel="alternate" hreflang="x-default" href="{archive_url('en')}">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{SITE_WEB_NAME}">
-<meta property="og:locale" content="{og_locale}">
-<meta property="og:locale:alternate" content="{og_locale_alt}">
-<meta property="og:title" content="{e(seo_title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{canon}">
-<meta property="og:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="{e(h1)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(seo_title)}">
-<meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{og_image}?v={OG_IMAGE_VER}">
-<meta name="twitter:image:alt" content="{e(seo_title)}">
-
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={asset_ver('assets/css/detail.min.css')}">
-{consent_css_link()}
-<meta name="dh-votes-base" content="{SUBMIT_ENDPOINT}">
-
-<script type="application/ld+json">
-{ld}
-</script>
-{adsense_head()}
-</head>
-<body class="dp cat">
-
-{sprite_svg(CAT_PAGE_ICONS)}
-
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="{home}" {al(*U['brand_aria'])}>
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">
-      {top_tg_html()}{dp_guides_pill()}
-    </div>
-  </div>
-</header>
-{dp_float_html(switch_href, switch_lang, switch_aria)}
-
-<main id="top">
-  <div class="shell dp-wrap">
-    <nav class="dp-crumbs" {al(*U['dp_crumb_aria'])}>
-      <a href="{home}">{ui('dp_crumb_home')}</a>
-      <span class="dp-sep" aria-hidden="true">/</span>
-      <span class="dp-cur">{e(h1)}</span>
-    </nav>
-
-    <header class="cat-head">
-      <h1 class="cat-h1"><span class="cat-h1-i" aria-hidden="true">{icon('archive')}</span>{e(h1)}</h1>
-      <p class="cat-meta"><span class="cat-count">{ui('archive_count', n=n)}</span>
-        <span class="cat-dot" aria-hidden="true">·</span>
-        <span class="cat-sortnote">{ui('archive_sort_note')}</span></p>
-      <p class="cat-lead">{e(lead)}</p>
-    </header>
-
-    <ul class="cat-list">
-      {rows}
-    </ul>
-
-    <nav class="cat-switch" aria-label="{e(ui('cat_aria'))}">
-      <h2>{ui('cat_other')}</h2>
-      <div class="cat-chips">{''.join(chips)}</div>
-      <a class="cat-home" href="{home}">{ui('archive_home_link')}<span class="cta-arr" aria-hidden="true">→</span></a>
-    </nav>
-  </div>
-</main>
-
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{ui('foot_brand', y=today.year)}</span>
-    {legal_footer(lang)}
-    {icp_footer()}
-  </div>
-</footer>
-
-{DP_FAV_JS}
-{consent_js()}
-<script src="/assets/js/votes.min.js?v={asset_ver('assets/js/votes.min.js')}" defer></script>
-</body>
-</html>
-"""
+    return H(
+        "ArchivePage",
+        lang='en' if is_en else 'zh-CN',
+        data_lang='en' if is_en else 'zh',
+        isoformat=today.isoformat(),
+        CONSENT_REQUIRED=CONSENT_REQUIRED,
+        security_meta=security_meta(),
+        seo_title=seo_title,
+        desc=desc,
+        site_name=site_name,
+        canon=canon,
+        HREFLANG_ZH=HREFLANG_ZH,
+        archive_url=archive_url('zh'),
+        archive_url_2=archive_url('en'),
+        SITE_WEB_NAME=SITE_WEB_NAME,
+        og_locale=og_locale,
+        og_locale_alt=og_locale_alt,
+        og_image=og_image,
+        OG_IMAGE_VER=OG_IMAGE_VER,
+        h1=h1,
+        asset_ver=asset_ver('assets/css/style.min.css'),
+        asset_ver_2=asset_ver('assets/css/detail.min.css'),
+        consent_css_link=consent_css_link(),
+        SUBMIT_ENDPOINT=SUBMIT_ENDPOINT,
+        script=f"<script type=\"application/ld+json\">\n{ld}\n</script>",
+        adsense_head=adsense_head(),
+        sprite_svg=sprite_svg(CAT_PAGE_ICONS),
+        home=home,
+        attrs=al(*U['brand_aria']),
+        top_tg_html=top_tg_html(),
+        dp_guides_pill=dp_guides_pill(),
+        dp_float_html=dp_float_html(switch_href, switch_lang, switch_aria),
+        attrs_2=al(*U['dp_crumb_aria']),
+        ui_dp_crumb_home=ui('dp_crumb_home'),
+        icon=icon('archive'),
+        ui_archive_count=ui('archive_count', n=n),
+        ui_archive_sort_note=ui('archive_sort_note'),
+        lead=lead,
+        rows=rows,
+        ui_cat_aria=ui('cat_aria'),
+        ui_cat_other=ui('cat_other'),
+        chips=''.join(chips),
+        ui_archive_home_link=ui('archive_home_link'),
+        ui_foot_brand=ui('foot_brand', y=today.year),
+        legal_footer=legal_footer(lang),
+        icp_footer=icp_footer(),
+        DP_FAV_JS=DP_FAV_JS,
+        consent_js=consent_js(),
+        script_2=f"<script src=\"/assets/js/votes.min.js?v={asset_ver('assets/js/votes.min.js')}\" defer></script>",
+    )
 
 
 def write_archive_pages(deals: list[dict], en_map: dict, today) -> int:
@@ -11235,10 +10701,7 @@ def write_archive_pages(deals: list[dict], en_map: dict, today) -> int:
     for lang, base in (("zh", ARCHIVE_DIR), ("en", ARCHIVE_DIR_EN)):
         out = base / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(
-            compact_html(render_archive_page(archived, en_map, today, lang, live_slugs=live_zh)),
-            encoding="utf-8",
-        )
+        emit_tree(out, render_archive_page(archived, en_map, today, lang, live_slugs=live_zh))
         count += 1
     return count
 
@@ -12416,8 +11879,7 @@ def main() -> None:
         by_cat, home_by_cat, inline_ids = by_cat_l[lang], home_by_cat_l[lang], inline_ids_l[lang]
 
         rail = "".join(
-            f'<a href="#{anchor}" data-target="{anchor}" {al(U[key][0], U[key][1])}>{icon(icon_key)}'
-            f"<span>{ui(key)}</span></a>"
+            H("HomeA", anchor=anchor, attrs=al(U[key][0], U[key][1]), icon=icon(icon_key), ui=ui(key))
             for anchor, key, icon_key in NAV
         )
         # 2026-12-05 Jun：滑轨里不放「顶部」火箭；首页用内页同款右下角 .to-top（叠在 EN 上方，滚过约一屏出现，见 totop_html）
@@ -12456,10 +11918,16 @@ def main() -> None:
             cls = "hot-tab on" if on else "hot-tab"
             # id + roving tabindex：面板用 aria-labelledby 指回桌面那一组 tab（2026-12-08 #12）
             return (
-                f'<button class="{cls}" type="button" role="tab" id="hot-tab-{anchor}{suffix}" '
-                f'aria-selected="{"true" if on else "false"}" tabindex="{"0" if on else "-1"}" '
-                f'aria-controls="{anchor}" data-tab="{anchor}">'
-                f'{ui(key)}<b data-tabcount="{anchor}">{tab_counts[anchor]}</b></button>'
+                H(
+                    "HotTabButton",
+                    cls=cls,
+                    anchor=anchor,
+                    suffix=suffix,
+                    aria_selected="true" if on else "false",
+                    tabindex="0" if on else "-1",
+                    ui=ui(key),
+                    tab_counts=tab_counts[anchor],
+                )
             )
 
         # 「即将截止」tab：标签 + 一颗迷你日历小标。
@@ -12468,52 +11936,44 @@ def main() -> None:
         # 小标本身是按钮：点一下弹口径吐司；不再额外占一行宽度写「30天 / 30d」或单独 ⓘ。
         # 它必须是独立 <button>——<a> 里不能嵌按钮，否则键盘 / 读屏会把它当成链接的一部分。
         info_btn = (
-            '<button class="closing-cal" type="button" aria-expanded="false" '
-            'aria-controls="closing-toast" '
-            f'{al(*upair("closing_info_aria", n=window_days))}>'
-            f'{calendar_badge(window_days, "mint" if closing_used_window_b else "amber")}</button>'
+            H(
+                "HomeClosingCal",
+                attrs=al(*upair("closing_info_aria", n=window_days)),
+                calendar_badge=calendar_badge(window_days, "mint" if closing_used_window_b else "amber"),
+            )
         )
 
         def closing_tab(key: str, on: bool, suffix: str = "") -> str:
             cls = "hot-tab on" if on else "hot-tab"
             return (
-                '<span class="hot-tab-unit">'
-                f'<button class="{cls}" type="button" role="tab" id="hot-tab-closing{suffix}" '
-                f'aria-selected="{"true" if on else "false"}" tabindex="{"0" if on else "-1"}" '
-                f'aria-controls="closing" data-tab="closing">'
-                f'{ui(key)}<b data-tabcount="closing">{tab_counts["closing"]}</b></button>'
-                f'{info_btn}</span>'
+                H(
+                    "ClosingTabHotTabUnit",
+                    cls=cls,
+                    suffix=suffix,
+                    aria_selected="true" if on else "false",
+                    tabindex="0" if on else "-1",
+                    ui=ui(key),
+                    closing=tab_counts["closing"],
+                    info_btn=info_btn,
+                )
             )
 
-        hot_board = f"""
-      <div class="hot-board" id="hot" data-hot-board>
-        <div class="hot-tabs-mobile" role="tablist" {al(*U['hot_aria'])}>
-          {hot_tab('fresh', 'tab_fresh', True, '-m')}
-          {hot_tab('rank', 'tab_rank', False, '-m')}
-          {closing_tab('tab_closing', False, '-m')}
-          {hot_tab('lottery', 'tab_lottery', False, '-m')}
-        </div>
-        <div class="hot-panel hot-panel-main">
-          <div class="hot-tablist" role="tablist">
-            {hot_tab('fresh', 'tab_fresh_long', True)}
-            {hot_tab('rank', 'tab_rank_long', False)}
-          </div>
-          <div class="hot-panel-body" data-panel-body>
-            {board["fresh"]}
-            {board["rank"]}
-          </div>
-        </div>
-        <div class="hot-panel hot-panel-alt">
-          <div class="hot-tablist" role="tablist">
-            {closing_tab('tab_closing_long', True)}
-            {hot_tab('lottery', 'tab_lottery_long', False)}
-          </div>
-          <div class="hot-panel-body" data-panel-body>
-            {board["closing"]}
-            {board["lottery"]}
-          </div>
-        </div>
-      </div>"""
+        hot_board = H(
+            "HomeHotBoard",
+            attrs=al(*U['hot_aria']),
+            hot_tab=hot_tab('fresh', 'tab_fresh', True, '-m'),
+            hot_tab_2=hot_tab('rank', 'tab_rank', False, '-m'),
+            closing_tab=closing_tab('tab_closing', False, '-m'),
+            hot_tab_3=hot_tab('lottery', 'tab_lottery', False, '-m'),
+            hot_tab_4=hot_tab('fresh', 'tab_fresh_long', True),
+            hot_tab_5=hot_tab('rank', 'tab_rank_long', False),
+            fresh=board["fresh"],
+            rank=board["rank"],
+            closing_tab_2=closing_tab('tab_closing_long', True),
+            hot_tab_6=hot_tab('lottery', 'tab_lottery_long', False),
+            closing=board["closing"],
+            lottery=board["lottery"],
+        )
 
         modules = "".join(
             [
@@ -12729,14 +12189,14 @@ def main() -> None:
             'sprite_svg': format(sprite_svg()),
             'vector_defs': format(vector_defs()),
             'href_home': _av(format(home)),
-            'brand_attrs': _attrs(format(al(*U['brand_aria']))),
+            'brand_attrs': _attrs(al(*U['brand_aria'])),
             'top_tg_html': format(top_tg_html()),
-            'attrs_al_U_search_open_aria': _attrs(format(al(*U['search_open_aria']))),
+            'attrs_al_U_search_open_aria': _attrs(al(*U['search_open_aria'])),
             'icon_search': format(icon('search')),
             'ui_search_open': format(ui('search_open')),
             'dp_guides_pill': format(dp_guides_pill()),
             'ui_hero_h1': format(ui('hero_h1')),
-            'stat_active_tip': _attrs(format(tt(*upair('stat_active_hint', d=EXPIRING_DAYS, n=counts['expiring'])))),
+            'stat_active_tip': _attrs(tt(*upair('stat_active_hint', d=EXPIRING_DAYS, n=counts['expiring']))),
             'ui_stat_active': format(ui('stat_active')),
             'counts_active': format(counts['active']),
             'icon3d_hourglass_hg_i': format(icon3d('hourglass', 'hg-i')),
@@ -12749,22 +12209,22 @@ def main() -> None:
             'hot_board': format(hot_board),
             'modules': format(modules),
             'href_TG_GROUP_URL': _av(format(TG_GROUP_URL)),
-            'attrs_al_U_nav_submit_aria': _attrs(format(al(*U['nav_submit_aria']))),
+            'attrs_al_U_nav_submit_aria': _attrs(al(*U['nav_submit_aria'])),
             'icon_send': format(icon('send')),
             'ui_nav_submit': format(ui('nav_submit')),
-            'attrs_al_U_nav_aria': _attrs(format(al(*U['nav_aria']))),
+            'attrs_al_U_nav_aria': _attrs(al(*U['nav_aria'])),
             'rail': format(rail),
             'href_switch_href': _av(format(switch_href)),
             'hreflang_switch_hreflang': _av(format(switch_hreflang)),
-            'attrs_al_U_lang_switch_aria': _attrs(format(al(*U['lang_switch_aria']))),
+            'attrs_al_U_lang_switch_aria': _attrs(al(*U['lang_switch_aria'])),
             'ui_lang_switch': format(ui('lang_switch')),
             'totop_html': format(totop_html()),
             'ui_closing_info': format(ui('closing_info', d=EXPIRING_DAYS, n=CLOSING_SLOTS, w=window_days)),
             'search_index_url': _av(format(index_url)),
-            'attrs_al_U_modal_aria': _attrs(format(al(*U['modal_aria']))),
+            'attrs_al_U_modal_aria': _attrs(al(*U['modal_aria'])),
             'ui_modal_title': format(ui('modal_title')),
-            'attrs_al_Close': _attrs(format(al('关闭', 'Close'))),
-            'attrs_al_U_search_field_aria': _attrs(format(al(*U['search_field_aria']))),
+            'attrs_al_Close': _attrs(al('关闭', 'Close')),
+            'attrs_al_U_search_field_aria': _attrs(al(*U['search_field_aria'])),
             'placeholder_pht_search_ph': _av(format(pht('search_ph'))),
             'ui_idx_fail': format(ui('idx_fail')),
             'ui_idx_retry': format(ui('idx_retry')),
@@ -12796,7 +12256,7 @@ def main() -> None:
             'icon3d_verified_shield_vs_i': format(icon3d('verified-shield', 'vs-i')),
             'bi_Verified': format(bi('已核验', 'Verified')),
             'bi_Unverified': format(bi('待核实', 'Unverified')),
-            'result_count': format('<b data-result>0</b> matching' if is_en else '匹配 <b data-result>0</b> 条'),
+            'result_count': format(H("HomeB") if is_en else H("Home")),
             'ui_reset': format(ui('reset')),
             'ui_done': format(ui('done')),
             'data_msg_name_e_U_submit_need_name_1_if_': _av(format(e(U['submit_need_name'][1] if is_en else U['submit_need_name'][0]))),
@@ -12807,15 +12267,15 @@ def main() -> None:
             'data_done_report_e_U_submit_success_repo': _av(format(e(U['submit_success_report'][1] if is_en else U['submit_success_report'][0]))),
             'data_msg_failed_e_U_submit_failed_1_if_i': _av(format(e(U['submit_failed'][1] if is_en else U['submit_failed'][0]))),
             'data_msg_wait_e_U_submit_wait_1_if_is_en': _av(format(e(U['submit_wait'][1] if is_en else U['submit_wait'][0]))),
-            'attrs_al_U_close': _attrs(format(al(*U['close']))),
+            'attrs_al_U_close': _attrs(al(*U['close'])),
             'ui_submit_title': format(ui('submit_title')),
-            'attrs_al_U_submit_mode_aria': _attrs(format(al(*U['submit_mode_aria']))),
+            'attrs_al_U_submit_mode_aria': _attrs(al(*U['submit_mode_aria'])),
             'ui_submit_mode_submit': format(ui('submit_mode_submit')),
             'ui_submit_mode_report': format(ui('submit_mode_report')),
-            'attrs_al_U_submit_tg_aria': _attrs(format(al(*U['submit_tg_aria']))),
+            'attrs_al_U_submit_tg_aria': _attrs(al(*U['submit_tg_aria'])),
             'telegram_svg_sd_tg_i': format(telegram_svg('sd-tg-i')),
             'ui_submit_tg': format(ui('submit_tg')),
-            'attrs_al_U_submit_send': _attrs(format(al(*U['submit_send']))),
+            'attrs_al_U_submit_send': _attrs(al(*U['submit_send'])),
             'send_badge': format(send_badge()),
             'ui_submit_name': format(ui('submit_name')),
             'data_ph_submit_pht_submit_ph_name': _av(format(pht('submit_ph_name'))),
@@ -12827,7 +12287,7 @@ def main() -> None:
             'placeholder_pht_submit_ph_region': _av(format(pht('submit_ph_region'))),
             'data_al_submit_e_U_submit_notes_aria_1_i': _av(format(e(U['submit_notes_aria'][1] if is_en else U['submit_notes_aria'][0]))),
             'data_al_report_e_U_submit_notes_aria_rep': _av(format(e(U['submit_notes_aria_report'][1] if is_en else U['submit_notes_aria_report'][0]))),
-            'attrs_al_U_submit_notes_aria': _attrs(format(al(*U['submit_notes_aria']))),
+            'attrs_al_U_submit_notes_aria': _attrs(al(*U['submit_notes_aria'])),
             'data_ph_submit_pht_submit_ph_notes': _av(format(pht('submit_ph_notes'))),
             'data_ph_report_pht_submit_ph_notes_repor': _av(format(pht('submit_ph_notes_report'))),
             'ui_submit_success': format(ui('submit_success')),
@@ -12843,14 +12303,23 @@ def main() -> None:
         })
         return finalize_model(head), index_name, index_bytes
 
+    home_models: dict[str, tuple[dict, dict]] = {}
+    frag_groups: dict[str, list] = {}
     for lang in ("zh", "en"):
         page_model, index_name, index_bytes = render_page(lang)
-        page_model = split_home_details(page_model, lang)
+        chunks = cut_home_details(page_model, lang)
+        for cat in sorted(chunks):
+            frag_groups[f"{lang}-{cat}"] = list(chunks[cat].items())
+        home_models[lang] = (page_model, chunks)
+        # 搜索索引：首页只留地址，真正的数据落在这里（要提交，GitHub Pages 才发得出去）
+        (ROOT / "data" / index_name).write_bytes(index_bytes)
+    rendered = render_fragments(frag_groups)  # 卡片详情片段先过一次 Astro（data/details/*.json 的 ?v= 要进首页）
+    for lang in ("zh", "en"):
+        page_model, chunks = home_models[lang]
+        write_home_details(page_model, lang, chunks, rendered)
         target = OUT if lang == "zh" else EN_OUT
         target.parent.mkdir(parents=True, exist_ok=True)
         emit_page(target, page_model)
-        # 搜索索引：首页只留地址，真正的数据落在这里（要提交，GitHub Pages 才发得出去）
-        (ROOT / "data" / index_name).write_bytes(index_bytes)
 
     # 投票白名单清单 /data/deal-ids.json：只列「在售」条目（进行中 + 7 天内即将截止），
     # 给已部署的 vote-guard GAS 当每日清单源（它的 MANIFEST_SOURCES 优先取这份几 KB 的小文件，
@@ -12898,7 +12367,7 @@ def main() -> None:
     nf_pages = write_404_page(today)
     # 五类页面（首页 / 分类 / 详情 / 指南合集 / 指南文章）交给 Astro 出 HTML，落回原路径后再跑下面的校验
     astro_pages = render_astro_pages()
-    print(f"  Astro 渲染：{astro_pages} 页（首页 / 分类 / 详情 / 指南合集 / 指南文章）")
+    print(f"  Astro 渲染：{astro_pages} 页（全站页面：首页 / 分类 / 详情 / 指南 / 归档 / 合规 / 友链 / 链接合集 / 404 / 跳转占位页）")
     # 英文首页的卡片详情已切到 data/details/en-*.json：拼成一份临时 HTML（reports/，不上线）一起过英文冒烟
     en_det = ROOT / "reports" / "en-home-details.html"
     en_det.parent.mkdir(parents=True, exist_ok=True)
@@ -13004,8 +12473,12 @@ def render_404_page(today) -> str:
     set_lang("en")
     en_ui = {k: ui(k) for k in ("brand", "brand_sub", "dp_back")}
     en_foot = (
-        f'<span class="foot-brand">{ui("foot_brand", y=today.year)}</span>'
-        f"{legal_footer('en')}{icp_footer()}"
+        H(
+            "NotFoundFootBrand",
+            ui_foot_brand=ui("foot_brand", y=today.year),
+            legal_footer=legal_footer('en'),
+            icp_footer=icp_footer(),
+        )
     )
     en_brand_aria = U["brand_aria"][1]
     set_lang("zh")
@@ -13017,9 +12490,13 @@ def render_404_page(today) -> str:
         ("software", "软件与数字服务", "Software"),
     ]
     chips = "".join(
-        f'<a class="nf-chip" href="/{e(cat_path(slug, "zh"))}" data-en-href="/{e(cat_path(slug, "en"))}">'
-        f'<span data-en="{e(en_lbl)}">{e(zh)}</span>'
-        f'<span class="nf-chip-en" lang="en" data-en-hide>{e(en_lbl)}</span></a>'
+        H(
+            "NotFoundNfChip",
+            cat_path=cat_path(slug, "zh"),
+            cat_path_2=cat_path(slug, "en"),
+            en_lbl=en_lbl,
+            zh=zh,
+        )
         for slug, zh, en_lbl in cats
     )
     en_title = "Page not found" + _suffix(True)
@@ -13027,128 +12504,65 @@ def render_404_page(today) -> str:
     # 这段放在 <head> 里，先改 <html lang> / <title> / description，再让页面末尾的脚本换正文，
     # 英文路径的标签页标题与语言不再停到中文。正文按原样保留双语元素，不动布局。
     nf_head_script = (
-        "<script>(function(){if(!/^\\/en(\\/|$)/.test(location.pathname))return;"
-        "var r=document.documentElement;r.lang='en';r.setAttribute('data-lang','en');"
-        f"document.title={json.dumps(en_title)};"
-        "var m=document.querySelector('meta[name=\"description\"]');"
-        "if(m)m.setAttribute('content','This page is gone. Try the homepage, the search box, a category, or the archive of ended offers.');"
-        "})();</script>"
+        H(
+            "NotFoundScript2",
+            script=f"<script>(function(){{if(!/^\\/en(\\/|$)/.test(location.pathname))return;var r=document.documentElement;r.lang='en';r.setAttribute('data-lang','en');document.title={json.dumps(en_title)};var m=document.querySelector('meta[name=\"description\"]');if(m)m.setAttribute('content','This page is gone. Try the homepage, the search box, a category, or the archive of ended offers.');}})();</script>",
+        )
     )
     nf_script = (
-        "<script>(function(){if(!/^\\/en(\\/|$)/.test(location.pathname))return;"
-        "var d=document,r=d.documentElement;r.lang='en';r.setAttribute('data-lang','en');"
-        f"d.title={json.dumps(en_title)};"
-        "d.querySelectorAll('[data-en]').forEach(function(n){n.textContent=n.getAttribute('data-en')});"
-        "d.querySelectorAll('[data-en-href]').forEach(function(n){n.setAttribute('href',n.getAttribute('data-en-href'))});"
-        "d.querySelectorAll('[data-en-aria]').forEach(function(n){n.setAttribute('aria-label',n.getAttribute('data-en-aria'))});"
-        "d.querySelectorAll('[data-en-hide]').forEach(function(n){n.hidden=true});"
-        "var t=d.getElementById('nf-foot-en'),f=d.querySelector('footer .foot-line');"
-        "if(t&&f){f.innerHTML=t.innerHTML}})();</script>"
+        H(
+            "NotFoundScript",
+            script=f"<script>(function(){{if(!/^\\/en(\\/|$)/.test(location.pathname))return;var d=document,r=d.documentElement;r.lang='en';r.setAttribute('data-lang','en');d.title={json.dumps(en_title)};d.querySelectorAll('[data-en]').forEach(function(n){{n.textContent=n.getAttribute('data-en')}});d.querySelectorAll('[data-en-href]').forEach(function(n){{n.setAttribute('href',n.getAttribute('data-en-href'))}});d.querySelectorAll('[data-en-aria]').forEach(function(n){{n.setAttribute('aria-label',n.getAttribute('data-en-aria'))}});d.querySelectorAll('[data-en-hide]').forEach(function(n){{n.hidden=true}});var t=d.getElementById('nf-foot-en'),f=d.querySelector('footer .foot-line');if(t&&f){{f.innerHTML=t.innerHTML}}}})();</script>",
+        )
     )
-    return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-lang="zh" data-consent-required="{CONSENT_REQUIRED}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{security_meta()}
-<title>{e("页面走丢了 · CLMOW")}</title>
-<meta name="description" content="{e("这个页面不存在：链接可能已过期或活动已下架。回到CLMOW首页、站内搜索、分类目录或怀旧小屋继续找在架的免费资源与优惠。")}">
-{nf_head_script}
-<meta name="robots" content="noindex, follow">
-<meta name="theme-color" content="#FAF4EC">
-
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{SITE_WEB_NAME}">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="{e("页面走丢了 · CLMOW")}">
-<meta property="og:description" content="{e("这个页面不存在：链接可能已过期或活动已下架。回到CLMOW首页、站内搜索、分类目录或怀旧小屋继续找在架的免费资源与优惠。")}">
-<meta property="og:url" content="{SITE_URL}">
-<meta property="og:image" content="{OG_IMAGE}?v={OG_IMAGE_VER}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="CLMOW · 每日核验的全球优惠情报">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e("页面走丢了 · CLMOW")}">
-<meta name="twitter:description" content="{e("这个页面不存在：链接可能已过期或活动已下架。回到CLMOW首页、站内搜索、分类目录或怀旧小屋继续找在架的免费资源与优惠。")}">
-<meta name="twitter:image" content="{OG_IMAGE}?v={OG_IMAGE_VER}">
-
-<link rel="icon" href="/favicon.ico?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="stylesheet" href="/assets/css/style.min.css?v={asset_ver('assets/css/style.min.css')}">
-<link rel="stylesheet" href="/assets/css/detail.min.css?v={asset_ver('assets/css/detail.min.css')}">
-{consent_css_link()}
-<script>{_NOGA_INLINE}</script>
-{cf_analytics_head()}
-</head>
-<body class="dp nf-page">
-
-{sprite_svg(("chevron",))}
-
-<header class="topbar">
-  <div class="shell topbar-in">
-    <a class="brand" href="/" data-en-href="/en/" data-en-aria="{e(en_brand_aria)}" {al(*U['brand_aria'])}>
-      <picture class="brand-pic">
-        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
-        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
-             width="333" height="156" decoding="async">
-      </picture>
-    </a>
-    <div class="dp-top">
-      <a class="dp-back" href="/" data-en-href="/en/">{icon('chevron', 'dp-back-i')}<span data-en="{e(en_ui['dp_back'])}">{ui('dp_back')}</span></a>
-      <a class="top-guides" href="/guides/" data-en-href="/en/guides/" data-en-aria="{e(U['top_guides_aria'][1])}" aria-label="{e(U['top_guides_aria'][0])}">{guides_icon()}<span class="top-guides-t" data-en="{e(U['top_guides'][1])}">{e(U['top_guides'][0])}</span><span class="top-guides-s" data-en="{e(U['top_guides_short'][1])}">{e(U['top_guides_short'][0])}</span></a>
-    </div>
-  </div>
-</header>
-<a class="lang-switch" id="lang-switch" href="/en/" hreflang="en" data-en-href="/" data-en-aria="切换到中文" {al("Switch to English", "Switch to English")}><span lang="en" data-en="中文">EN</span></a>
-
-<main id="top">
-  <div class="shell dp-wrap nf-wrap">
-    <article class="dp-card nf-card">
-      <img src="/assets/404-torn-ticket.webp" alt="" class="nf-emblem" width="400" height="243" decoding="async">
-      <span class="nf-code" aria-hidden="true">404 · NOT FOUND</span>
-      <h1 class="nf-h1" data-en="This page is gone">这个页面被薅走了</h1>
-      <p class="nf-lead" data-en="This page is gone. Try the homepage, the search box, a category, or the archive of ended offers.">链接可能已经过期、改名，或者那条活动已经下架归档。下面几条路都能回到在架的情报。</p>
-      <p class="nf-lead-en" lang="en" data-en-hide>This page is gone. Try the homepage, the search box, a category, or the archive of ended offers.</p>
-      <ul class="nf-links">
-        <li><a class="nf-link nf-primary" href="/" data-en-href="/en/" data-en="Back to home">{e("回到首页")}</a></li>
-        <li><a class="nf-link" href="/#search" data-en-href="/en/#search" data-en="Search">{e("站内搜索")}</a></li>
-        <li><a class="nf-link" href="/en/" hreflang="en" lang="en" data-en-href="/" data-en="中文">English</a></li>
-        <li><a class="nf-link" href="/archive/" data-en-href="/en/archive/" data-en="{e(U["mod_archive"][1])}">{e("怀旧小屋")}</a></li>
-      </ul>
-      <div class="nf-cats">
-        <h2 data-en="Browse by category">按分类逛</h2>
-        <div class="nf-chips">{chips}</div>
-      </div>
-    </article>
-  </div>
-</main>
-
-<footer>
-  <div class="shell foot-line">
-    <span class="foot-brand">{ui('foot_brand', y=today.year)}</span>
-    {legal_footer("zh")}
-    {icp_footer()}
-  </div>
-</footer>
-
-<template id="nf-foot-en">{en_foot}</template>
-{nf_script}
-{consent_js()}
-</body>
-</html>
-"""
+    return H(
+        "NotFoundPage",
+        CONSENT_REQUIRED=CONSENT_REQUIRED,
+        security_meta=security_meta(),
+        v="页面走丢了 · CLMOW",
+        content="这个页面不存在：链接可能已过期或活动已下架。回到CLMOW首页、站内搜索、分类目录或怀旧小屋继续找在架的免费资源与优惠。",
+        nf_head_script=nf_head_script,
+        SITE_WEB_NAME=SITE_WEB_NAME,
+        SITE_URL=SITE_URL,
+        OG_IMAGE=OG_IMAGE,
+        OG_IMAGE_VER=OG_IMAGE_VER,
+        asset_ver=asset_ver('assets/css/style.min.css'),
+        asset_ver_2=asset_ver('assets/css/detail.min.css'),
+        consent_css_link=consent_css_link(),
+        script=f"<script>{_NOGA_INLINE}</script>",
+        cf_analytics_head=cf_analytics_head(),
+        sprite_svg=sprite_svg(("chevron",)),
+        en_brand_aria=en_brand_aria,
+        attrs=al(*U['brand_aria']),
+        icon=icon('chevron', 'dp-back-i'),
+        dp_back=en_ui['dp_back'],
+        ui_dp_back=ui('dp_back'),
+        top_guides_aria=U['top_guides_aria'][1],
+        top_guides_aria_2=U['top_guides_aria'][0],
+        guides_icon=guides_icon(),
+        top_guides=U['top_guides'][1],
+        top_guides_2=U['top_guides'][0],
+        top_guides_short=U['top_guides_short'][1],
+        top_guides_short_2=U['top_guides_short'][0],
+        attrs_2=al("Switch to English", "Switch to English"),
+        v_2="回到首页",
+        v_3="站内搜索",
+        mod_archive=U["mod_archive"][1],
+        v_4="怀旧小屋",
+        chips=chips,
+        ui_foot_brand=ui('foot_brand', y=today.year),
+        legal_footer=legal_footer("zh"),
+        icp_footer=icp_footer(),
+        en_foot=en_foot,
+        nf_script=nf_script,
+        consent_js=consent_js(),
+    )
 
 
 def write_404_page(today) -> int:
     """写根目录 404.html（只有这一份，英文路径的 404 也由它接住）。"""
     out = ROOT / "404.html"
-    out.write_text(compact_html(render_404_page(today)), encoding="utf-8")
+    emit_tree(out, render_404_page(today))
     return 1
 
 

@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_prose_guide_page(): 文章式常青指南（2026-12-03 Wise Wisetag）：面包屑 + 导语 + 吸顶目录 + 分节正文 + 提醒。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<section class="gd-sec gd-sec-cav" id={`sec-${p.key}`}><h2 class="gd-h2">{p.gd}</h2><div class="gd-caveats"><H n={p.caveats_html} /></div></section>

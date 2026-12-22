@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py top_search_btn(): 顶栏搜索圆钮：标记与首页 .search-btn 同一套（放大镜 + 文案 + ⌘K），在 .top-right 里只显示放大镜。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<button class="search-btn top-search" id={p.btn_id} type="button" aria-haspopup="dialog" aria-label={p.aria}><span class="sb-q"><H n={p.icon} /><span class="sb-text">{p.text}</span></span><kbd>⌘K</kbd></button>

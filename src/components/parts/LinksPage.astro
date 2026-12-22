@@ -1,0 +1,145 @@
+---
+// Filled by scripts/build_site.py render_links_page(): 一页友链（单语）：面包屑 + 头图区 + 友链卡片 + 申请友链（表单 + 复制本站信息）+ 页脚。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={p.lang} data-lang={p.data_lang} data-today={p.isoformat} data-consent-required={p.CONSENT_REQUIRED}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<H n={p.security_meta} />
+<title>{p.title}</title>
+<meta name="description" content={p.desc}>
+<meta name="author" content={p.site_name}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={p.canon}>
+<link rel="alternate" hreflang={p.HREFLANG_ZH} href={p.SITE_URL}>
+<link rel="alternate" hreflang="en" href={p.SITE_URL_2}>
+<link rel="alternate" hreflang="x-default" href={p.SITE_URL_2}>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={p.SITE_WEB_NAME}>
+<meta property="og:locale" content={p.content}>
+<meta property="og:locale:alternate" content={p.content_2}>
+<meta property="og:title" content={p.title}>
+<meta property="og:description" content={p.desc}>
+<meta property="og:url" content={p.canon}>
+<meta property="og:image" content={`${p.og_image}?v=${p.OG_IMAGE_VER}`}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={p.title}>
+<meta name="twitter:description" content={p.desc}>
+<meta name="twitter:image" content={`${p.og_image}?v=${p.OG_IMAGE_VER}`}>
+<meta name="twitter:image:alt" content={p.title}>
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={`/assets/css/style.min.css?v=${p.asset_ver}`}>
+<link rel="stylesheet" href={`/assets/css/detail.min.css?v=${p.asset_ver_2}`}>
+<H n={p.consent_css_link} />
+<meta name="dh-copy" content={`${p.copy_done}|${p.copy_manual}`}>
+<H n={p.script} />
+<H n={p.LINKS_CSS} />
+
+<H n={p.script_2} />
+<H n={p.adsense_head} />
+</head>
+<body class="dp">
+
+<H n={p.sprite_svg} />
+<H n={p.vector_defs} />
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href={p.home} {...p.attrs}>
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top">
+      <H n={p.dp_guides_pill} />
+    </div>
+  </div>
+</header>
+<H n={p.dp_float_html} />
+
+<main id="top">
+  <div class="shell dp-wrap">
+    <nav class="dp-crumbs" {...p.attrs_2}>
+      <a href={p.home}><H n={p.ui_dp_crumb_home} /></a>
+      <span class="dp-sep" aria-hidden="true">/</span>
+      <span class="dp-cur">{p.h1}</span>
+    </nav>
+
+    <header class="fl-hero">
+      <div>
+        <h1>{p.h1}</h1>
+        <p>{p.lead}</p>
+        <p class="fl-cnt">{p.count_line}</p>
+      </div>
+      <img class="fl-logo" src={`/assets/links/bricksub-logo.webp?v=${p.asset_ver_3}`} alt={p.site_name_2}
+           width="240" height="62" decoding="async">
+    </header>
+
+    <h2 class="fl-h2">{p.list_h}</h2>
+    <div class="fl-grid">
+<H n={p.cards} />
+<a class="fl-card is-empty" href="#apply">
+<img class="fl-sheep-s" src="/assets/links/sheep.webp" alt="" width="40" height="33" loading="lazy" decoding="async">
+<span class="fl-tx"><span class="fl-n">{p.empty_name}</span><span class="fl-d">{p.empty_desc}</span></span></a>
+    </div>
+
+    <h2 class="fl-h2" id="apply">{p.apply_h}</h2>
+    <section class="fl-apply" id="fl-apply">
+      <ol>
+        <H n={p.links_lis} />
+      </ol>
+      <dl class="fl-info">
+        <H n={p.own} />
+      </dl>
+      <div class="fl-btns">
+        <button class="fl-btn" type="button" id="fl-open" aria-expanded="false" aria-controls="fl-form">{p.apply_btn}</button>
+        <button class="fl-btn ghost url-copy" type="button" data-copy={p.copy_attr}>{p.copy_btn}</button>
+      </div>
+      <form class="fl-form" id="fl-form" hidden novalidate>
+        <H n={p.fields} />
+        <div class="fl-btns">
+          <button class="fl-btn" type="button" id="fl-send">{p.send}</button>
+          <button class="fl-btn ghost" type="button" id="fl-close">{p.close}</button>
+        </div>
+        <p class="fl-msg" id="fl-msg" role="status" aria-live="polite"></p>
+      </form>
+      <!-- 蜜罐：机器人才会填的陷阱字段，视觉上移出屏幕。写法照首页 #sd-hp（build_site.py 的 sd-form）：
+           ① textarea 而不是 input type=text（安卓 Chrome 只按控件类型弹填充辅助栏）；
+           ② 没有 label（原来那个「公司/组织」会让 Chrome 地址自动填充当成 organization 字段填上）；
+           ③ 不在 <form> 里——安卓 Chrome 的 Autofill 启发式看到 <form> 加这样的框就会填，
+           ④ 带密码管理器的四个豁免属性。id 仍是 fl-hp，表单 JS 照旧读它。 -->
+      <div class="fl-hp" aria-hidden="true"><textarea id="fl-hp" rows="1" tabindex="-1" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"></textarea></div>
+      <img class="fl-peek" src="/assets/links/sheep.webp" alt="" width="150" height="122" loading="lazy" decoding="async">
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><H n={p.ui_foot_brand} /></span>
+    <H n={p.legal_footer} />
+    <H n={p.icp_footer} />
+  </div>
+</footer>
+
+<H n={p.DP_FAV_JS} />
+<H n={p.form_js} />
+<H n={p.consent_js} />
+</body>
+</html>{"\n"}

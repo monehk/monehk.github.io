@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py esim_qr_html_v2_embed.box()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<div class="eq2-box"><textarea data-f={p.field_name} rows={p.rows} placeholder={p.ph} spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea><button type="button" class="eq2-trash" data-act="clear" aria-label={p.clear}><H n={p.eq2_ico} /></button></div>

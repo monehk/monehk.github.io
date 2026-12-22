@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py _gd_block_html(): 文章式指南的一个内容块：段落 / 结论表 / 步骤 / 客服对话 / 提醒 / 要点 / 站内链接。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<p class="gd-table-note" id={`gd-tbl-${p.key}`}>{p.gd}</p><ul class="gd-points" aria-describedby={`gd-tbl-${p.key}`}><H n={p.li_html} /></ul>

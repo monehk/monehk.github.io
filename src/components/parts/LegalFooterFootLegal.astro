@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py legal_footer(): 页脚那一行极简文字链接（首页 / 分类页 / 详情页 / 合规页 / 指南页共用）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="foot-legal" {...p.attrs}><H n={p.links} /><H n={p.tail} /></span>

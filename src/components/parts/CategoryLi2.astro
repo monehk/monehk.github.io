@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py render_category_page(): 一个分类目录页（单语）：面包屑 + 标题导语 + 全部活跃条目 + 其他分类导航。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li><a class={p.cls} href={`#sec-${p.skey}`} data-sec={`sec-${p.skey}`} aria-label={`${p.sec_title}${p.n_aria}`}><span class="cat-jump-t"><H n={p.lbl_html} /></span></a></li>

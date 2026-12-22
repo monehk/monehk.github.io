@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Collect the built site into dist/ for GitHub Pages (actions/upload-pages-artifact).
 
-Run after scripts/build_site.py (which renders the five Astro page types and writes every
-other output in place). Until 2026-12-23 GitHub Pages served the repository root of `main`
+Run after scripts/build_site.py (which renders every page with Astro and writes it, and every
+other output, in place). Until 2026-12-23 GitHub Pages served the repository root of `main`
 as-is; dist/ reproduces that tree — every file that used to be published keeps its URL —
 minus local-only / build-tooling paths that were never part of the published repo.
 

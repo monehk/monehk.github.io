@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py cat_guide_card(): 分类页「更多...」顶部的常青指南入口（只给 CAT_GUIDE_SLUGS 里的分类）。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<a class="cat-guide" href={`/${p.guide_path}`}><span class="cat-guide-i"><H n={p.icon} /></span><span class="cat-guide-body"><span class="cat-guide-k">{p.kicker}</span><strong class="cat-guide-t">{p.title}</strong><span class="cat-guide-d">{p.desc}</span></span><H n={p.icon_2} /></a>

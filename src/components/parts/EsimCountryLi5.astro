@@ -1,0 +1,6 @@
+---
+// Filled by scripts/esim_pages.py render_country()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<li><a href={`/en/esim/${p.slug_e}/${p.d}-days/`}><H n={p.d_2} /> days in <H n={p.name_e} /></a></li>

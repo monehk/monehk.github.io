@@ -1,0 +1,204 @@
+{
+ "_about": "站内图标 sprite 的图形（2026-12-23 从 scripts/build_site.py 的 _SYMBOLS / _DP_SYMBOLS 搬来）。symbols：首页 / 分类页整份 sprite 带的全部图标；dp_symbols：只在详情页真的用到时才写进那页 sprite。每项 inner 是 <symbol> 里的图形原文，size 为 viewBox 边长，sw 为 stroke-width（都照旧按原输出写成字符串）。注意 hourglass 的 inner 带着历史输出里的 ('…',) 外壳（_HOURGLASS_INNER 当年是一元组），页面逐字节对齐保留了它；要修请单独改并接受页面变化。",
+ "symbols": [
+  {
+   "key": "today",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M12 2.9c2.9 3.1 4.6 5.7 4.6 8.5a4.6 4.6 0 1 1-9.2 0c0-2.8 1.7-5.4 4.6-8.5Z\" fill=\"currentColor\" fill-opacity=\".26\"/><path d=\"M12 9.4c1.3 1.5 2 2.7 2 4a2 2 0 1 1-4 0c0-1.3.7-2.5 2-4Z\" fill=\"currentColor\" fill-opacity=\".5\" stroke=\"none\"/>",
+   "note": "新收录：暖色火苗"
+  },
+  {
+   "key": "trends",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M3.5 17.4 8.6 11.9l3.2 3.05 5.6-6.1 1.9 1.9v6.65H3.5Z\" fill=\"currentColor\" fill-opacity=\".16\" stroke=\"none\"/><path d=\"M3.5 17.4 8.6 11.9l3.2 3.05 5.6-6.1\" stroke-width=\"2.05\"/><path d=\"M13.6 8.6h5.4v5.4\" stroke-width=\"2.05\"/>",
+   "note": "发现（滑轨热榜入口）：一直向上跑的折线 + 上箭头，线下带一层淡焦糖面（趋势感）"
+  },
+  {
+   "key": "rank",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M7.6 3.5h8.8v4.9a4.4 4.4 0 0 1-8.8 0V3.5Z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M7.6 5.1H5.1a2.6 2.6 0 0 0 2.6 4.6\"/><path d=\"M16.4 5.1h2.5a2.6 2.6 0 0 1-2.6 4.6\"/><path d=\"M12 12.8v2.4\"/><path d=\"M9.2 15.2h5.6v3.3H9.2z\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"M7.8 18.5h8.4\"/>",
+   "note": "榜单：奖杯"
+  },
+  {
+   "key": "ai",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<rect x=\"4.7\" y=\"4.7\" width=\"14.6\" height=\"14.6\" rx=\"4.3\" fill=\"currentColor\" fill-opacity=\".12\"/><rect x=\"4.7\" y=\"4.7\" width=\"14.6\" height=\"14.6\" rx=\"4.3\"/><path d=\"M12 8.35c.5 2.05 1.25 2.8 3.3 3.3-2.05.5-2.8 1.25-3.3 3.3-.5-2.05-1.25-2.8-3.3-3.3 2.05-.5 2.8-1.25 3.3-3.3Z\" fill=\"currentColor\" fill-opacity=\".5\" stroke=\"none\"/><path d=\"M9.15 2.8v1.9M12 2.8v1.9M14.85 2.8v1.9M9.15 19.3v1.9M12 19.3v1.9M14.85 19.3v1.9\" stroke-width=\"1.5\"/><path d=\"M2.8 9.15h1.9M2.8 12h1.9M2.8 14.85h1.9M19.3 9.15h1.9M19.3 12h1.9M19.3 14.85h1.9\" stroke-width=\"1.5\"/>",
+   "note": "AI：方芯芯片（2026-12-01 Jun #28614「重绘」）——原来那版四周 12 根粗引脚 + 芯内歪斜的 「A」在 20px 里糊成一团。现在：圆角芯片外框 1.7 描边 + 极淡芯片面，四边各 3 根细引脚（1.5）， 芯内换成严格居中的四角星（软填充），小尺寸下也一眼是「芯片 + AI」而不是一团墨点。"
+  },
+  {
+   "key": "crypto",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<circle cx=\"12\" cy=\"12\" r=\"8.7\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M10.2 7.7v8.6\" stroke-width=\"1.9\"/><path d=\"M10.2 7.9h3a2 2 0 0 1 0 4h-3\" stroke-width=\"1.8\"/><path d=\"M10.2 11.9h3.3a2.05 2.05 0 0 1 0 4.1h-3.3\" stroke-width=\"1.8\"/><path d=\"M11.4 6.4v1.3M11.4 16.3v1.3\" stroke-width=\"1.6\"/>",
+   "note": "币：金币 + ₿（正圆描边 + 淡焦糖币面 + 焦糖 ₿，选中态整枚转白）"
+  },
+  {
+   "key": "bank",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<rect x=\"2.5\" y=\"5.2\" width=\"19\" height=\"13.6\" rx=\"3.3\" fill=\"currentColor\" fill-opacity=\".14\"/><path d=\"M2.5 9.5h19\" stroke-width=\"2.2\"/><rect x=\"5.3\" y=\"12.3\" width=\"4.7\" height=\"3.5\" rx=\"1.1\" fill=\"currentColor\" fill-opacity=\".34\" stroke=\"none\"/><path d=\"M12.6 14h5.6\"/>",
+   "note": "卡：银行卡（圆角卡面淡焦糖 + 磁条 + 芯片）"
+  },
+  {
+   "key": "cloud",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M7.4 17.9h9.2a3.5 3.5 0 0 0 .35-6.98A5.35 5.35 0 0 0 7.1 10.25 3.85 3.85 0 0 0 7.4 17.9Z\" fill=\"currentColor\" fill-opacity=\".16\"/>",
+   "note": "云：云朵（淡焦糖云面 + 焦糖轮廓）"
+  },
+  {
+   "key": "esim",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M7.3 3.3h6.15l4.35 4.35v12.1a2 2 0 0 1-2 2H7.3a2 2 0 0 1-2-2V5.3a2 2 0 0 1 2-2Z\" fill=\"currentColor\" fill-opacity=\".14\"/><rect x=\"8.15\" y=\"11.5\" width=\"6.5\" height=\"5.5\" rx=\"1.3\" fill=\"currentColor\" fill-opacity=\".3\" stroke=\"none\"/><path d=\"M9.4 8.8h2.1\"/>",
+   "note": "eSIM：SIM 卡（切角卡面 + 触点方片）"
+  },
+  {
+   "key": "clock",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<circle cx=\"12\" cy=\"13.6\" r=\"6.8\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"M12 10.1v3.6l2.3 1.5\"/><path d=\"M4.9 6.9 7 4.8M19.1 6.9 17 4.8\"/><path d=\"M9 20.4l-1.1 1.2M15 20.4l1.1 1.2\"/>",
+   "note": "截止：闹钟"
+  },
+  {
+   "key": "software",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<rect x=\"3.4\" y=\"3.4\" width=\"7.4\" height=\"7.4\" rx=\"2.1\" fill=\"currentColor\" fill-opacity=\".32\" stroke=\"none\"/><rect x=\"13.2\" y=\"3.4\" width=\"7.4\" height=\"7.4\" rx=\"2.1\"/><rect x=\"3.4\" y=\"13.2\" width=\"7.4\" height=\"7.4\" rx=\"2.1\"/><rect x=\"13.2\" y=\"13.2\" width=\"7.4\" height=\"7.4\" rx=\"2.1\" fill=\"currentColor\" fill-opacity=\".32\" stroke=\"none\"/>",
+   "note": "软件：2×2 应用宫格（对角线两块实心、另两块描边，单色也能读出「宫格」）"
+  },
+  {
+   "key": "gift",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M3.9 9.5h16.2v3.4H3.9z\" fill=\"currentColor\" fill-opacity=\".34\"/><path d=\"M5.3 12.9h13.4v7.2a1.7 1.7 0 0 1-1.7 1.7H7a1.7 1.7 0 0 1-1.7-1.7v-7.2Z\" fill=\"currentColor\" fill-opacity=\".16\"/><path d=\"M12 9.5v12.1\"/><path d=\"M12 9.2C10.6 5.9 9.3 4.9 7.9 4.9a2.05 2.05 0 0 0 0 4.1H12Zm0 0c1.4-3.3 2.7-4.3 4.1-4.3a2.05 2.05 0 0 1 0 4.1H12Z\"/>",
+   "note": "抽奖：礼物盒"
+  },
+  {
+   "key": "archive",
+   "size": "24",
+   "sw": "1.8",
+   "inner": "<path d=\"M12 3.3 21 10.5H3L12 3.3Z\" fill=\"currentColor\" fill-opacity=\".38\"/><path d=\"M5.1 10.5h13.8v9.2a1.5 1.5 0 0 1-1.5 1.5H6.6a1.5 1.5 0 0 1-1.5-1.5v-9.2Z\" fill=\"currentColor\" fill-opacity=\".12\"/><path d=\"M16.2 6.2h2.3v4.3\"/><rect x=\"10.6\" y=\"15.2\" width=\"2.8\" height=\"6\" rx=\".9\" fill=\"currentColor\" fill-opacity=\".55\" stroke=\"none\"/>",
+   "note": "归档：旧木屋（Jun 定名「怀旧小屋」）——屋顶深一层、墙体淡、门最重，单色也分得出层次"
+  },
+  {
+   "key": "rocket",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M12 2.8c2.9 2.3 4.5 5.6 4.5 9.1 0 2-.55 3.85-1.6 5.3H9.1c-1.05-1.45-1.6-3.3-1.6-5.3 0-3.5 1.6-6.8 4.5-9.1Z\" fill=\"currentColor\" fill-opacity=\".16\"/><circle cx=\"12\" cy=\"10.1\" r=\"1.85\" fill=\"currentColor\" fill-opacity=\".34\" stroke=\"none\"/><path d=\"M9.1 17.2 6.7 19.7c.1-1.8.55-3.15 1.4-4.15\"/><path d=\"M14.9 17.2l2.4 2.5c-.1-1.8-.55-3.15-1.4-4.15\"/><path d=\"M12 20.6c-.85 0-1.5-.7-1.5-1.6h3c0 .9-.65 1.6-1.5 1.6Z\" fill=\"currentColor\" fill-opacity=\".32\" stroke=\"none\"/>",
+   "note": "火箭（回到顶部）：箭体淡面 + 舷窗 + 两侧尾翼 + 尾焰"
+  },
+  {
+   "key": "external",
+   "size": "12",
+   "sw": "1.6",
+   "inner": "<path d=\"M3 9 9 3M4.5 3H9v4.5\"/>",
+   "note": "外链箭头"
+  },
+  {
+   "key": "copy",
+   "size": "12",
+   "sw": "1.5",
+   "inner": "<rect x=\"2.4\" y=\"2.4\" width=\"5.4\" height=\"5.4\" rx=\"1.1\"/><path d=\"M4.4 9.6h3.8c.8 0 1.4-.6 1.4-1.4V4.4\"/>",
+   "note": "复制网址：两页叠放的小纸片（「官方活动链接」那一行的点按复制提示）"
+  },
+  {
+   "key": "info",
+   "size": "16",
+   "sw": "1.35",
+   "inner": "<circle cx=\"8\" cy=\"8\" r=\"6.3\"/><path d=\"M8 7.3v4.1\"/><path d=\"M8 4.8v.1\"/>",
+   "note": "口径说明（ⓘ）：细圈 + 小写 i"
+  },
+  {
+   "key": "chevron",
+   "size": "12",
+   "sw": "1.8",
+   "inner": "<path d=\"m2.5 4.5 3.5 3.5 3.5-3.5\"/>",
+   "note": "展开箭头"
+  },
+  {
+   "key": "search",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<circle cx=\"10.4\" cy=\"10.4\" r=\"6.7\" fill=\"#F38020\" fill-opacity=\".18\"/><circle cx=\"10.4\" cy=\"10.4\" r=\"6.7\"/><path d=\"m15.4 15.4 4.7 4.7\" stroke-width=\"2.1\"/>",
+   "note": "搜索（2026-12-01 Jun #28539「按新风格重绘」）：焦糖描边 ✕ 暖橙镜面双色放大镜。 镜面用 #F38020 低透明度填面，镜框与手柄走 currentColor（容器给 #9A4A10 焦糖）， 线宽 1.85 / 24 网格，和上面这批重绘符号同一档描边，不再是一根发灰的粗线。"
+  },
+  {
+   "key": "warn",
+   "size": "16",
+   "sw": "1.4",
+   "inner": "<path d=\"M8 2.6 14.2 13H1.8L8 2.6Z\"/><path d=\"M8 6.6v3.1M8 11.6v.1\"/>",
+   "note": "风险提示"
+  },
+  {
+   "key": "verified-shield",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M5.4 3.6Q12 1.95 18.6 3.6Q20 4.25 20 5.9L20 11.9C20 16.5 16.7 19.45 12.35 21.45Q12 21.6 11.65 21.45C7.3 19.45 4 16.5 4 11.9L4 5.9Q4 4.25 5.4 3.6Z\" fill=\"url(#vs-side)\" stroke=\"none\" transform=\"translate(1.35 .95)\"/><path d=\"M5.4 3.6Q12 1.95 18.6 3.6Q20 4.25 20 5.9L20 11.9C20 16.5 16.7 19.45 12.35 21.45Q12 21.6 11.65 21.45C7.3 19.45 4 16.5 4 11.9L4 5.9Q4 4.25 5.4 3.6Z\" fill=\"url(#vs-face)\" stroke=\"none\"/><path d=\"M5.95 5.5Q12 4.05 18.05 5.5Q18.75 5.85 18.75 6.85L18.75 11.85C18.75 15.6 16.05 18.15 12 20.2C7.95 18.15 5.25 15.6 5.25 11.85L5.25 6.85Q5.25 5.85 5.95 5.5Z\" fill=\"none\" stroke=\"#FFE6C2\" stroke-opacity=\".7\" stroke-width=\".6\"/><path d=\"M6.55 6.55Q12 5.25 17.45 6.55Q18.05 6.85 18.05 7.65L18.05 11.8C18.05 15.05 15.5 17.35 12 19.2C8.5 17.35 5.95 15.05 5.95 11.8L5.95 7.65Q5.95 6.85 6.55 6.55Z\" fill=\"none\" stroke=\"#8A3B06\" stroke-opacity=\".18\" stroke-width=\".5\"/><path d=\"M7.55 12.95 10.25 15.65 16.1 9.1\" stroke=\"#7A390C\" stroke-opacity=\".34\" stroke-width=\"3.5\" fill=\"none\" transform=\"translate(.28 .72)\"/><path d=\"M7.55 12.95 10.25 15.65 16.1 9.1\" stroke=\"#FFFFFF\" stroke-width=\"2.6\" fill=\"none\"/><path d=\"M7.55 12.95 10.1 15.4 15.95 8.9\" stroke=\"#FFFFFF\" stroke-opacity=\".5\" stroke-width=\".95\" fill=\"none\" transform=\"translate(-.3 -.32)\"/>",
+   "note": "已核验：3D 蓝盾白勾（见文件上方 _SHIELD_INNER）"
+  },
+  {
+   "key": "hourglass",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "('<rect x=\"5.1\" y=\"3.0\" width=\"13.8\" height=\"2.5\" rx=\"1.25\" fill=\"currentColor\" fill-opacity=\".28\"/><rect x=\"5.1\" y=\"18.5\" width=\"13.8\" height=\"2.5\" rx=\"1.25\" fill=\"currentColor\" fill-opacity=\".28\"/><path d=\"M7.7 5.9h8.6v2.1c0 1.9-1.5 3-2.9 4.1-.5.4-.9.8-.9 1.4v1c0 .6.4 1 .9 1.4 1.4 1.1 2.9 2.2 2.9 4.1v2.1H7.7V19c0-1.9 1.5-3 2.9-4.1.5-.4.9-.8.9-1.4v-1c0-.6-.4-1-.9-1.4C9.2 10 7.7 8.9 7.7 7v-1.1Z\" fill=\"currentColor\" fill-opacity=\".12\"/><path d=\"M8.35 6.55h7.3c-.15 1.6-1.45 2.5-2.55 3.4-.45.35-.8.75-.95 1.2-.15-.45-.5-.85-.95-1.2-1.1-.9-2.4-1.8-2.55-3.4Z\" fill=\"#F38020\" fill-opacity=\".9\" stroke=\"none\"/><path d=\"M8.55 17.8c.25-1.75 1.55-2.9 3.45-2.9s3.2 1.15 3.45 2.9Z\" fill=\"#F38020\" stroke=\"none\"/><path d=\"M11.6 11.5h.8\" stroke=\"#F38020\" stroke-width=\"1.9\" stroke-linecap=\"round\"/>',)",
+   "note": "截止：3D 倾斜沙漏（见文件上方 _HOURGLASS_INNER）"
+  },
+  {
+   "key": "send",
+   "size": "24",
+   "sw": "1.7",
+   "inner": "<path d=\"M20.8 3.5 3.6 10.6c-.9.4-.9 1.6 0 1.9l5.5 2 2 5.5c.4.9 1.6.9 1.9 0l7.1-17.2c.3-.8-.5-1.6-1.3-1.3Z\" fill=\"#FDBA74\"/><path d=\"M9.1 14.5 20.3 4.1\" stroke=\"#FFFFFF\" stroke-opacity=\".85\"/><path d=\"M11.2 13.9l-2.1 4.6\" stroke=\"#C2410C\" stroke-opacity=\".55\"/>",
+   "note": "投稿：纸飞机 + 暖色尾迹"
+  }
+ ],
+ "dp_symbols": [
+  {
+   "key": "plat-ios",
+   "size": "24",
+   "sw": "0",
+   "inner": "<path d=\"M16.15 12.55c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.6-2.98-1.62-1.27-.13-2.48.75-3.12.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.38 2.05-1.44 2.5-.37 6.2 1.04 8.23.69.99 1.51 2.1 2.58 2.06 1.03-.04 1.42-.67 2.67-.67s1.6.67 2.7.65c1.11-.02 1.82-1.01 2.5-2 .79-1.14 1.11-2.24 1.13-2.3-.02-.01-2.17-.83-2.2-3.34Z\" fill=\"#27272A\" stroke=\"none\"/><path d=\"M14.15 6.1c.55-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.2-.51.59-.96 1.55-.84 2.46.9.07 1.81-.45 2.36-1.1Z\" fill=\"#27272A\" stroke=\"none\"/>",
+   "note": "可用平台：iOS 咬一口的苹果 / Android 小机器人 / Web 浏览器窗口（详情页资格行 14px 内联， 零额外请求；fills 直接写死品牌色，strokes 也写死，跟旁边小字一起读得清）。 2026-12-02 补齐桌面端：macOS（苹果标） / Windows（四格旗） / Linux（终端窗口） / 桌面端（显示器）。macOS 与 iOS 图形同源但仍是两枚 symbol，macOS 旁边带文字不会混淆。"
+  },
+  {
+   "key": "plat-android",
+   "size": "24",
+   "sw": "1.9",
+   "inner": "<path d=\"M3 18.3a9 9 0 0 1 18 0Z\" fill=\"#34A853\" stroke=\"none\"/><path d=\"M7.2 12 4.8 8.3M16.8 12 19.2 8.3\" stroke=\"#34A853\" stroke-width=\"2.3\"/><circle cx=\"9.1\" cy=\"14.6\" r=\"1.35\" fill=\"#FFFFFF\" stroke=\"none\"/><circle cx=\"14.9\" cy=\"14.6\" r=\"1.35\" fill=\"#FFFFFF\" stroke=\"none\"/>"
+  },
+  {
+   "key": "plat-web",
+   "size": "24",
+   "sw": "1.9",
+   "inner": "<rect x=\"2.7\" y=\"4.5\" width=\"18.6\" height=\"15\" rx=\"3\" stroke=\"#3B7DD8\"/><path d=\"M3 9.2h18\" stroke=\"#3B7DD8\"/><circle cx=\"6\" cy=\"6.85\" r=\"1.3\" fill=\"#3B7DD8\" stroke=\"none\"/><circle cx=\"9.3\" cy=\"6.85\" r=\"1.3\" fill=\"#3B7DD8\" stroke=\"none\"/>"
+  },
+  {
+   "key": "plat-macos",
+   "size": "24",
+   "sw": "0",
+   "inner": "<path d=\"M16.15 12.55c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.6-2.98-1.62-1.27-.13-2.48.75-3.12.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.38 2.05-1.44 2.5-.37 6.2 1.04 8.23.69.99 1.51 2.1 2.58 2.06 1.03-.04 1.42-.67 2.67-.67s1.6.67 2.7.65c1.11-.02 1.82-1.01 2.5-2 .79-1.14 1.11-2.24 1.13-2.3-.02-.01-2.17-.83-2.2-3.34Z\" fill=\"#27272A\" stroke=\"none\"/><path d=\"M14.15 6.1c.55-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.2-.51.59-.96 1.55-.84 2.46.9.07 1.81-.45 2.36-1.1Z\" fill=\"#27272A\" stroke=\"none\"/>"
+  },
+  {
+   "key": "plat-windows",
+   "size": "24",
+   "sw": "0",
+   "inner": "<path d=\"M3.1 5.7 10.9 4.6v6.7H3.1Z\" fill=\"#0F7BD4\" stroke=\"none\"/><path d=\"M12 4.5 20.9 3.3v8H12Z\" fill=\"#0F7BD4\" stroke=\"none\"/><path d=\"M3.1 12.7h7.8v6.7L3.1 18.3Z\" fill=\"#0F7BD4\" stroke=\"none\"/><path d=\"M12 12.7h8.9v8L12 19.5Z\" fill=\"#0F7BD4\" stroke=\"none\"/>"
+  },
+  {
+   "key": "plat-linux",
+   "size": "24",
+   "sw": "1.9",
+   "inner": "<rect x=\"2.9\" y=\"4.6\" width=\"18.2\" height=\"14.8\" rx=\"3\" stroke=\"#B45309\"/><path d=\"m7.1 9.7 3.1 2.6-3.1 2.6\" stroke=\"#B45309\"/><path d=\"M12.6 15.1h4.2\" stroke=\"#B45309\"/>"
+  },
+  {
+   "key": "plat-desktop",
+   "size": "24",
+   "sw": "1.9",
+   "inner": "<rect x=\"2.8\" y=\"4.1\" width=\"18.4\" height=\"12.3\" rx=\"2.6\" stroke=\"#5B524B\"/><path d=\"M9.3 20.1h5.4M12 16.4v3.7\" stroke=\"#5B524B\"/>"
+  }
+ ]
+}

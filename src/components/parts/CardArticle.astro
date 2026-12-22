@@ -1,0 +1,22 @@
+---
+// Filled by scripts/build_site.py card()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<article class={p.classes} id={`deal-${p.deal_id}`} data-cat={p.category} data-cost={p.COST_SLUG}
+    data-verified={p.data_verified} data-end={p.end}
+    data-added={p.added_day} data-added-at={p.added_at}
+    data-val-exp={p.value_expected} data-key={p.deal_id}>
+    <div class="card-head">
+      <div class="ico-col"><H n={p.fav_html} /></div>
+      <div class="card-body">
+        <div class="row1">
+          <h3><H n={p.title_html} /></h3>
+          <div class="vcol"><H n={p.go_html} /></div>
+        </div>
+        <p class="row2"><span class={`tag ${p.cost_cls}`}>{p.cost}</span><H n={p.hl_zh} /></p>
+        <H n={p.row3_html} />
+      </div>
+    </div>
+    {p.split ? <noscript><p class="ns-detail"><a href={p.split.href}>{p.split.label}</a></p></noscript> : null}<div class="detail" id={`detail-${p.deal_id}`}><div class="detail-in">{p.split ? null : <template class="d-tpl"><H n={p.detail} /></template>}</div></div>
+  </article>

@@ -1,0 +1,145 @@
+---
+// Filled by scripts/esim_pages.py render_country()
+import H from '../H.astro';
+const p = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-today={p.isoformat} data-consent-required={p.CONSENT_REQUIRED}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<H n={p.security_meta} />
+<title><H n={p.E} /></title>
+<meta name="description" content={p.E_2}>
+<meta name="author" content="CLMOW">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={p.url}>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={p.SITE_WEB_NAME}>
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content={p.E_3}>
+<meta property="og:description" content={p.E_2}>
+<meta property="og:url" content={p.url}>
+<meta property="og:image" content={`${p.OG_IMAGE_EN}?v=${p.OG_IMAGE_VER}`}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content={p.E_3}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={p.E_3}>
+<meta name="twitter:description" content={p.E_2}>
+<meta name="twitter:image" content={`${p.OG_IMAGE_EN}?v=${p.OG_IMAGE_VER}`}>
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={`/assets/css/style.min.css?v=${p.asset_ver}`}>
+<link rel="stylesheet" href={`/assets/css/detail.min.css?v=${p.asset_ver_2}`}>
+<link rel="stylesheet" href={`/assets/css/esim-cmp.css?v=${p.asset_ver_3}`}>
+<H n={p.consent_css_link} />
+
+<H n={p.script} />
+<H n={p.adsense_head} />
+</head>
+<body class="dp esim-cmp">
+
+<H n={p.sprite_svg} />
+<H n={p.vector_defs} />
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href="/en/" aria-label="CLMOW home">
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top">
+      <H n={p.dp_guides_pill} />
+    </div>
+  </div>
+</header>
+<H n={p.totop_html} />
+
+<main id="top">
+<div class="shell dp-wrap">
+<nav class="dp-crumbs" aria-label="Breadcrumb">
+<a href="/en/">Home</a>
+<span class="dp-sep" aria-hidden="true">/</span>
+<a href="/en/esim/">eSIM price guide</a>
+<span class="dp-sep" aria-hidden="true">/</span>
+<span class="dp-cur"><H n={p.E_4} /></span>
+</nav>
+<header class="cat-head">
+<h1 class="cat-h1"><span class="cat-h1-i" aria-hidden="true"><H n={p.icon} /></span><H n={p.E_5} /></h1>
+<p class="cat-meta"><H n={p.head_note} /></p>
+<H n={p.fresh_line} />
+</header>
+<p class="cat-lead"><H n={p.verdict} /> <H n={p.lead} /></p>
+<div class="cmp-stats"><H n={p.stats_html} /></div>
+
+<section class="dp-sec">
+<h2>The cheapest plan at each data size</h2>
+<p>Most people buy too little or too much. These are the cheapest plans on the page at each size, with the runner-up underneath, so you can stop at the size you need.</p>
+<H n={p.size_block} />
+<p class="cmp-note">Tie-break: cheaper total first, then the longer validity. Per GB is our arithmetic, not the provider's figure.</p>
+</section>
+
+<H n={p.ads_html} />
+
+<section class="dp-sec">
+<h2>Every fixed-data plan, cheapest per GB first</h2>
+<p>The same list the providers publish, in one order. Short validity usually costs more per GB than a 30-day pack, so a 7-day plan can look expensive here even when it is the right buy for a short trip.</p>
+<H n={p.rank_block} />
+<p class="cmp-note">Per GB = price ÷ data. A row marked <span class="cmp-src">auto</span> is machine-read from the provider's page; <span class="cmp-src">by hand</span> means a person copied it from the provider's page (<H n={p.manual_rows} /> of <H n={p.len} /> rows on this page). A row marked <span class="cmp-src is-stale">stale</span> is older than <H n={p.STALE_DAYS} /> days: it stays visible, but it is not used for the cheapest picks above.</p>
+</section>
+
+<section class="dp-sec">
+<h2>Unlimited, 7 days</h2>
+<p>Unlimited plans have no per-GB price because the bill does not change with use. What changes is where each one slows down, which is the part plan lists leave out.</p>
+<H n={p.unl_block} />
+<p class="cmp-note">“Full-speed cap not published” means the provider's own <H n={p.E_4} /> page does not state a daily high-speed allowance — not that there is none.</p>
+</section>
+
+<section class="dp-sec">
+<h2>Unlimited for a longer stay</h2>
+<p>Per-day cost falls with length, so the cheapest daily rate almost always belongs to the longest plan. Compare the same duration when you compare brands.</p>
+<H n={p.unl_block_2} />
+</section>
+
+<H n={p.esim_country_dp_sec} />
+
+<section class="dp-sec">
+<h2>How we priced this</h2>
+<p><H n={p.manual_note} />Non-dollar prices were converted at the ECB reference rate of the same day, and the rate is stored with the row. Tax and checkout surcharges are not included.</p>
+<ul class="cmp-note"><H n={p.notes_html} /></ul>
+<p class="cmp-note"><H n={p.E_6} /> <H n={p.E_7} /></p>
+<p class="cmp-note">Spotted a price that no longer matches the provider's page? Tell us and we will re-read it.</p>
+</section>
+
+<H n={p.peer_links} />
+
+<section class="cat-faq">
+<h2>Questions people ask about <H n={p.E_4} /> eSIMs</h2>
+<dl><H n={p.faq_html} /></dl>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><H n={p.ui_foot_brand} /></span>
+    <H n={p.legal_footer} />
+    <H n={p.icp_footer} />
+  </div>
+</footer>
+
+<H n={p.consent_js} />
+</body>
+</html>{"\n"}

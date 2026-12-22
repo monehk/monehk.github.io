@@ -1,0 +1,6 @@
+---
+// Filled by scripts/build_site.py cat_row(): 目录页的一条：图标 + 标题 + 价值 / 门槛 / 截止 + 原标题行 + 地区。
+import H from '../H.astro';
+const p = Astro.props;
+---
+<span class="cat-region has-cn"><H n={p.cn_html} /><span class="cr-t">{p.regions}</span></span>
