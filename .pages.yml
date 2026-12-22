@@ -132,9 +132,9 @@ content:
             - { value: "weeny-cloud-free-vps", label: "[全球]免费VPS永久$0：weeny.cloud 1核1GB/10GiB，免绑卡、闲置30分… · weeny-cloud-free-vps" }
             - { value: "discord-nitro-epic-free-month", label: "[全球]Epic 免费送 1 个月 Discord Nitro（2027-01-07 前） · discord-nitro-epic-free-month" }
             - { value: "horn-android-free", label: "[全球]Epic 手机店免费领 Horn：触屏动作冒险（含简中） · horn-android-free" }
-            - { value: "tianyi-cloud-pc-free-month", label: "[中国区]天翼AI云电脑免费1个月：4核8G/120G/50M+2500万Tokens · tianyi-cloud-pc-free-month" }
             - { value: "nero-ai-video-upscaler-1year-free", label: "[全球]Nero AI Video Upscaler Pro免费1年（COMPUTER BIL… · nero-ai-video-upscaler-1year-free" }
             - { value: "google-maps-demo-key", label: "[全球]Google Maps Demo Key免绑卡：每个支持的API每天100次免费调用 · google-maps-demo-key" }
+            - { value: "tianyi-cloud-pc-free-month", label: "[中国区]天翼AI云电脑免费1个月：4核8G/120G/50M+2500万Tokens · tianyi-cloud-pc-free-month" }
             - { value: "discover-it-student-cash-back-100", label: "[美区]留美学生Discover学生卡：3个月刷$300送$100 · discover-it-student-cash-back-100" }
             - { value: "together-ai-startup-accelerator-50k", label: "[全球]Together AI创业加速器最高$50K额度：按融资额三档，评审制 · together-ai-startup-accelerator-50k" }
             - { value: "novita-ai-for-startups-10k-credits", label: "[全球]Novita初创计划最高$10,000：评审制分段配比，要VC已投+Series B及… · novita-ai-for-startups-10k-credits" }
@@ -252,7 +252,6 @@ content:
             - { value: "scotiabank-cash-bonus-bundle-1000", label: "[加区]Scotiabank新开支票户最高$1,000：$700需4个月工资直存+开RRSP/… · scotiabank-cash-bonus-bundle-1000" }
             - { value: "simplii-hisa-5pct-5months", label: "[加区]Simplii新客高息储蓄5.00%×5个月：上限C$10万、无月费无最低存款（至20… · simplii-hisa-5pct-5months" }
             - { value: "amobile-a-smart-20gb-100min", label: "[韩区]A모바일 A스마트 20GB/100분：7个月每月10韩元、eSIM即开（第8个月起2… · amobile-a-smart-20gb-100min" }
-            - { value: "usbank-smartly-checking-450", label: "[美区]U.S. Bank Smartly开户最高$450：90天2笔直存$8,000 · usbank-smartly-checking-450" }
             - { value: "rakuten-mobile-borderless-roaming-10gb", label: "[日区]Rakuten Mobile海外漫游10GB/月免费：100+国与机内漫游（12/1起… · rakuten-mobile-borderless-roaming-10gb" }
             - { value: "pawnhoster-free-30-days-hosting", label: "[全球]PawnHoster德国虚拟主机首30天$0：1站/10GB NVMe/cPanel（… · pawnhoster-free-30-days-hosting" }
             - { value: "edgeone-makers-free", label: "[全球]腾讯EdgeOne Makers免费版：内置模型50万tokens/月+500次构建+… · edgeone-makers-free" }
@@ -260,6 +259,7 @@ content:
             - { value: "openrouter-flint-v1-1-free", label: "[全球]OpenRouter免费Flint 1.1：262K上下文，输入输出$0 · openrouter-flint-v1-1-free" }
             - { value: "flovia-free-api-credits", label: "[全球]Flovia团购API免费额度：MiniMax图像/视频、ElevenLabs、Exa… · flovia-free-api-credits" }
             - { value: "pingvitals-free-macos", label: "[全球]PingVitals限时免费：Mac网络延迟/丢包7×24监控（macOS 15+M1） · pingvitals-free-macos" }
+            - { value: "usbank-smartly-checking-450", label: "[美区]U.S. Bank Smartly开户最高$450：90天2笔直存$8,000 · usbank-smartly-checking-450" }
             - { value: "supershot-pro-lifetime-free", label: "[全球]SuperShot长截图App：Pro终身内购限时$0（年订$9.99） · supershot-pro-lifetime-free" }
             - { value: "vercel-ai-gateway-free-audio-flint", label: "[全球]Vercel AI Gateway限免：Fish Audio S3 Pro/Trans… · vercel-ai-gateway-free-audio-flint" }
             - { value: "lynxoffice-free-office-suite", label: "[全球]LynxOffice免费办公套件：原生编辑Word/Excel/PPT/PDF＋22个… · lynxoffice-free-office-suite" }
