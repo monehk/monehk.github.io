@@ -1,0 +1,148 @@
+---
+// Generated from scripts/build_site.py page template, then maintained here.
+const { m } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={m.html_lang} data-lang={m.data_lang} data-today={m.today} data-consent-required={m.consent_required}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<Fragment set:html={m.security_meta} />
+<title><Fragment set:html={m.seo_title} /></title>
+<meta name="description" content={m.description}>
+<meta name="author" content={m.author}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={m.canonical}>
+<link rel="alternate" hreflang={m.hreflang_zh} href={m.zh_href}>
+{m.en_alt_href && <link rel="alternate" hreflang="en" href={m.en_alt_href}>}
+<link rel="alternate" hreflang="x-default" href={m.x_default_href}>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content={m.og_site_name}>
+<meta property="og:locale" content={m.og_locale}>
+<meta property="og:locale:alternate" content={m.og_locale_alt}>
+<meta property="og:title" content={m.seo_title_attr}>
+<meta property="og:description" content={m.description}>
+<meta property="og:url" content={m.canonical}>
+<meta property="og:image" content={m.og_image}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content={m.seo_title_attr}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={m.seo_title_attr}>
+<meta name="twitter:description" content={m.description}>
+<meta name="twitter:image" content={m.og_image}>
+<meta name="twitter:image:alt" content={m.seo_title_attr}>
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={m.style_css}>
+<link rel="stylesheet" href={m.detail_css}>
+<Fragment set:html={m.consent_css_link} />
+<Fragment set:html={m.esimqr_head} />
+<meta name="dh-votes-base" content={m.votes_base}>
+
+<script type="application/ld+json" is:inline set:html={m.jsonld}></script>
+<Fragment set:html={m.adsense_head} />
+</head>
+<body class="dp">
+
+<Fragment set:html={m.sprite_svg} />
+<Fragment set:html={m.vector_defs} />
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href={m.href_home} {...m.brand_attrs}>
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+    <div class="dp-top">
+      <Fragment set:html={m.top_tg_html} /><Fragment set:html={m.dp_guides_pill} />
+    </div>
+  </div>
+</header>
+<Fragment set:html={m.float_html} />
+
+<main id="top">
+  <div class="shell dp-wrap">
+    <nav class="dp-crumbs" {...m.crumb_attrs}>
+      <a href={m.href_home}><Fragment set:html={m.ui_dp_crumb_home} /></a>
+      <span class="dp-sep" aria-hidden="true">/</span>
+      <Fragment set:html={m.cat_crumb_html} />
+    </nav>
+
+    <Fragment set:html={m.archive_html} />
+
+    <Fragment set:html={m.alt_slot} />
+
+    <article class="dp-card" data-key={m.data_key_e_deal_id} data-cat={m.data_cat_e_cat}>
+      <div class="dp-head">
+        <div class="dp-ico-col"><Fragment set:html={m.fav_html} /><Fragment set:html={m.days_html} /></div>
+        <div class="dp-hgroup">
+          <h1 class="dp-title"><Fragment set:html={m.title_tag} /> <Fragment set:html={m.title_text} /></h1>
+          <div class="dp-badges">
+            <span class="dtag cat"><Fragment set:html={m.cat_icon} /><Fragment set:html={m.cat_label} /></span>
+            <span class={m.class_st_cls}><Fragment set:html={m.st_label} /></span>
+            <Fragment set:html={m.verify_badge_html} />
+            <Fragment set:html={m.hand_tested_html} />
+            <Fragment set:html={m.aff_badge_html} />
+            <Fragment set:html={m.caution_html} />
+          </div>
+        </div>
+      </div>
+
+      <ul class="dp-facts">
+        <Fragment set:html={m.join_facts} />
+      </ul>
+      <Fragment set:html={m.facts2_html} />
+
+      <div class="dp-actions">
+        <Fragment set:html={m.join_acts} />
+        <Fragment set:html={m.vote_html} />
+        <Fragment set:html={m.aff_note_html} />
+      </div>
+      <Fragment set:html={m.url_copy_html} />
+    </article>
+
+    <Fragment set:html={m.join_secs} />
+
+    <Fragment set:html={m.detail_ads_html} />
+
+    <section class="dp-sec dp-meta-sec">
+      <h2><Fragment set:html={m.ui_dp_source_block} /></h2>
+      <p class="dp-meta"><Fragment set:html={m.meta_html} /></p>
+    </section>
+
+    <Fragment set:html={m.guide_back_html} />
+
+    <Fragment set:html={m.alt_html} />
+
+    <Fragment set:html={m.rel_html} />
+
+  </div>
+</main>
+
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><Fragment set:html={m.ui_foot_brand} /></span>
+    <span class="foot-up"><Fragment set:html={m.ui_f_last_verified} /> <Fragment set:html={m.last_verified} /></span>
+    <Fragment set:html={m.legal_footer} />
+    <Fragment set:html={m.icp_footer} />
+  </div>
+</footer>
+
+<Fragment set:html={m.DP_FAV_JS} />
+<Fragment set:html={m.consent_js} />
+<script is:inline src={m.votes_js} defer></script>
+<Fragment set:html={m.esimqr_scripts} />
+</body>
+</html>

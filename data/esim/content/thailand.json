@@ -1,0 +1,61 @@
+{
+ "_note": "国家页的人工内容（英文）。价格与条数一律来自数据，不写死；本文件只放「人写的判断」和不会随价格漂移的事实。",
+ "slug": "thailand",
+ "title_body": "Cheapest eSIM for Thailand (December 2026)",
+ "h1": "eSIM for Thailand: every plan we could verify, at today's prices",
+ "description": "Thailand eSIM prices from Airalo, Yesim, Nomad and Holafly: cheapest per GB, unlimited per day, the networks each one names, and today's codes.",
+ "lead": "Thailand is the country on this list where the three big local operators all show up by name: Airalo's Thai packages list dtac, AIS and TrueMove H, and Nomad lists AWN (AIS's network arm) and True. That matters here more than in Europe, because Thailand's islands and northern hills are where networks differ most, and AIS is generally the one that holds up away from the coast. Shopping for a local SIM at the airport also means a passport registration queue, which is the other half of why a travel eSIM is the easier buy.",
+ "notes": [
+  "Prices were read from each provider's own Thailand page with a US IP, so a visitor from the EU or Asia can see a different currency and occasionally a different price.",
+  "Airalo and Yesim are machine-read once a day; Nomad and Holafly were copied from their own pages in a real browser, because their prices are drawn by JavaScript. Each row says which.",
+  "Per GB and per day are calculated here as price divided by data and price divided by days. Providers do not quote them.",
+  "This page is independent: we are not the seller and we do not book anything for you. No affiliate link is placed on this page today; if one is added it will be marked as sponsored, and the order of the rows never depends on it."
+ ],
+ "faq": [
+  {
+   "q": "Which eSIM is cheapest for Thailand?",
+   "a": "It depends on the size and on how long you stay. The block near the top of this page gives the cheapest plan at 1, 3, 5, 10, 20, 30 and 50 GB with the runner-up beside it, and the full list below it is sorted per gigabyte. Thailand is one of the few countries here where a long-validity pack competes hard on total price, so look at the 30-day rows even for a two-week trip."
+  },
+  {
+   "q": "Which Thai networks do these eSIMs use?",
+   "a": "Airalo lists dtac, AIS (as Advanced Wireless Network) and TrueMove H; Nomad lists AWN and TRUE. AIS has the widest coverage in the north and on the smaller islands, and True is strong in cities and on the main resort islands."
+  },
+  {
+   "q": "Is an unlimited Thailand eSIM unlimited at full speed?",
+   "a": "No. Airalo publishes a daily full-speed allowance and slower speeds after it; Yesim, Nomad and Holafly do not print a daily figure on their Thailand pages, so those rows say the cap is not published. Holafly's Thailand plans are unlimited days and are priced per duration, not per gigabyte."
+  },
+  {
+   "q": "Do I need a Thai SIM card instead of an eSIM?",
+   "a": "A Thai SIM is cheaper per gigabyte if you are staying a month or more, but it needs a passport registration at the counter, and the airport queues are long. For a normal holiday the eSIM you installed at home is faster to start and costs about the same once you count the taxi-rank detour."
+  },
+  {
+   "q": "Do these plans work on the Thai islands?",
+   "a": "Yes, and coverage on Koh Samui, Koh Phangan and Phuket is good on AIS and True. Smaller islands such as Koh Lipe and Koh Kood are thinner on every network; the plan is not the limiting factor there."
+  },
+  {
+   "q": "How much data do I need for two weeks in Thailand?",
+   "a": "Maps, messaging and photos run near 1 GB a day; add video or hotspot and it doubles. Two weeks of ordinary use is 10 to 15 GB, and heavy use is better served by an unlimited plan for the same period."
+  },
+  {
+   "q": "Can I use the eSIM for calls to Thai hotels and restaurants?",
+   "a": "No. The plans here are data-only and carry no Thai number. Line, WhatsApp and Grab all work over the data, which covers almost every booking and taxi in practice."
+  },
+  {
+   "q": "When does the plan start?",
+   "a": "On first connection to a Thai network, not at purchase. Install it before you fly and the validity days start when it connects in Thailand."
+  }
+ ],
+ "deals_own_words": [
+  "泰国",
+  "thailand"
+ ],
+ "deals_keywords": [
+  "泰国",
+  "thailand",
+  "曼谷",
+  "bangkok",
+  "普吉",
+  "phuket"
+ ],
+ "deals_limit": 4
+}

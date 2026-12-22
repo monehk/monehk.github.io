@@ -1,0 +1,6 @@
+---
+import HomePage from '../templates/HomePage.astro';
+import { fileFor, load } from '../lib/models';
+const m = load(fileFor('HomePage', ''));
+---
+<HomePage m={m} />

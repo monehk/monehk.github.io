@@ -1,0 +1,61 @@
+{
+ "_note": "国家页的人工内容（英文）。价格与条数一律来自数据，不写死；本文件只放「人写的判断」和不会随价格漂移的事实。",
+ "slug": "spain",
+ "title_body": "Cheapest eSIM for Spain (December 2026)",
+ "h1": "eSIM for Spain: every plan we could verify, at today's prices",
+ "description": "Spain eSIM prices from Airalo, Yesim, Nomad and Holafly: cheapest per GB, unlimited per day, the networks each one names, and today's codes.",
+ "lead": "Spain is where the network lists are longest: Nomad names three operators for it - Movistar, Orange and DIGI - and Airalo names Orange and Telefonica. That is a symptom of a market with a lot of discount operators, and it is good news for a visitor, because more than one carrier is reachable and the plans compete on price. The practical consequence is that the per-GB ranking moves more between sizes here than in the smaller markets, so read the line for the size you need rather than the first row.",
+ "notes": [
+  "Prices were read from each provider's own Spain page with a US IP, so a visitor from the EU or Asia can see a different currency and occasionally a different price.",
+  "Airalo and Yesim are machine-read once a day; Nomad and Holafly were copied from their own pages in a real browser, because their prices are drawn by JavaScript. Each row says which.",
+  "Per GB and per day are calculated here as price divided by data and price divided by days. Providers do not quote them.",
+  "This page is independent: we are not the seller and we do not book anything for you. No affiliate link is placed on this page today; if one is added it will be marked as sponsored, and the order of the rows never depends on it."
+ ],
+ "faq": [
+  {
+   "q": "Which eSIM is cheapest for Spain?",
+   "a": "It changes with the size you buy. The block near the top of this page names the cheapest plan at 1, 3, 5, 10, 20, 30 and 50 GB with the runner-up beside it, and the full list below it is sorted per gigabyte. A week is usually cheapest on a 5 or 10 GB pack rather than the smallest one."
+  },
+  {
+   "q": "Which Spanish networks do these eSIMs use?",
+   "a": "Airalo lists Orange and Telefonica, and Nomad lists Movistar, Orange and DIGI. Movistar is Telefonica's own brand, and DIGI is the discount operator that has taken a large share of Spanish mobile traffic, so the mix here is a fair picture of the market."
+  },
+  {
+   "q": "Is an unlimited Spain eSIM unlimited at full speed?",
+   "a": "No. Airalo publishes a daily full-speed allowance and slower speeds after it; Yesim, Nomad and Holafly do not print a daily figure on their Spain pages, so those rows say the cap is not published rather than us guessing it."
+  },
+  {
+   "q": "Will a Spain plan work in Portugal?",
+   "a": "Not on a Spain-only plan - Portugal is a different country and the providers sell it separately. For a Spain and Portugal trip a Europe pack is the cheaper route, and this site compares those on its own Europe page."
+  },
+  {
+   "q": "Do the plans work in the Canary and Balearic Islands?",
+   "a": "Yes. The Canaries and the Balearics are Spanish territory and are covered by Spanish plans on all four providers here. They are not treated as separate destinations and there is no island surcharge."
+  },
+  {
+   "q": "How much data do I need for a week in Spain?",
+   "a": "Ordinary tourist use - maps, messages, photos, a little video - sits near 1 GB a day, so 5 to 10 GB for a week. Anything with hotspot or long video calls pushes it towards 20 GB."
+  },
+  {
+   "q": "Do I need a Spanish phone number?",
+   "a": "No for a trip. Every plan on this page is data-only, and WhatsApp and iMessage work over the data. A Spanish number requires a local SIM with a passport and, for a contract, a Spanish bank account."
+  },
+  {
+   "q": "When does the plan start?",
+   "a": "On first connection to a Spanish network, not at purchase. Install it before you fly; the validity clock starts when it connects after arrival."
+  }
+ ],
+ "deals_own_words": [
+  "西班牙",
+  "spain"
+ ],
+ "deals_keywords": [
+  "西班牙",
+  "spain",
+  "巴塞罗那",
+  "barcelona",
+  "欧洲",
+  "europe"
+ ],
+ "deals_limit": 4
+}

@@ -1,0 +1,62 @@
+{
+ "_note": "国家页的人工内容（英文）。价格与条数一律来自数据，不写死；本文件只放「人写的判断」和不会随价格漂移的事实。",
+ "slug": "united-states",
+ "title_body": "Cheapest eSIM for the USA (December 2026)",
+ "h1": "eSIM for the United States: every plan we could verify, at today's prices",
+ "description": "USA eSIM prices from Airalo, Yesim, Nomad, Saily and Holafly: cheapest per GB, unlimited per day, the networks each one names, and today's codes.",
+ "lead": "The US is the one country here where the big three networks still largely sell postpaid contracts, so a visitor's realistic choice is a travel eSIM on top of a network rather than a local SIM counter. That makes the network each provider names the first thing to read: Airalo's US plans list T-Mobile and Verizon, Nomad's list Verizon and AT&T. After that it is arithmetic: a long trip is cheaper per gigabyte on a 30-day pack, a short one is cheaper on a small pack even though its per-GB price looks bad.",
+ "notes": [
+  "Prices were read from each provider's own US page with a US IP, so a visitor from the EU or Asia can see a different currency and occasionally a different price.",
+  "Airalo and Yesim are machine-read once a day; Nomad, Saily and Holafly were copied from their own pages in a real browser, because their prices are drawn by JavaScript. Each row says which.",
+  "Per GB and per day are calculated here as price divided by data and price divided by days. Providers do not quote them.",
+  "This page is independent: we are not the seller and we do not book anything for you. No affiliate link is placed on this page today; if one is added it will be marked as sponsored, and the order of the rows never depends on it."
+ ],
+ "faq": [
+  {
+   "q": "Which eSIM is cheapest for the USA?",
+   "a": "It depends on the size you need, and the gap between the cheapest and the most expensive provider at the same size is large. The table above is sorted per gigabyte, and the size-by-size block gives the cheapest plan at 1, 3, 5, 10, 20, 30 and 50 GB with the runner-up, so you can read the line for the amount you will actually use rather than the headline price."
+  },
+  {
+   "q": "Do I need a US phone number to travel there?",
+   "a": "No. Every plan on this page is data-only apart from Airalo's Change+ tiers, which add calls and texts and are marked +calls in the table. Nomad's US plans carry no voice bundle. WhatsApp and iMessage work over the data, and your own number stays in your physical SIM for anything sent to it."
+  },
+  {
+   "q": "Which US networks do these eSIMs use?",
+   "a": "The providers name their own: Airalo lists T-Mobile and Verizon on its US packages, Nomad lists Verizon and AT&T. Coverage in cities is good on all of them; the difference shows up in national parks and rural stretches, where T-Mobile and Verizon generally have the widest footprint."
+  },
+  {
+   "q": "Is an unlimited US eSIM really unlimited?",
+   "a": "No plan here is unlimited at full speed. Airalo publishes 5 GB a day at full speed for its US unlimited tiers, with slower speeds after that; Saily publishes 5 GB a day at full speed and up to 1 Mbps after that. Nomad, Yesim and Holafly do not print a daily full-speed figure on their US pages, so their rows say the cap is not published rather than us guessing it."
+  },
+  {
+   "q": "Will a US eSIM work in Canada or Mexico?",
+   "a": "Not the local US plans on this page. For a trip that crosses a border, look at the North America or global packs instead, which the providers list separately; the global page on this site compares those directly."
+  },
+  {
+   "q": "How much data do I need for a US trip?",
+   "a": "Navigation and messages cost little; maps with live traffic, photo uploads and the odd video call cost a lot. A week of ordinary tourist use lands near 5 GB, two weeks near 10 GB, and anything with hotspot or video calls needs 20 GB or more. Buying one size up is usually cheaper than topping up."
+  },
+  {
+   "q": "Does an eSIM work with a carrier-locked phone?",
+   "a": "No. A phone bought on a US carrier instalment plan and still locked to that carrier will refuse to install a travel eSIM. Unlocking is free once the device is paid off, and it is worth checking before you buy a plan you cannot use."
+  },
+  {
+   "q": "When does the plan start, and does it start at the airport?",
+   "a": "On first connection to a US network, not at purchase. Buy and install it before you fly if you like; the validity clock only starts when it connects at the destination."
+  }
+ ],
+ "deals_own_words": [
+  "美国",
+  "united states",
+  "usa"
+ ],
+ "deals_keywords": [
+  "美国",
+  "united states",
+  "usa",
+  "us travel",
+  "全球",
+  "worldwide"
+ ],
+ "deals_limit": 4
+}

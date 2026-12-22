@@ -1,0 +1,321 @@
+---
+// Generated from scripts/build_site.py page template, then maintained here.
+const { m } = Astro.props;
+const RAW = [
+"<style>.module:not(.hot-strip) .track > .card:nth-child(n + 6){ display: block; }\nhtml:not(.js) .module:not(.hot-strip) .pager-bar{ display: none; }</style>"
+];
+---
+<!DOCTYPE html>
+<html lang={m.html_lang} data-lang={m.data_lang} data-today={m.today} data-consent-required={m.consent_required}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<Fragment set:html={m.security_meta} />
+<Fragment set:html={m.LANG_BOOT} />
+<title><Fragment set:html={m.title} /></title>
+<meta name="description" content={m.description}>
+<meta name="author" content={m.author}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FAF4EC">
+<link rel="canonical" href={m.canonical}>
+<link rel="alternate" hreflang={m.hreflang_zh} href={m.zh_href}>
+<link rel="alternate" hreflang="en" href={m.en_href}>
+<link rel="alternate" hreflang="x-default" href={m.en_href}>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={m.og_site_name}>
+<meta property="og:locale" content={m.og_locale}>
+<meta property="og:locale:alternate" content={m.og_locale_alt}>
+<meta property="og:title" content={m.content_og_title}>
+<meta property="og:description" content={m.content_og_desc}>
+<meta property="og:url" content={m.canonical}>
+<meta property="og:image" content={m.og_image}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content={m.og_image_alt}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={m.content_og_title}>
+<meta name="twitter:description" content={m.content_og_desc}>
+<meta name="twitter:image" content={m.og_image}>
+<meta name="twitter:image:alt" content={m.content_e_og_title}>
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="stylesheet" href={m.style_css}>
+<Fragment set:html={m.consent_css_link} />
+<meta name="dh-votes-base" content={m.votes_base}>
+<meta name="dh-copy" content={m.copy_msgs}>
+<script is:inline src={m.copy_js} defer></script>
+<noscript><Fragment set:html={RAW[0]} /></noscript>
+
+<script type="application/ld+json" is:inline set:html={m.jsonld}></script>
+<Fragment set:html={m.adsense_head} />
+</head>
+<body data-details={m.body_details}>
+
+<Fragment set:html={m.sprite_svg} />
+<Fragment set:html={m.vector_defs} />
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <a class="brand" href={m.href_home} {...m.brand_attrs}>
+      <picture class="brand-pic">
+        <source srcset="/assets/brand/wordmark-8544e783.webp" type="image/webp">
+        <img class="brand-logo" src="/assets/brand/wordmark-2fb5d7b5.png" alt="CLMOW"
+             width="333" height="156" decoding="async">
+      </picture>
+    </a>
+  </div>
+  <div class="top-right"><Fragment set:html={m.top_tg_html} /><button class="search-btn top-search" id="open-search" type="button" aria-haspopup="dialog"
+            {...m.attrs_al_U_search_open_aria}><span class="sb-q"><Fragment set:html={m.icon_search} /><span class="sb-text"><Fragment set:html={m.ui_search_open} /></span></span><kbd>⌘K</kbd></button><Fragment set:html={m.dp_guides_pill} /></div>
+</header>
+
+<main id="top">
+  <div class="shell">
+    <section class="hero">
+      <h1><Fragment set:html={m.ui_hero_h1} /></h1>
+      <div class="topbar-stats">
+        <div class="topbar-pills">
+          <span class="stats-pill mint" {...m.stat_active_tip}><Fragment set:html={m.ui_stat_active} /> <b><Fragment set:html={m.counts_active} /></b></span>
+          <span class="stats-pill amber"><Fragment set:html={m.icon3d_hourglass_hg_i} /><Fragment set:html={m.ui_stat_expiring} /> <b><Fragment set:html={m.counts_expiring} /></b></span>
+          <span class="stats-pill stone"><Fragment set:html={m.ui_stat_archived} /> <b><Fragment set:html={m.counts_expired} /></b></span>
+        </div>
+      </div>
+      <p class="hero-meta"><span class="dot" aria-hidden="true"></span><span class="hm-long"><Fragment set:html={m.ui_updated} /></span><span class="hm-short"><Fragment set:html={m.ui_updated_short} /></span></p>
+    </section>
+
+    <div class="ad-slot" data-ad="top" aria-hidden="true"><!-- AdSense：顶部 / 桌面横幅 --></div>
+  </div>
+
+  <div class="shell"><Fragment set:html={m.hot_board} /><Fragment set:html={m.modules} /></div>
+
+  <div class="shell">
+    <div class="ad-slot" data-ad="bottom" aria-hidden="true"><!-- AdSense：底部 --></div>
+  </div>
+</main>
+
+<div class="rail-dock">
+  <a class="rail-submit" id="open-submit" href={m.href_TG_GROUP_URL} target="_blank" rel="noopener"
+     {...m.attrs_al_U_nav_submit_aria}>
+    <Fragment set:html={m.icon_send} />
+    <span><Fragment set:html={m.ui_nav_submit} /></span>
+  </a>
+  <nav class="rail" {...m.attrs_al_U_nav_aria}>
+  <Fragment set:html={m.rail} />
+  </nav>
+</div>
+
+<!-- 语言徽标：lang 只挂在内部可见文字的 <span> 上，<a> 本身不声明 lang，
+     否则读屏会把整条链接按目标语言念（例如中文页把「EN」念成英文单词）。 -->
+<a class="lang-switch" id="lang-switch" href={m.href_switch_href} hreflang={m.hreflang_switch_hreflang} {...m.attrs_al_U_lang_switch_aria}><span lang={m.hreflang_switch_hreflang}><Fragment set:html={m.ui_lang_switch} /></span></a>
+<Fragment set:html={m.totop_html} />
+
+<!-- 「即将截止」口径吐司：点 tab 上那颗迷你日历显示，3.5 秒自动消失，点空白 / 再点一次也关。
+     固定定位 + JS 量位置，不占文档流，手机 375px 下也不会挤出横向滚动条。 -->
+<div class="closing-toast" id="closing-toast" role="status" aria-live="polite" hidden><Fragment set:html={m.ui_closing_info} /></div>
+
+<div class="modal" id="search-modal" role="dialog" aria-modal="true" aria-hidden="true"
+     data-search-index={m.search_index_url}
+     {...m.attrs_al_U_modal_aria}>
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-top">
+      <h2><Fragment set:html={m.ui_modal_title} /></h2>
+      <button class="sheet-close" type="button" data-close {...m.attrs_al_Close}>✕</button>
+    </div>
+    <div class="input-wrap">
+      <Fragment set:html={m.icon_search} />
+      <input id="q" type="search" {...m.attrs_al_U_search_field_aria} placeholder={m.placeholder_pht_search_ph} autocomplete="off" spellcheck="false">
+    </div>
+    <p class="idx-fail" id="idx-fail" hidden>
+      <span><Fragment set:html={m.ui_idx_fail} /></span>
+      <button class="idx-retry" type="button" data-idx-retry><Fragment set:html={m.ui_idx_retry} /></button>
+    </p>
+
+    <div class="sheet-filters">
+    <div class="filter-row">
+      <div class="filter-label"><Fragment set:html={m.ui_f_time} /></div>
+      <div class="chips" data-group="time">
+        <button class="chip on" type="button" data-value="all"><Fragment set:html={m.ui_time_all} /></button>
+        <button class="chip" type="button" data-value="24h"><Fragment set:html={m.ui_time_24h} /></button>
+        <button class="chip" type="button" data-value="48h"><Fragment set:html={m.ui_time_48h} /></button>
+        <button class="chip" type="button" data-value="7d"><Fragment set:html={m.ui_time_7d} /></button>
+        <button class="chip" type="button" data-value="past"><Fragment set:html={m.ui_time_past} /></button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-label"><Fragment set:html={m.ui_f_sort} /></div>
+      <div class="chips" data-group="sort">
+        <button class="chip on" type="button" data-value="rank"><Fragment set:html={m.ui_sort_rank} /></button>
+        <button class="chip" type="button" data-value="value"><Fragment set:html={m.ui_sort_value} /></button>
+        <button class="chip" type="button" data-value="new"><Fragment set:html={m.ui_sort_new} /></button>
+        <button class="chip" type="button" data-value="end"><Fragment set:html={m.icon3d_hourglass_hg_i} /><Fragment set:html={m.ui_sort_end} /></button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-label"><Fragment set:html={m.ui_f_cat} /></div>
+      <div class="chips" data-group="cat">
+        <button class="chip on" type="button" data-value="all"><Fragment set:html={m.ui_all} /></button>
+        <button class="chip" type="button" data-value="ai"><Fragment set:html={m.ui_cat_ai} /></button>
+        <button class="chip" type="button" data-value="bank"><Fragment set:html={m.ui_cat_bank} /></button>
+        <button class="chip" type="button" data-value="cloud"><Fragment set:html={m.ui_cat_cloud} /></button>
+        <button class="chip" type="button" data-value="esim"><Fragment set:html={m.ui_cat_esim} /></button>
+        <button class="chip" type="button" data-value="software"><Fragment set:html={m.ui_cat_software} /></button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-label"><Fragment set:html={m.ui_f_cost} /></div>
+      <div class="chips" data-group="cost">
+        <button class="chip on" type="button" data-value="all"><Fragment set:html={m.ui_all} /></button>
+        <button class="chip" type="button" data-value="free"><Fragment set:html={m.bi_Free} /></button>
+        <button class="chip" type="button" data-value="trial"><Fragment set:html={m.bi_Trial} /></button>
+        <button class="chip" type="button" data-value="deposit"><Fragment set:html={m.bi_Deposit} /></button>
+        <button class="chip" type="button" data-value="volume"><Fragment set:html={m.bi_Volume} /></button>
+        <button class="chip" type="button" data-value="invite"><Fragment set:html={m.bi_Invite} /></button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-label"><Fragment set:html={m.ui_f_verify} /></div>
+      <div class="chips" data-group="verify">
+        <button class="chip on" type="button" data-value="all"><Fragment set:html={m.ui_all} /></button>
+        <button class="chip" type="button" data-value="1"><Fragment set:html={m.icon3d_verified_shield_vs_i} /><Fragment set:html={m.bi_Verified} /></button>
+        <button class="chip" type="button" data-value="0"><Fragment set:html={m.bi_Unverified} /></button>
+      </div>
+    </div>
+    </div>
+
+    <div class="sheet-foot">
+      <span class="result-count"><Fragment set:html={m.result_count} /></span>
+      <span class="grow"></span>
+      <button class="link-btn" type="button" data-reset><Fragment set:html={m.ui_reset} /></button>
+      <button class="solid-btn" type="button" data-close><Fragment set:html={m.ui_done} /></button>
+    </div>
+  </div>
+</div>
+
+<dialog class="submit-dialog" id="submit-dialog" data-endpoint={m.votes_base}
+        tabindex="-1"
+        aria-labelledby="submit-title"
+        data-msg-name={m.data_msg_name_e_U_submit_need_name_1_if_}
+        data-msg-link={m.data_msg_link_e_U_submit_need_link_1_if_}
+        data-msg-name-report={m.data_msg_name_report_e_U_submit_need_nam}
+        data-msg-link-report={m.data_msg_link_report_e_U_submit_need_lin}
+        data-done-submit={m.data_done_submit_e_U_submit_success_1_if}
+        data-done-report={m.data_done_report_e_U_submit_success_repo}
+        data-msg-failed={m.data_msg_failed_e_U_submit_failed_1_if_i}
+        data-msg-wait={m.data_msg_wait_e_U_submit_wait_1_if_is_en}>
+  <!-- 故意不用 <form>：安卓 Chrome 的 Autofill 启发式会忽略 autocomplete="off"，只要看到 <form>
+       加带 name / region 之类关键词的输入框，就在键盘上方弹出钥匙 / 银行卡 / 地址填充条。
+       这里用 <div> 承载，发送由 app.js 的按钮点击 + Enter 键驱动，校验 / 冷却 / 蜜罐逻辑一模一样。 -->
+  <div class="sd-form" id="submit-form" role="group"
+       aria-labelledby="submit-title"
+       autocomplete="nope" autocorrect="off" autocapitalize="off"
+       data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other">
+    <!-- 蜜罐：机器人才会填的陷阱字段。视觉上移出屏幕（不是 display:none，否则部分脚本会跳过），
+         读屏与 Tab 键都碰不到；一旦有值，app.js 静默丢弃这次提交，不发请求。 -->
+    <div class="sd-hp" aria-hidden="true">
+      <!-- 不设 name 属性（没有 <form> 可提交，JS 直接读 .value）；也不用 website / email 这类名字，
+           免得密码管理器把蜜罐填上、把真人误判成机器人。 -->
+      <!-- 用 textarea 而不是 input type="text"：<dialog>.showModal() 打开时 Chrome 会扫到弹窗里
+           唯一的文本 input 并聚焦它，于是键盘上方闪出 🔑💳📍 填充辅助栏；换成 textarea 就不会。 -->
+      <textarea id="sd-hp" rows="1" tabindex="-1" autocomplete="off" spellcheck="false"
+                data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"></textarea>
+    </div>
+    <div class="sd-top">
+      <button class="sd-back" type="button" data-submit-close
+              {...m.attrs_al_U_close}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12h-15"/><path d="m11.5 19-7-7 7-7"/></svg>
+      </button>
+      <h2 id="submit-title"><Fragment set:html={m.ui_submit_title} /></h2>
+      <!-- 二选一开关（圆点单选）：◉ 投稿 / ○ 反馈。与「交流群」胶囊排在同一行右侧，不另占一行高度；
+           弄成原生 <input type="radio"> + <label>，点圆点或点文字都能切；
+           每次打开弹窗 / 提交成功 / 「再投一条」都回到默认「投稿」。 -->
+      <div class="sd-seg" id="sd-seg" role="radiogroup" {...m.attrs_al_U_submit_mode_aria}>
+        <label class="sd-opt on"><input class="sd-opt-r" type="radio" name="sd-mode" value="submit" checked><span><Fragment set:html={m.ui_submit_mode_submit} /></span></label>
+        <label class="sd-opt"><input class="sd-opt-r" type="radio" name="sd-mode" value="report"><span><Fragment set:html={m.ui_submit_mode_report} /></span></label>
+      </div>
+      <a class="sd-tg" href={m.href_TG_GROUP_URL} target="_blank" rel="noopener"
+         {...m.attrs_al_U_submit_tg_aria}>
+        <Fragment set:html={m.telegram_svg_sd_tg_i} /><span><Fragment set:html={m.ui_submit_tg} /></span>
+      </a>
+      <button class="sd-send" type="button"
+              {...m.attrs_al_U_submit_send}>
+        <Fragment set:html={m.send_badge} />
+      </button>
+    </div>
+
+    <!-- 单行字段一律用 <textarea rows="1"> 而不是 input type="text"：真机实测（安卓 Chrome）只有 textarea
+         不弹键盘上方那条 🔑💳📍 填充辅助栏——它不看 autocomplete / name / id，只按控件类型判断，
+         所以改标签是唯一稳的办法。单行外观、Enter 发送、粘贴多行折成一行由 style.css 的
+         .sd-field-single 与 app.js 的 beforeinput / input 拦截负责。 -->
+    <label class="sd-row">
+      <span class="sd-label"><Fragment set:html={m.ui_submit_name} /><i class="req" aria-hidden="true">*</i></span>
+      <textarea class="sd-input sd-field-single" id="sd-f1" rows="1" wrap="off" maxlength="80" autocomplete="nope" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" enterkeyhint="send" aria-required="true"
+                data-ph-submit={m.data_ph_submit_pht_submit_ph_name} data-ph-report={m.data_ph_report_pht_submit_ph_name_report}
+                placeholder={m.data_ph_submit_pht_submit_ph_name}></textarea>
+    </label>
+    <label class="sd-row">
+      <span class="sd-label"><Fragment set:html={m.ui_submit_link} /><i class="req" aria-hidden="true">*</i></span>
+      <textarea class="sd-input sd-field-single" id="sd-f2" rows="1" wrap="off" maxlength="500" autocomplete="nope" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" enterkeyhint="send" aria-required="true"
+                data-ph-submit={m.data_ph_submit_pht_submit_ph_link} data-ph-report={m.data_ph_report_pht_submit_ph_link_report}
+                placeholder={m.data_ph_submit_pht_submit_ph_link}></textarea>
+    </label>
+    <label class="sd-row">
+      <span class="sd-label"><Fragment set:html={m.ui_submit_region} /></span>
+      <textarea class="sd-input sd-field-single" id="sd-f3" rows="1" wrap="off" maxlength="60" autocomplete="nope" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" enterkeyhint="send"
+                placeholder={m.placeholder_pht_submit_ph_region}></textarea>
+    </label>
+    <label class="sd-notes">
+      <textarea class="sd-textarea" id="sd-f4" rows="3" maxlength="800" autocomplete="nope" autocorrect="off" autocapitalize="off" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"
+                data-al-submit={m.data_al_submit_e_U_submit_notes_aria_1_i}
+                data-al-report={m.data_al_report_e_U_submit_notes_aria_rep}
+                {...m.attrs_al_U_submit_notes_aria}
+                data-ph-submit={m.data_ph_submit_pht_submit_ph_notes} data-ph-report={m.data_ph_report_pht_submit_ph_notes_repor}
+                placeholder={m.data_ph_submit_pht_submit_ph_notes}></textarea>
+    </label>
+    <p class="sd-err" id="sd-err" role="alert" hidden></p>
+  </div>
+
+  <div class="sd-done" id="sd-done" hidden>
+    <span class="sd-done-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <defs>
+          <linearGradient id="sdDoneGrad" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0" stop-color="#F6821F"/><stop offset="1" stop-color="#E06D0E"/>
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="24" r="22" fill="url(#sdDoneGrad)"/>
+        <path d="m14.4 24.6 6.6 6.6 12.6-13.2" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <p class="sd-done-t" id="sd-done-t"><Fragment set:html={m.ui_submit_success} /></p>
+    <div class="sd-actions">
+      <button class="sd-btn sd-btn-ghost" type="button" data-submit-close><Fragment set:html={m.ui_close} /></button>
+      <button class="sd-btn sd-btn-mint" type="button" data-submit-again><Fragment set:html={m.ui_submit_again} /></button>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  <div class="shell foot-line">
+    <span class="foot-brand"><Fragment set:html={m.ui_foot_brand} /></span>
+    <span class="foot-up"><Fragment set:html={m.ui_foot_updated} /></span>
+    <Fragment set:html={m.legal_footer} />
+    <Fragment set:html={m.icp_footer} />
+  </div>
+</footer>
+
+<script is:inline src={m.app_js} defer></script>
+<Fragment set:html={m.consent_js} />
+<script is:inline src={m.votes_js} defer></script>
+</body>
+</html>

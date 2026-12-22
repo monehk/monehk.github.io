@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+
+# 内部回测表（reports/score_explain.csv）不对外：文件本身也不提交进仓库，
+# 这里再屏蔽一层，防止以后误提交后被搜索引擎或爬虫当内容抓走。
+Disallow: /reports/
+
+# 源码与内部文档不是内容页：构建脚本、打分说明、决策笔记都不该进索引。
+# /data/search-index.<lang>.json 是首页搜索要用的，保持允许（没有 Disallow: /data/）。
+Disallow: /scripts/
+Disallow: /docs/
+Disallow: /.notes/
+
+# 手机写作的 Markdown 原稿（content/guides/*.md）原样发布，渲染后的文章在 /guides/<slug>/，原稿不进索引
+Disallow: /content/
+
+# eSIM 比价专区（P1）自己的分片 sitemap：根 index 里也会列一条，这里再直接声明一次，
+# 免得某次只跑了 build_site 的重建把 index 那一条冲掉时，这份分片暂时没人抓。
+Sitemap: https://clmow.github.io/sitemap.xml
+Sitemap: https://clmow.github.io/sitemap-esim.xml

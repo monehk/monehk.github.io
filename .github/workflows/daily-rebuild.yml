@@ -1,0 +1,180 @@
+# 每日重建 + 部署工作流（CLMOW / clmow.github.io）
+#
+# 用途：每天按北京时间把数据重新过一遍状态（进行中 / 即将截止 / 已归档），重建全站并部署到 GitHub Pages。
+#       内容采集本身由 Pickle 的定时任务完成，这里只做「日期滚动 + 页面重建 + 发布」。
+#
+# 2026-12-23 Astro 迁移：
+#   · 首页 / 分类页 / 详情页 / 指南合集页 / 指南文章页的版式在 src/templates/*.astro，
+#     build_site.py 算页面模型后在构建中途跑一次 astro build（需要先 npm ci），其余页面与 JSON / sitemap 照旧由 Python 生成；
+#   · 生成的 HTML / sitemap / 搜索索引不再提交进仓库：构建后 scripts/assemble_site.py 收集到 dist/，
+#     用 actions/upload-pages-artifact + actions/deploy-pages 发布。
+#     **仓库 Settings → Pages → Build and deployment → Source 必须改成「GitHub Actions」**（原来是 main 分支根目录）。
+#   · 回写提交只含数据与缓存（content/、data/*.json、assets/fav/、assets/css|js 压缩件、.pages.yml），不再含页面。
+#
+# 推送注意：改动 .github/workflows/ 需要带 workflow 权限的凭据（PAT 需勾 workflow scope，
+#           GitHub App 需 workflows: write），否则 push 会被拒；也可以在 GitHub 网页上直接提交。
+# 模板副本保留在 docs/workflows-reference/daily-rebuild.yml，两份改动请保持一致。
+
+name: daily-rebuild
+
+on:
+  # 预览仓库 monehk.github.io：去掉定时任务，只在推送 / 手动时构建部署（线上仓库保留 22:10 UTC 定时）。
+  workflow_dispatch:
+  # 构建真正读到的输入都列在这里（改了就立即重建上线）：
+  #   content/**  条目、指南、content/settings/*.yml（首页广告、排序权重、分类广告）
+  #   scripts/**  构建脚本本身
+  #   src/** / astro.config.mjs / package*.json  Astro 模板与依赖（2026-12-23 起）
+  #   assets/**   CSS / JS / 图片 / 上传插图
+  #   data/redirects.json  旧 id 跳转表（手写输入）
+  #   .pages.yml  手机后台表单
+  # 不自循环：本工作流自己的提交用 GITHUB_TOKEN 推，GitHub 不会用它再触发一次工作流。
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "scripts/**"
+      - "src/**"
+      - "astro.config.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "assets/**"
+      - "data/redirects.json"
+      - ".pages.yml"
+      - ".github/workflows/daily-rebuild.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node（Astro 7）
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Pillow (favicon / OG 图处理) + rjsmin (JS 压缩)
+        # 没有 rjsmin 时 build_site.py 会静默退回不压缩的 JS，这里必须装上
+        run: pip install --disable-pip-version-check pillow==13.0.0 rjsmin==1.3.0 pyyaml==6.0.3
+
+      - name: Install Astro（npm ci）
+        run: npm ci --no-audit --no-fund
+
+      # 2026-12-21：check_titles.py 用 Pillow 按「Arial 替身 + 中文字体」量 <title> 宽度，
+      # 缺字体时它直接 exit 1（日志：缺字体，量不了宽度）。runner 上没这两个字体，
+      # 不装的话产物检查会因环境而红，不是内容问题。装完先确认两个路径真在，再往下跑。
+      - name: 安装量标题宽度用的字体（Liberation Sans + Noto CJK）
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-liberation fonts-noto-cjk
+          python3 -c "import os,sys; p=['/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf','/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']; miss=[x for x in p if not os.path.exists(x)]; print('missing:', miss); sys.exit(1 if miss else 0)"
+
+      - name: 并入手机录入的条目（content/deals/*.md → data/deals.json）
+        run: python3 scripts/md_deals.py
+
+      - name: Maintain data (dedupe / status / archive / sitemap)
+        run: python3 scripts/maintain_deals.py
+
+      # 2026-12-21 规则十七：把静态检查接进每日构建，任一失败即停（fail-fast）。
+      #   内容段（下面这段）只读 content/** 与 data/deals.json，构建前就能拦；
+      #   产物段（build_site 之后）读生成好的 HTML，必须等构建完才有新结果。
+      - name: 内容静态检查（分离 / 重复）
+        run: |
+          python3 scripts/check_content_separation.py
+          python3 scripts/dedup_audit.py
+
+      # build_site.py：数据暂停 / 校验 → 页面模型 → astro build（五类页面）→ 其余页面 / JSON / sitemap →
+      # check_en_pages / check_descriptions / JSON-LD 体检等，任一不过就失败、产物不换入。
+      - name: Build site（Python 数据 + Astro 页面）
+        run: python3 scripts/build_site.py
+
+      - name: 产物静态检查（schema / 标题 / 旧品牌）
+        run: |
+          python3 scripts/check_schema.py
+          python3 scripts/check_titles.py --strict
+          python3 scripts/check_brand_titles.py
+
+      - name: 刷新手机面板的「关联条目」下拉选项（.pages.yml）
+        run: python3 scripts/pages_cms_options.py
+
+      - name: Commit data changes
+        # 页面已不进仓库（见 .gitignore），这里只会提交数据 / 图标缓存 / 压缩件 / .pages.yml 的变化。
+        # 1) 只有「最后更新时间」变了（data/meta.json 的 last_updated）不算内容变化，丢弃改动、不提交；
+        # 2) 推送被拒（运行期间 main 有新提交）时，丢掉本次产物、对齐最新 main、整套重建一遍再提交推送，最多 3 轮。
+        #    无论提交与否，后面的部署步骤都用最终这一轮的构建结果。
+        run: |
+          rebuild() {
+            python3 scripts/md_deals.py
+            python3 scripts/maintain_deals.py
+            python3 scripts/check_content_separation.py
+            python3 scripts/dedup_audit.py
+            python3 scripts/build_site.py
+            python3 scripts/check_schema.py
+            python3 scripts/check_titles.py --strict
+            python3 scripts/check_brand_titles.py
+            python3 scripts/pages_cms_options.py
+          }
+          only_timestamp() {
+            [ -z "$(git ls-files --others --exclude-standard)" ] || return 1
+            git diff --quiet -I '"last_updated'
+          }
+          git config user.name "deal-bot"
+          git config user.email "deal-bot@users.noreply.github.com"
+          for i in 1 2 3; do
+            if [ -z "$(git status --porcelain)" ]; then
+              echo "数据没有变化，跳过提交"
+              exit 0
+            fi
+            if only_timestamp; then
+              echo "只有更新时间变了，丢弃改动、跳过提交"
+              git checkout -- .
+              exit 0
+            fi
+            git add -A
+            git commit -q -m "chore: 每日重建（状态刷新 / 图标缓存 / 数据）"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "第 ${i} 次推送被拒：对齐最新 main 后整套重建"
+            sleep 10
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            git clean -fdq -e node_modules
+            rebuild
+          done
+          exit 1
+
+      - name: Assemble dist/（站点全部文件，URL 与原仓库根目录一致）
+        run: python3 scripts/assemble_site.py --out dist
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: rebuild
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

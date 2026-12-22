@@ -1,0 +1,39 @@
+/* 指南「本文目录」的小标折叠（2026-12-08 站长：Wise 样板截图「太长了不能折叠吗」）
+   ─────────────────────────────────────────────────────────────────────
+   为什么单独一份：样式改在 style.css / detail.min.css 里，全站 1700 多页的 ?v= 缓存键
+   都会跟着变、每个页面都要重生成；这里只挂指南页，其它页面的产物逐字节不动。
+   （同 esim-qr.css 的做法：一处专用面，单独文件。）
+
+   结构（由 build_site.gd_toc_html 生成）：
+     li.gd-toc-g > span.gd-toc-r > a（大节）+ span.gd-toc-tg（折叠箭头，装饰）
+                 > ol.gd-toc-sub（小标，编号 2.1 / 2.2 仍由 style.css 的 CSS 计数器出）
+
+   折叠由内联脚本做（见 GD_TOC_JS）：脚本给 <details> 加 .is-js，才显示箭头、才收起小标。
+   换句话说没 JS 时整份目录是全展开的完整清单，所有链接照常能点。 */
+
+.gd-toc .gd-toc-tg{ display: none; }
+
+/* 大节那一行占满整行宽度：小标收起后，点行内任何一块空白都能展开（移动端好点） */
+.gd-toc .gd-toc-g > .gd-toc-r{ display: block; }
+
+.gd-toc.is-js .gd-toc-tg{
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 18px; margin-left: 1px; vertical-align: -5px;
+  color: var(--ink-4, #9A8D80); cursor: pointer;
+}
+.gd-toc .gd-toc-tg-i{ width: 12px; height: 12px; }
+/* 收起时箭头指右，展开时朝下（零动画：不做 transition，和站长「零动画」的要求一致） */
+.gd-toc .gd-toc-r > a[aria-expanded="false"] + .gd-toc-tg .gd-toc-tg-i{ transform: rotate(-90deg); }
+
+/* 整行都是「展开 / 收起」的点击区（脚本按 li 接管），给个手型提示 */
+.gd-toc .gd-toc-g{ cursor: pointer; }
+.gd-toc .gd-toc-sub li{ cursor: auto; }
+/* 「N 节 · M 小标」那枚计数胶囊：点一下全部展开 / 全部收起（只在手机显示） */
+.gd-toc.is-js .gd-toc-nm{ cursor: pointer; }
+
+/* 脚本用 hidden 属性收起小标；显式写一条，防止站内别的 ol 规则把它顶回来 */
+.gd-toc .gd-toc-sub[hidden]{ display: none; }
+
+@media (max-width: 768px){
+  .gd-toc.is-js .gd-toc-tg{ width: 28px; height: 20px; vertical-align: -6px; }
+}

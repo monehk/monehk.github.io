@@ -1,0 +1,58 @@
+{
+ "_note": "国家页的人工内容（英文）：H1 / SEO title 正文 / meta description / 结论段 / FAQ / 版面提示。价格与条数一律来自数据，不写死；本文件只放「人写的判断」和不会随价格漂移的事实。写法：短句英文，面向会搜 'cheapest esim for japan' 的旅客。",
+ "slug": "japan",
+ "title_body": "Cheapest eSIM for Japan (December 2026)",
+ "h1": "eSIM for Japan: every plan we could verify, at today's prices",
+ "description": "Japan eSIM prices, checked one by one at Airalo, Yesim, Nomad, Saily and Holafly: cheapest first, per-GB worked out, speed caps shown where published.",
+ "lead": "Japan is a case where the cheapest plan is rarely the best-known brand, and where the same amount of data can cost twice as much depending on how long you need it. Every number below was read from the provider's own Japan page on the date in the header; the per-GB figures are our arithmetic, not their marketing.",
+ "notes": [
+  "Prices were read from each provider's own Japan page with a US IP, so a visitor from the EU or Asia can see a different currency and occasionally a different price.",
+  "Some rows are machine-read once a day (Airalo, Yesim) and some were copied by hand from the provider's page (Nomad, Saily, Holafly). Each row says which.",
+  "Per GB and per day are calculated here as price divided by data and price divided by days. Providers do not quote them.",
+  "This page is independent: we are not the seller and we do not book anything for you. No affiliate link is placed on this page today; if one is added it will be marked as sponsored, and the order of the rows never depends on it."
+ ],
+ "faq": [
+  {
+   "q": "Which eSIM is cheapest for Japan?",
+   "a": "It depends on how much data you need. For a short trip the cheapest single gigabytes are around $4 (Saily 1 GB for 7 days, Nomad 1 GB for 7 days, Yesim 1 GB for 30 days). For 5 GB over 30 days Nomad is the cheapest of the five at $9. For 20 GB Nomad's $21 is the lowest on this page. The table above is sorted by price per GB so you can check the size you actually need."
+  },
+  {
+   "q": "Is an unlimited Japan eSIM really unlimited?",
+   "a": "No plan here is unlimited at full speed. Saily publishes 5 GB per day at full speed and then unlimited data at up to 1 Mbps; Airalo publishes full speed up to 3 GB per day and slower speeds after that. Nomad, Yesim and Holafly do not print a daily full-speed cap on their Japan pages, which is why the column for them is empty rather than guessed."
+  },
+  {
+   "q": "Do these Japan eSIMs come with a phone number?",
+   "a": "All the plans on this page are data-only: no Japanese number, no calls and no SMS. Your own number stays in your physical SIM for WhatsApp and iMessage, which work normally over the eSIM data."
+  },
+  {
+   "q": "Which networks do they use in Japan?",
+   "a": "The providers name SoftBank and KDDI (au) for Japan; Airalo also lists Rakuten. Most plans can fall back between networks, and on Airalo you can switch the network in your device settings."
+  },
+  {
+   "q": "When does the plan start, and how long can I keep it before activating?",
+   "a": "The validity clock starts when you first connect in Japan, not when you buy. The activation windows differ: Saily states 180 days, Yesim 90 days, Nomad 60 days. Check the email you get at purchase before you rely on it."
+  },
+  {
+   "q": "Can I share the data to my laptop?",
+   "a": "Yes on the plans that say so: Yesim lists hotspot at no extra cost and Saily marks its plans shareable. Holafly's hotspot allowance equals the number of days in the plan (a 7-day plan shares 7 GB). Airalo and Nomad do not state a hotspot rule on their Japan page, so treat that as unconfirmed."
+  },
+  {
+   "q": "Can I install a Japan eSIM before I fly?",
+   "a": "Yes. Install it at home over Wi-Fi, keep it switched off, and turn it on when you land. Any eSIM-capable phone works, which in practice means iPhone XS and later and most recent Pixel, Galaxy and Xiaomi models; a carrier-locked handset will not."
+  },
+  {
+   "q": "Are these prices what I will pay at checkout?",
+   "a": "They are what the provider showed on the date in the header, in US dollars, before any local tax. Sales tax or VAT can be added at checkout depending on your billing country, and promotions end without notice, so the provider's own page is the final word."
+  }
+ ],
+ "deals_keywords": [
+  "日本",
+  "japan",
+  "全球",
+  "worldwide",
+  "world",
+  "亚洲",
+  "asia"
+ ],
+ "deals_limit": 4
+}

@@ -1,0 +1,24 @@
+# 排序设置（2026-12-08 进 CMS，在 Pages CMS「排序设置」里改）。
+# 口径见 docs/scoring.md：门槛层（每层 100 分）→ 价值档 → 快到期 → 刚需。
+# 留空或填了范围外的数，构建按默认值算，并在构建日志里提示。
+value_tier_worth: 1.5
+stale_days: 90
+disputed_tiers: 2
+far_tiers: 1
+soon_days: 7
+soon_bonus: 8
+utility_bonus: 4
+en_kyc_neutral: true
+cost_free: 0
+cost_trial: 1
+cost_invite: 2
+cost_topup: 3
+cost_volume: 3
+kyc_none: 0
+kyc_cn_ok: 0
+kyc_cn_ok_extra: 1
+kyc_foreign_only: 2
+diversity_top: 10
+diversity_per_provider: 2
+home_cat_cards: 24
+home_archive_cards: 8

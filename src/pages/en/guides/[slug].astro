@@ -1,0 +1,9 @@
+---
+import GuidePage from '../../../templates/GuidePage.astro';
+import { pathsFor, load } from '../../../lib/models';
+export function getStaticPaths() {
+  return pathsFor('GuidePage', /^en\/guides\/([^/]+)$/, 'slug');
+}
+const m = load(Astro.props.file);
+---
+<GuidePage m={m} />

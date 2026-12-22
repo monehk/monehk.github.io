@@ -1,0 +1,6 @@
+---
+import GuidesIndexPage from '../../../templates/GuidesIndexPage.astro';
+import { fileFor, load } from '../../../lib/models';
+const m = load(fileFor('GuidesIndexPage', 'en/guides'));
+---
+<GuidesIndexPage m={m} />

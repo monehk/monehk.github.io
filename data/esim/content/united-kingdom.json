@@ -1,0 +1,62 @@
+{
+ "_note": "国家页的人工内容（英文）。价格与条数一律来自数据，不写死；本文件只放「人写的判断」和不会随价格漂移的事实。",
+ "slug": "united-kingdom",
+ "title_body": "Cheapest eSIM for the UK (December 2026)",
+ "h1": "eSIM for the United Kingdom: every plan we could verify, at today's prices",
+ "description": "UK eSIM prices from Airalo, Yesim, Nomad, Saily and Holafly: cheapest per GB, unlimited per day, the operators each one names, and today's codes.",
+ "lead": "The UK is the one country on this site where a travel eSIM can also be your phone number: Nomad sells four 30-day plans here that bundle UK minutes and texts with the data, and Airalo's UK+ tiers do the same. If you only need internet, the data-only plans on the same pages are cheaper and easier to compare - that is what the ranking above does. Either way you are on one of the three real UK networks: 3, EE or Vodafone.",
+ "notes": [
+  "Prices were read from each provider's own UK page with a US IP, so a visitor from the EU or Asia can see a different currency and occasionally a different price.",
+  "Airalo and Yesim are machine-read once a day; Nomad, Saily and Holafly were copied from their own pages in a real browser, because their prices are drawn by JavaScript. Each row says which.",
+  "Plans with a UK number are marked +calls in the table and are a different product from the data-only plans, not a cheaper version of them.",
+  "This page is independent: we are not the seller and we do not book anything for you. No affiliate link is placed on this page today; if one is added it will be marked as sponsored, and the order of the rows never depends on it."
+ ],
+ "faq": [
+  {
+   "q": "Which eSIM is cheapest for the UK?",
+   "a": "Read the size you will use, not the headline. The block near the top of this page gives the cheapest plan at 1, 3, 5, 10, 20, 30 and 50 GB with the runner-up beside it, and the full list underneath is sorted per gigabyte. On short trips the small packs win on total price even when their per-GB figure looks bad."
+  },
+  {
+   "q": "Can I get a UK phone number on an eSIM?",
+   "a": "Yes, on two providers here. Nomad sells 30-day plans that include UK minutes and texts alongside the data, and Airalo's UK+ tiers add calls and SMS. Both are marked +calls in the table. Everything else on this page is data-only, and WhatsApp or iMessage over the data covers most people."
+  },
+  {
+   "q": "Which UK networks do these eSIMs use?",
+   "a": "The providers name their own: Airalo lists 3, EE and Virgin Media O2, and Nomad lists 3, EE and Vodafone UK. All are nationwide networks; EE and Vodafone tend to hold up best outside cities, and 3 is the one to check if you are heading to the Highlands or remote coast."
+  },
+  {
+   "q": "Is an unlimited UK eSIM unlimited at full speed?",
+   "a": "No. Airalo publishes 3 GB a day at full speed for its UK unlimited tiers and slower speeds after that; Saily publishes 5 GB a day at full speed then up to 1 Mbps. Nomad, Yesim and Holafly do not print a daily full-speed figure on their UK pages, so those rows say the cap is not published."
+  },
+  {
+   "q": "Will a UK eSIM work in Ireland or mainland Europe?",
+   "a": "Not the UK-only plans. For a trip that continues into Ireland or the EU, use a Europe regional pack or a global plan; this site compares Europe packs on its own page, which is usually cheaper than buying two country plans."
+  },
+  {
+   "q": "Does an eSIM work in London Underground?",
+   "a": "On the platforms and in the deep tunnels there is no signal on any network, eSIM or not. Wi-Fi is available at most stations, and above ground coverage on all three networks is good."
+  },
+  {
+   "q": "How much data do I need for a week in the UK?",
+   "a": "Ordinary tourist use - maps, messages, a few photos, the odd video - lands near 5 GB for a week and 10 GB for two. Add hotspot or video calls and double it. Buying one size up is normally cheaper than topping up mid-trip."
+  },
+  {
+   "q": "When does the plan start?",
+   "a": "On first connection to a UK network, not at purchase. You can install it at home and the validity clock starts when it connects after you land."
+  }
+ ],
+ "deals_own_words": [
+  "英国",
+  "united kingdom",
+  "uk"
+ ],
+ "deals_keywords": [
+  "英国",
+  "uk",
+  "united kingdom",
+  "britain",
+  "全球",
+  "worldwide"
+ ],
+ "deals_limit": 4
+}

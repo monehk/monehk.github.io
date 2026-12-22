@@ -1,0 +1,2208 @@
+# Pages CMS 配置（2026-12-05）：站长在手机浏览器里打开 https://app.pagescms.org 写文章。
+# 每篇存成 content/guides/<网址名>.md，保存即提交到 main，daily-rebuild 自动重建上线。
+# 渲染规则见 scripts/md_guides.py；版式与手写指南一致。
+# 正文插图（2026-12-06 开）：上传到 assets/guides/uploads，图单独占一行，「说明」写在图片的替代文字里；
+# 构建时超过 300 KB 的 jpg/png 自动压成同名 .webp（最宽 1600），页面引用压缩版。
+# settings.content.merge: true：表单没列的键（如条目的 value_num、verified、domain、source、brand_en）保存时原样保留；
+# 不开的话 Pages CMS 只写表单里有的键，手写或 Hark 补的字段会在手机上改一次就丢（2026-12-06）
+settings:
+  content:
+    merge: true
+
+media:
+  input: assets/guides/uploads
+  output: /assets/guides/uploads
+  rename: safe
+  categories: [image]
+
+content:
+  - name: guides
+    label: 文章
+    type: collection
+    path: content/guides
+    filename: "{fields.url}.md"
+    exclude: [README.md]
+    create:
+      label: 写新文章
+    view:
+      fields: [title, category, date, draft]
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题（页面 H1、搜索标题、卡片标题共用，建议 30 字内；发布语言选「只英文」时可留空）
+        type: string
+      - name: url
+        label: 网址名（只用英文小写、数字和 -，例：wise-card-guide，发布后别改）
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9][a-z0-9-]{1,79}$"
+          message: 只能用英文小写、数字和 -，至少 2 个字符
+      - name: description
+        label: 描述（搜索结果里的那段话，现有文章约 65–85 字；卡片摘要也从这里截；不要写日期；不填就取正文第一段）
+        type: text
+      - name: lang
+        label: 发布语言（中英都发 / 只发中文 / 只发英文；只发英文时填下面的 EN 字段即可）
+        type: select
+        default: both
+        options:
+          values:
+            - { value: both, label: 中英 }
+            - { value: zh, label: 只中文 }
+            - { value: en, label: 只英文 }
+      - name: category
+        label: 分类
+        type: select
+        required: true
+        default: ai
+        options:
+          values:
+            - { value: ai, label: AI 工具 }
+            - { value: cloud, label: 云服务 }
+            - { value: esim, label: eSIM }
+            - { value: bank, label: 海外卡与汇款 }
+            - { value: software, label: 软件 }
+      - name: date
+        label: 发布日期
+        type: date
+        required: true
+        # 2026-12-09 合集页同一天按发布时间排先后：带时间后新文章默认填当天当前时间，
+        # 旧文章的旧值（只有日期）照旧能用，见 scripts/md_guides.py 的 _published_at
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: verified
+        label: 最后核验（重新核对过事实时改成当天；不填等于发布日期）
+        type: date
+        default: ""
+      - name: end
+        label: 活动截止日期（限时活动才填；过了这天页面顶部自动显示「活动已结束」）
+        type: date
+        default: ""
+      - name: ended_note
+        label: 结束提示说明（可选，一两句：之后还能做什么）
+        type: text
+      - name: cover
+        label: 分享封面（可选，中文页；1200×630 的 jpg/png，不传用默认封面）
+        type: image
+      # >>> deal-options（scripts/pages_cms_options.py 每次重建自动生成，别手改这一段）
+      - name: deal
+        label: 关联条目（可选，选了文章和条目详情页互相链接）
+        type: select
+        options:
+          placeholder: 搜索或选择条目
+          values:
+            - { value: "fusemobile-uk-free-trial-esim", label: "[英区]Fuse Mobile免费eSIM试用：500MB/7天、四大网络自动切换 · fusemobile-uk-free-trial-esim" }
+            - { value: "render-free-tier", label: "[全球]Render免费档：512MB Web Service，每月750实例小时 · render-free-tier" }
+            - { value: "koyeb-free-instance", label: "[全球]Koyeb免费实例：512MB/0.1vCPU（需绑卡，注册扣Pro折算） · koyeb-free-instance" }
+            - { value: "hive-codes-20-free-credits", label: "[全球]Hive早期访问送$20额度：Google/GitHub登录即得，免绑卡不过期（只抵G… · hive-codes-20-free-credits" }
+            - { value: "epic-demonic-mahjong-free", label: "[全球]Epic免费领Demonic Mahjong：麻将版肉鸽，原价$16.99→$0（12… · epic-demonic-mahjong-free" }
+            - { value: "megaseek-100m-tokens-daily", label: "[全球]MegaSeek每天1亿免费tokens：OpenAI兼容、免绑卡（DeepSeek … · megaseek-100m-tokens-daily" }
+            - { value: "pc-place-free-100h-cloud-pc", label: "[全球]PC Place免费云电脑：每月100运行小时、1GB内存（免绑卡，GitHub登录） · pc-place-free-100h-cloud-pc" }
+            - { value: "tencent-lighthouse-10-08-year", label: "[全球]腾讯云国际站Lighthouse年付$10.08：2核2G，仅限首购 · tencent-lighthouse-10-08-year" }
+            - { value: "wiro-student-200-credits", label: "[全球]Wiro学生认证送最高$200额度：学校邮箱申请，12个月有效 · wiro-student-200-credits" }
+            - { value: "replit-pro-2-months-free", label: "[全球]Replit Pro免费2个月：企业邮箱注册即可，12-31 前 · replit-pro-2-months-free" }
+            - { value: "inferaft-5m-tokens-free-daily", label: "[全球]Inferaft每天免费500万token：DeepSeek V4.1 Flash，免… · inferaft-5m-tokens-free-daily" }
+            - { value: "openrouter-intellect-4-free", label: "[全球]OpenRouter免费跑INTELLECT-4：284B MoE、1M上下文的开源旗舰 · openrouter-intellect-4-free" }
+            - { value: "google-vids-25-free-videos", label: "[全球]Google Vids免费生成25条AI视频：个人号也能领，1月31日前 · google-vids-25-free-videos" }
+            - { value: "ninjawifi-free-500mb-esim", label: "[全球]NINJA WiFi免费500MB eSIM：赴日旅客专页领取，免绑卡、同一二维码可续用 · ninjawifi-free-500mb-esim" }
+            - { value: "scottish-widows-25-app-cashback", label: "[英区]Scottish Widows开户送£25现金：注册App点开账户即得 · scottish-widows-25-app-cashback" }
+            - { value: "edf-energy-75-switch", label: "[英区]EDF Energy 转户奖：新客拿 £75 电费抵扣，老用户每带一人再拿 £100 · edf-energy-75-switch" }
+            - { value: "so-energy-50-referral", label: "[英区]So Energy 推荐奖：转户双方各拿 £50 账单抵扣 · so-energy-50-referral" }
+            - { value: "agentphone-5-credit", label: "[全球]AgentPhone 新户送 $5 额度：够开一个月美/加本地号码，语音短信按量计费 · agentphone-5-credit" }
+            - { value: "chatgpt-pro-api-credits", label: "[全球]ChatGPT Pro 订阅每月送等额 API 额度：$100/$200/$500 三档 · chatgpt-pro-api-credits" }
+            - { value: "travesim-asia-1gb-100yen", label: "[全球]TRAVeSIM亚洲周游eSIM 1GB/7天100日元 · travesim-asia-1gb-100yen" }
+            - { value: "epic-bunnyhop-free", label: "[全球]Epic免费领Bunnyhop：原价$4.99的治愈系横版冒险（2027-01-01 … · epic-bunnyhop-free" }
+            - { value: "ashampoo-burning-studio-2027-free", label: "[全球]Ashampoo Burning Studio 2027免费完整版（COMPUTER … · ashampoo-burning-studio-2027-free" }
+            - { value: "115-life-18th-free-storage", label: "[中国区]115生活18周年免费领空间：最高205TB、长期有效 · 115-life-18th-free-storage" }
+            - { value: "google-photos-frame-lifetime-free", label: "[全球]Google Photos Frame 终身解锁免费：CHRISTMASLAUNCH · google-photos-frame-lifetime-free" }
+            - { value: "gemini-agent-free", label: "Gemini Agent 免费吗？哪国能用、大陆能用吗 · gemini-agent-free" }
+            - { value: "workbuddy-250-credits-new-user", label: "[全球]腾讯WorkBuddy国际版新用户送250积分：首次登录到账、14天有效 · workbuddy-250-credits-new-user" }
+            - { value: "smol-machines-100-free-credit", label: "[全球]smol machines新号送$100云额度：免绑卡、无卡限4台 · smol-machines-100-free-credit" }
+            - { value: "world-esim-free-1gb-japan", label: "[日区]World eSIM免费1GB日本eSIM：走活动链接注册即送，1天从激活起算 · world-esim-free-1gb-japan" }
+            - { value: "popvpn-free6m-180days-premium", label: "[全球]PopVPN码FREE6M领180天Premium（免绑卡，止12/28） · popvpn-free6m-180days-premium" }
+            - { value: "aomei-christmas-carnival-2026", label: "[全球]AOMEI圣诞嘉年华2026：21款付费软件免费领（列价$1,212.98，至2027… · aomei-christmas-carnival-2026" }
+            - { value: "startupstar-free-full-version", label: "[全球]StartupStar免费完整版（COMPUTER BILD圣诞日历12-14门） · startupstar-free-full-version" }
+            - { value: "infinall-year-end-free", label: "[全球]Infinall年末活动：Free档0 credits不限量（未标截止） · infinall-year-end-free" }
+            - { value: "path-of-exile-2-free", label: "[全球]Path of Exile 2 永久免费：1.0 正式版 12-11 上线，此前抢先体… · path-of-exile-2-free" }
+            - { value: "slice-mobile-7day-free-trial-uk", label: "[英区]Slice Mobile 7天免费eSIM试用：1GB，仅限英国居民·需绑卡 · slice-mobile-7day-free-trial-uk" }
+            - { value: "weeny-cloud-free-vps", label: "[全球]免费VPS永久$0：weeny.cloud 1核1GB/10GiB，免绑卡、闲置30分… · weeny-cloud-free-vps" }
+            - { value: "discord-nitro-epic-free-month", label: "[全球]Epic 免费送 1 个月 Discord Nitro（2027-01-07 前） · discord-nitro-epic-free-month" }
+            - { value: "horn-android-free", label: "[全球]Epic 手机店免费领 Horn：触屏动作冒险（含简中） · horn-android-free" }
+            - { value: "tianyi-cloud-pc-free-month", label: "[中国区]天翼AI云电脑免费1个月：4核8G/120G/50M+2500万Tokens · tianyi-cloud-pc-free-month" }
+            - { value: "nero-ai-video-upscaler-1year-free", label: "[全球]Nero AI Video Upscaler Pro免费1年（COMPUTER BIL… · nero-ai-video-upscaler-1year-free" }
+            - { value: "google-maps-demo-key", label: "[全球]Google Maps Demo Key免绑卡：每个支持的API每天100次免费调用 · google-maps-demo-key" }
+            - { value: "discover-it-student-cash-back-100", label: "[美区]留美学生Discover学生卡：3个月刷$300送$100 · discover-it-student-cash-back-100" }
+            - { value: "together-ai-startup-accelerator-50k", label: "[全球]Together AI创业加速器最高$50K额度：按融资额三档，评审制 · together-ai-startup-accelerator-50k" }
+            - { value: "novita-ai-for-startups-10k-credits", label: "[全球]Novita初创计划最高$10,000：评审制分段配比，要VC已投+Series B及… · novita-ai-for-startups-10k-credits" }
+            - { value: "dreamhost-free-shop-domain", label: "[全球]DreamHost免费.SHOP域名首年：仅现有客户，12/1至2027-01-31，… · dreamhost-free-shop-domain" }
+            - { value: "dave-the-diver-godzilla-dlc-free", label: "[全球]DAVE THE DIVER哥斯拉内容包PS限时免费：2026-12-31 前入库永久… · dave-the-diver-godzilla-dlc-free" }
+            - { value: "simafri-free-vps", label: "[全球]Simafri免费VPS：0.5核/512MB/5GB NVMe/公网IPv6，免绑卡… · simafri-free-vps" }
+            - { value: "golxc-free-nat-vps", label: "[全球]GoLXC永久免费NAT VPS：1核/256MB/5GB SSD，共享IPv4+5端口 · golxc-free-nat-vps" }
+            - { value: "figma-education-student-free", label: "[全球]Figma教育版学生免费Professional：学校邮箱+SheerID，1年后需重申 · figma-education-student-free" }
+            - { value: "autodesk-education-1year-free", label: "[全球]Autodesk教育版免费1年：学生/教师全系软件，SheerID验证年度可续 · autodesk-education-1year-free" }
+            - { value: "nameslink-free-xyz-domain", label: "[全球]NamesLink 免费 .xyz 域名首年 $0：Linkraft AI 生成网站预… · nameslink-free-xyz-domain" }
+            - { value: "anthropic-external-researcher", label: "[全球]Anthropic外部研究者计划：送$1,000 API额度（限研究者申请） · anthropic-external-researcher" }
+            - { value: "speechmatics-100-credits", label: "[全球]Speechmatics送$100转写额度：12个月有效、免绑卡 · speechmatics-100-credits" }
+            - { value: "openrouter-nemotron-3-ultra", label: "[全球]OpenRouter免费Nemotron 3 Ultra：550B MoE、100万上… · openrouter-nemotron-3-ultra" }
+            - { value: "gcp-gemini-express", label: "[全球]Google Cloud Gemini Express：90天免费Gemini API… · gcp-gemini-express" }
+            - { value: "cloudflare-security-audit-skill", label: "[全球]Cloudflare security-audit-skill：开源代码审计 Skil… · cloudflare-security-audit-skill" }
+            - { value: "zoom-ai-launchpad", label: "[全球]Zoom AI Launchpad：最高$150,000额度，审批制 · zoom-ai-launchpad" }
+            - { value: "ibm-powervs-2500-credits", label: "[全球]IBM PowerVS：$2,500额度90天，仅新客户要绑卡 · ibm-powervs-2500-credits" }
+            - { value: "murf-startup-incubator", label: "[全球]Murf初创计划：$1,500 API额度，3个月 · murf-startup-incubator" }
+            - { value: "digitalocean-200-credit-trial", label: "[全球]DigitalOcean $200额度：60天试用，要绑信用卡 · digitalocean-200-credit-trial" }
+            - { value: "kamatera-100-30-day-trial", label: "[全球]Kamatera $100试用：30天，要卡且到期计费 · kamatera-100-30-day-trial" }
+            - { value: "hetzner-promo-code-50", label: "[全球]Hetzner新客€50额度：只抵兑换当月账单 · hetzner-promo-code-50" }
+            - { value: "instacart-40-off-two-orders", label: "[美区]Instacart新客：前两单各40%off，最多省$30 · instacart-40-off-two-orders" }
+            - { value: "asari-100-credits", label: "[全球]Asari AI送$20推理额度：名额有限，至2026-12-31 · asari-100-credits" }
+            - { value: "langsmith-managed-agents-plus-free-seat", label: "[全球]LangSmith Managed Agents：新升级 Plus 首月免1席（$39… · langsmith-managed-agents-plus-free-seat" }
+            - { value: "gemini-team-standard-free-trial", label: "[美区]Gemini Team Standard：30天$0试用（1–5席，要绑卡） · gemini-team-standard-free-trial" }
+            - { value: "moss-live-1-1-free", label: "[全球]MOSS-Live-1.1限时免费：实时语音/视频通话￥0、无截止日 · moss-live-1-1-free" }
+            - { value: "ampere-free-1gb-esim", label: "[全球]Ampere免费1GB eSIM：90国7天，要装Ampere App注册（仅iOS） · ampere-free-1gb-esim" }
+            - { value: "heydeer-free-code-review", label: "[全球]HeyDeer免费档：GitHub PR代码审查每月300 credits（首月1,0… · heydeer-free-code-review" }
+            - { value: "wondering-heart-free", label: "[全球]Epic免费送Wondering Heart：21幅插画拼图（原价$4.99，至202… · wondering-heart-free" }
+            - { value: "pinlody-midnight-gold-free", label: "[全球]Epic免费送PInlody Midnight Gold：音乐弹球（原价$4.99，至… · pinlody-midnight-gold-free" }
+            - { value: "ttpk-stove-free", label: "[全球]STOVE免费领TTPK：竖屏像素节奏动作（原价KRW 3,400，至2026-12-… · ttpk-stove-free" }
+            - { value: "lenovo-legion-game-key-drops", label: "[全球]Lenovo Legion每月免费送Steam Key：12月还剩4场（常驻更新） · lenovo-legion-game-key-drops" }
+            - { value: "wwxx-uk-free-subdomain", label: "[全球]wwxx.uk免费二级域名：.wwxx.uk/.kk5.uk任选，可接Cloudfla… · wwxx-uk-free-subdomain" }
+            - { value: "jegotrip-xmas-free-1day-esim", label: "[全球]JegoTrip免费1天eSIM：58国每日限量、500MB高速 · jegotrip-xmas-free-1day-esim" }
+            - { value: "wenya-pro-3-months-producthunt", label: "[全球]Wenya码PRODUCTHUNT送3个月Pro（AI约时间，仅iPhone） · wenya-pro-3-months-producthunt" }
+            - { value: "visualci-free-25k-credits", label: "[全球]VisualCI免费档：每月2.5万credits，快照比对不再判CI失败 · visualci-free-25k-credits" }
+            - { value: "o2-testkarte-30days-unlimited", label: "[德区]O₂ Testkarte：30天无限5G/300Mbit、0€ · o2-testkarte-30days-unlimited" }
+            - { value: "primetel-cyprus-esim-250gb", label: "[塞区]PrimeTel eSIM：€15/250GB/30天+€1话费 · primetel-cyprus-esim-250gb" }
+            - { value: "airalo-mastercard-discover-esim", label: "[全球]Mastercard×Airalo：World卡送300MB/3天eSIM · airalo-mastercard-discover-esim" }
+            - { value: "odido-simwallet-prepaid-esim", label: "[荷区]Odido SimWallet：€2.50/天荷兰无限、140+国€3起 · odido-simwallet-prepaid-esim" }
+            - { value: "traveloka-free-esim-hotel-booking", label: "[东南亚]Traveloka订酒店送$0 eSIM：印尼泰越新马五国 · traveloka-free-esim-hotel-booking" }
+            - { value: "lycamobile-de-freesim", label: "[德区]Lycamobile德国免费SIM：0€卡0€运费、需套餐才能用 · lycamobile-de-freesim" }
+            - { value: "kaktus-czech-free-data-game", label: "[全球]捷克Kaktus运营商圣诞小游戏：滑雪跑酷赢流量券与实物奖 · kaktus-czech-free-data-game" }
+            - { value: "heinemann-free-200mb-esim", label: "[全球]Heinemann免费200MB eSIM：100+国漫游、装好起3天 · heinemann-free-200mb-esim" }
+            - { value: "smokyhosts-22nd-anniversary-vps", label: "[全球]SmokyHosts 22周年：1核1G VPS $11.11/年（码1111） · smokyhosts-22nd-anniversary-vps" }
+            - { value: "airsime-500-yen-credit", label: "[全球]AIRSIMe新户送500円额度：只抵首次eSIM套餐（2027-01-11 前） · airsime-500-yen-credit" }
+            - { value: "qwenwork-desktop-activation-30d", label: "[中国区]千问办公桌面端首次激活送30天个人基础版会员 · qwenwork-desktop-activation-30d" }
+            - { value: "proton-pass-basic-free-teams", label: "[全球]Proton Pass Basic：团队版永久免费（人数口径待核实） · proton-pass-basic-free-teams" }
+            - { value: "fal-happy-wan-2-free-videos", label: "[全球]fal HappyWan登录送2段480p视频：限首发周（12/7起） · fal-happy-wan-2-free-videos" }
+            - { value: "wows-ishizuchi-starter-pack-free", label: "[全球]World of Warships礼包限免$24.20（2026-12-25 前） · wows-ishizuchi-starter-pack-free" }
+            - { value: "aws-quick-plus-amazon-seller-12m", label: "[全球]Amazon卖家12个月免费AWS Quick Plus：需卖家主账号（2026-12… · aws-quick-plus-amazon-seller-12m" }
+            - { value: "agenta-cloud-hobby-free-credits", label: "[全球]Agenta Cloud免费档：注册送500积分，每天再领75 · agenta-cloud-hobby-free-credits" }
+            - { value: "codsim-checkin-free-esim", label: "[全球]CodSIM签到攒MB换eSIM：100MB/7天起，非注册即送 · codsim-checkin-free-esim" }
+            - { value: "maxlayer-100-credit-free", label: "[全球]Maxlayer Cloud新客$100额度：免绑卡，30天有效 · maxlayer-100-credit-free" }
+            - { value: "docker-agentic-platform-250-sandbox-credit", label: "[全球]Docker新用户$250沙盒额度（平常$25，需绑卡） · docker-agentic-platform-250-sandbox-credit" }
+            - { value: "fortytwo-deepseek-v4-1-flash-free", label: "[全球]Fortytwo免费调DeepSeek V4.1 Flash，100万上下文 · fortytwo-deepseek-v4-1-flash-free" }
+            - { value: "surething-500-credits-free", label: "[全球]Surething送500积分：每月最多5天刷回150 · surething-500-credits-free" }
+            - { value: "coarena-free-key-24-models", label: "[全球]Coarena免费Key：一个Key调24款模型 · coarena-free-key-24-models" }
+            - { value: "glary-malware-hunter-pro-1year-free", label: "[全球]Glary Malware Hunter Pro免费1年（洛杉矶2026-12-30 … · glary-malware-hunter-pro-1year-free" }
+            - { value: "youcom-api-100-credits", label: "[全球]You.com API送$100额度：注册先给$10，验证账号再给$90，免绑卡，最高… · youcom-api-100-credits" }
+            - { value: "aliyun-wanzhizhi-ai-site-15", label: "[中国区]阿里云万小智AI建站首月15元：送2000灵感值+1年.CN域名（日常¥30/月） · aliyun-wanzhizhi-ai-site-15" }
+            - { value: "priorlabs-tabpfn-free-api", label: "[全球]Prior Labs TabPFN-4-Plus免费API：每日500万计算Token… · priorlabs-tabpfn-free-api" }
+            - { value: "createos-sandbox-500-credits", label: "[全球]CreateOS Sandbox新号送500 credits：Firecracker微… · createos-sandbox-500-credits" }
+            - { value: "glen-team-memory-free", label: "[全球]Glen团队共享记忆：前15,000条记忆免费（最多3人，Claude Code/Co… · glen-team-memory-free" }
+            - { value: "tencentcloud-openclaw-free-30d", label: "[中国区]腾讯云OpenClaw：免费1个月，迁移成功再续3个月 · tencentcloud-openclaw-free-30d" }
+            - { value: "runable-free-1500-daily-credits", label: "[全球]Runable免费档每天1,500 credits：建站做App，限时送$50广告额度 · runable-free-1500-daily-credits" }
+            - { value: "agentbarn-free-10-usage", label: "[全球]Agent Barn免费档送$10用量：1个Telegram Agent · agentbarn-free-10-usage" }
+            - { value: "landingai-1000-free-credits", label: "[全球]LandingAI新账号送1,000 credits：约$10文档解析额度 · landingai-1000-free-credits" }
+            - { value: "asda-mobile-esim-3gb-5-tcb-14", label: "[英区]Asda Mobile eSIM：£5/3GB 一个月，TopCashback 返 £… · asda-mobile-esim-3gb-5-tcb-14" }
+            - { value: "edgeone-free-plan-aapanel", label: "[全球]腾讯EdgeOne免费套餐（aaPanel活动）：不限流量CDN+DDoS防护+SSL… · edgeone-free-plan-aapanel" }
+            - { value: "bradley-travelstore-esim-5gb", label: "[英区]Bradley Travelstore：网上订度假套餐或酒店送5GB eSIM（码ES… · bradley-travelstore-esim-5gb" }
+            - { value: "ashampoo-backup-pro-26-free", label: "[全球]Ashampoo Backup Pro 26：官方限免完整版（Win10/11 64位… · ashampoo-backup-pro-26-free" }
+            - { value: "niigata-seoul-esim-square-free", label: "[日区]新潟＝首尔线往返乘客：免费eSIM券（无限流量+韩国号码，最长5天） · niigata-seoul-esim-square-free" }
+            - { value: "cloudflare-workers-ai-free-10k-neurons", label: "[全球]Cloudflare Workers AI免费层：每天10,000 Neurons，跑… · cloudflare-workers-ai-free-10k-neurons" }
+            - { value: "bbva-ar-esim-1gb-yearly", label: "[阿根廷]BBVA App内置旅行eSIM：客户每年免费1GB境外流量+BBVA App不限量 · bbva-ar-esim-1gb-yearly" }
+            - { value: "aerodom-simlimites-aila-24h-free", label: "[多米尼加]圣多明各AILA机场×SimLimites：入境旅客免费24小时eSIM上网 · aerodom-simlimites-aila-24h-free" }
+            - { value: "trondermobil-reisebanken-kolet", label: "[挪威]Trøndermobil旅行流量银行：每月攒1GB欧洲外流量，最多10GB（Kolet… · trondermobil-reisebanken-kolet" }
+            - { value: "scat-justesim-250mb-gift", label: "[全球]SCAT航空×Just eSIM：乘客礼包送250MB免费流量eSIM · scat-justesim-250mb-gift" }
+            - { value: "manulife-ca-travelgoogoo-esim-1gb", label: "[加区]Manulife旅行险×Travelgoogoo：投保送一年全球eSIM会员（1GB高… · manulife-ca-travelgoogoo-esim-1gb" }
+            - { value: "dertour-buddysim-esim-1gb", label: "[德区]DERTOUR×BuddySIM：订旅行送1GB eSIM（190+目的地，7天有效） · dertour-buddysim-esim-1gb" }
+            - { value: "adventure-people-hubby-esim-1gb", label: "[英区]The Adventure People×Hubby：每单旅行送1GB目的地eSIM · adventure-people-hubby-esim-1gb" }
+            - { value: "flyio-free-plan", label: "[全球]Fly.io免费计划：最多3台Machine，绑卡后每月$5用量 · flyio-free-plan" }
+            - { value: "railway-free-plan", label: "[全球]Railway免费计划：每月$5用量，免绑卡、不过期（1核/0.5GB） · railway-free-plan" }
+            - { value: "aws-activate-credits", label: "[全球]AWS Activate初创额度：自筹资金最高$5,000，经投资机构申请最高$200… · aws-activate-credits" }
+            - { value: "gcp-always-free-e2-micro", label: "[全球]Google Cloud永久免费：1台e2-micro+30GB标准盘（限3个美国区域） · gcp-always-free-e2-micro" }
+            - { value: "vodafone-de-callya-classic-esim", label: "[德区]Vodafone德国CallYa Classic预付eSIM：0€开卡、0月租、+49… · vodafone-de-callya-classic-esim" }
+            - { value: "devin-for-startups-15k-credits", label: "[全球]Devin for Startups：初创申请通过送$15,000额度，另有最高$50… · devin-for-startups-15k-credits" }
+            - { value: "wisecleaner-christmas-giveaway-2026", label: "[全球]WiseCleaner圣诞赠送2026：11款付费软件每3天送一款（$435.63，至… · wisecleaner-christmas-giveaway-2026" }
+            - { value: "opencsg-newuser-30-token-voucher", label: "[中国区]OpenCSG传神社区：新用户实名送30元Token券+CSGLite月订阅，报名盐… · opencsg-newuser-30-token-voucher" }
+            - { value: "cuniq-esim-new-user-hk3-500mb", label: "[全球]CUniq eSIM新用户HK$3买500MB全球多地体验卡（1天，至2026-12-… · cuniq-esim-new-user-hk3-500mb" }
+            - { value: "fireworks-nexus-pro-free-week", label: "[全球]Fireworks Nexus Pro：好友邀请免费用一周（原价$8/月），模型路由接… · fireworks-nexus-pro-free-week" }
+            - { value: "grok-builders-ultra", label: "[全球]xAI「Grok for Builders」：开发者与开源维护者申请，入选送Ultra… · grok-builders-ultra" }
+            - { value: "moontel-survey-free-esim", label: "[全球]Moontel做问卷换免费流量：完成首份问卷解锁永久eSIM · moontel-survey-free-esim" }
+            - { value: "wajo-og-fo-invite", label: "[全球]Wajo Fo AI代办助理：走OG Fo邀请链接免费解锁不限任务与通话 · wajo-og-fo-invite" }
+            - { value: "winxdvd-christmas-giveaway-2026", label: "[全球]WinXDVD圣诞赠送2026：22款正版软件免费领（$1,029，两轮至2026-1… · winxdvd-christmas-giveaway-2026" }
+            - { value: "daytona-200-free-compute", label: "[全球]Daytona新号送$200沙盒额度：免绑卡、一次性 · daytona-200-free-compute" }
+            - { value: "modelscope-notebook-free-cpu-gpu", label: "[中国区]魔搭Notebook免费算力：CPU长期免费＋GPU 36小时 · modelscope-notebook-free-cpu-gpu" }
+            - { value: "krisp-developer-api-30-credit", label: "[全球]Krisp开发者API新号送$30：12个月有效 · krisp-developer-api-30-credit" }
+            - { value: "ktm-mobi-dec-unlimited-zero", label: "[韩区]kt M mobi年末0元：日/中/越无限流量eSIM首购7选1 · ktm-mobi-dec-unlimited-zero" }
+            - { value: "movistar-esimflag-bono-7-10-dias", label: "[西区]Movistar送eSimFLAG：每线每年7-10天无限流量 · movistar-esimflag-bono-7-10-dias" }
+            - { value: "taaft-free-ai-video-generator", label: "[全球]TAAFT免费AI视频生成器：登录每天100条、可商用（文生/图生视频，单条约8秒） · taaft-free-ai-video-generator" }
+            - { value: "gemini-api-free-tier-gemini-4-live", label: "[全球]Gemini API免费层：Helium、Live与Hydrogen输入输出$0 · gemini-api-free-tier-gemini-4-live" }
+            - { value: "kado-free-deepseek-v41-flash-api", label: "[全球]Kado免费LLM API：DeepSeek-V4.1-Flash每天2M tokens · kado-free-deepseek-v41-flash-api" }
+            - { value: "fish-audio-s3-pro-free-api", label: "[全球]Fish Audio语音合成API：s3-pro-free模型$0 · fish-audio-s3-pro-free-api" }
+            - { value: "alwaysdata-free-plan-for-life", label: "[全球]alwaysdata终身免费托管：1GB SSD/256MB内存（限个人） · alwaysdata-free-plan-for-life" }
+            - { value: "cloudways-managed-ai-agents-5-day-trial", label: "[全球]Cloudways托管AI Agent免绑卡试用5天 · cloudways-managed-ai-agents-5-day-trial" }
+            - { value: "beachsim-app-free-1gb", label: "[全球]BeachSIM App免费试用：1GB/3天 · beachsim-app-free-1gb" }
+            - { value: "subquadratic-subq-savant-15-free", label: "[全球]Subquadratic SubQ Savant：前 1 万名注册送 $15 API … · subquadratic-subq-savant-15-free" }
+            - { value: "follow-builders-digest-skill", label: "[全球]follow-builders：每日AI Builder动态与播客日报Skill，免A… · follow-builders-digest-skill" }
+            - { value: "impeccable-design-skills", label: "[全球]Impeccable：给编码智能体的24个设计指令+62条AI味检测（121,036星… · impeccable-design-skills" }
+            - { value: "prompt-motion-ai-motion-library", label: "[全球]Prompt Motion：243个Claude动效视频案例库，每条附原始Prompt… · prompt-motion-ai-motion-library" }
+            - { value: "yourdevice-browser-ai-toolbox", label: "[全球]YourDevice：79个浏览器本地AI与效率工具，免注册不限次（WebGPU） · yourdevice-browser-ai-toolbox" }
+            - { value: "box-offline-ai-android", label: "[全球]Box离线AI套件：1,073星安卓全本地工具箱，文生图/抠图/翻译/RAG全离线（A… · box-offline-ai-android" }
+            - { value: "edgi-offline-ai-android", label: "[全球]Edgi离线AI工具箱：8类本地模型免费跑，无广告无登录（Android 8.0+） · edgi-offline-ai-android" }
+            - { value: "scotiabank-cash-bonus-bundle-1000", label: "[加区]Scotiabank新开支票户最高$1,000：$700需4个月工资直存+开RRSP/… · scotiabank-cash-bonus-bundle-1000" }
+            - { value: "simplii-hisa-5pct-5months", label: "[加区]Simplii新客高息储蓄5.00%×5个月：上限C$10万、无月费无最低存款（至20… · simplii-hisa-5pct-5months" }
+            - { value: "amobile-a-smart-20gb-100min", label: "[韩区]A모바일 A스마트 20GB/100분：7个月每月10韩元、eSIM即开（第8个月起2… · amobile-a-smart-20gb-100min" }
+            - { value: "usbank-smartly-checking-450", label: "[美区]U.S. Bank Smartly开户最高$450：90天2笔直存$8,000 · usbank-smartly-checking-450" }
+            - { value: "rakuten-mobile-borderless-roaming-10gb", label: "[日区]Rakuten Mobile海外漫游10GB/月免费：100+国与机内漫游（12/1起… · rakuten-mobile-borderless-roaming-10gb" }
+            - { value: "pawnhoster-free-30-days-hosting", label: "[全球]PawnHoster德国虚拟主机首30天$0：1站/10GB NVMe/cPanel（… · pawnhoster-free-30-days-hosting" }
+            - { value: "edgeone-makers-free", label: "[全球]腾讯EdgeOne Makers免费版：内置模型50万tokens/月+500次构建+… · edgeone-makers-free" }
+            - { value: "krafton-raon-mini-free-api", label: "[全球]KRAFTON Raon-1 mini限时免费API：30B-A4B、262K上下文，… · krafton-raon-mini-free-api" }
+            - { value: "openrouter-flint-v1-1-free", label: "[全球]OpenRouter免费Flint 1.1：262K上下文，输入输出$0 · openrouter-flint-v1-1-free" }
+            - { value: "flovia-free-api-credits", label: "[全球]Flovia团购API免费额度：MiniMax图像/视频、ElevenLabs、Exa… · flovia-free-api-credits" }
+            - { value: "pingvitals-free-macos", label: "[全球]PingVitals限时免费：Mac网络延迟/丢包7×24监控（macOS 15+M1） · pingvitals-free-macos" }
+            - { value: "supershot-pro-lifetime-free", label: "[全球]SuperShot长截图App：Pro终身内购限时$0（年订$9.99） · supershot-pro-lifetime-free" }
+            - { value: "vercel-ai-gateway-free-audio-flint", label: "[全球]Vercel AI Gateway限免：Fish Audio S3 Pro/Trans… · vercel-ai-gateway-free-audio-flint" }
+            - { value: "lynxoffice-free-office-suite", label: "[全球]LynxOffice免费办公套件：原生编辑Word/Excel/PPT/PDF＋22个… · lynxoffice-free-office-suite" }
+            - { value: "youtrip-my-beta-3pct-cashback", label: "[马区]YouTrip马来西亚公测早鸟：KYC后6个月海外线下3%返现（月上限RM25，最高R… · youtrip-my-beta-3pct-cashback" }
+            - { value: "bait-mx-esim-portabilidad-9gb", label: "[墨区]Bait携号转网套餐：$100 MXN用30天9GB＋7款社媒无限（需墨西哥号码转入，… · bait-mx-esim-portabilidad-9gb" }
+            - { value: "newsnow-realtime-news-aggregator", label: "[全球]NewsNow：22.6K Star实时热点聚合，免费开源可零成本自部署（MIT） · newsnow-realtime-news-aggregator" }
+            - { value: "motion-prompt-library", label: "[全球]Motion Prompt：264个AI动效/运镜/UI术语库，带动态示例、可复制可装… · motion-prompt-library" }
+            - { value: "sansa-temple-3d", label: "[全球]Sansa Temple：免费3D韩国山寺，进庙漫步、敲木鱼、跟着诵经（免注册） · sansa-temple-3d" }
+            - { value: "box-simular-cloud-desktop", label: "[全球]box by Simular：新用户送$5约25小时（4C8G），给AI接一台云端Li… · box-simular-cloud-desktop" }
+            - { value: "saient-local-ai-workshop", label: "[全球]Saient本地AI工作台：桌面跑对话/编程Agent/生图/生视频/LoRA，免账号 · saient-local-ai-workshop" }
+            - { value: "agentusecases-ai-library", label: "[全球]agentusecases.ai：每日收录真实AI Agent案例，附可复制Promp… · agentusecases-ai-library" }
+            - { value: "privro-local-transcribe-captions-voice", label: "[全球]Privro AI：浏览器本地跑Whisper转写+字幕+AI配音，免注册不限次 · privro-local-transcribe-captions-voice" }
+            - { value: "vercel-labs-skills-cli", label: "[全球]vercel-labs/skills：一条命令给AI装技能，支持80+编码智能体（MI… · vercel-labs-skills-cli" }
+            - { value: "nutlope-hallmark-design-skill", label: "[全球]Hallmark：拒绝AI味的网页设计技能，50套主题自带浏览器审查（MIT） · nutlope-hallmark-design-skill" }
+            - { value: "ai-website-cloner-template", label: "[全球]AI Website Cloner：给个网址，智能体一键复刻成Next.js站点（MI… · ai-website-cloner-template" }
+            - { value: "microsoft-ai-agents-for-beginners", label: "[全球]微软AI Agents for Beginners：18堂免费课，中文/视频/Pyth… · microsoft-ai-agents-for-beginners" }
+            - { value: "anthropics-agent-skills-repo", label: "[全球]Anthropic官方Agent Skills仓库：20万Star技能样例，多数Apa… · anthropics-agent-skills-repo" }
+            - { value: "wallstreet-explainer-skill", label: "[全球]wallstreet-explainer：一句话生成财经解说短片，横竖屏/真人口播（M… · wallstreet-explainer-skill" }
+            - { value: "pocketpal-ai-offline", label: "[全球]PocketPal AI：手机本地跑大模型，离线免费无账号（MIT，iOS/Andro… · pocketpal-ai-offline" }
+            - { value: "chatterui-android-local-llm", label: "[全球]ChatterUI：Android本地跑GGUF模型+接任意API，AGPL-3.0开源 · chatterui-android-local-llm" }
+            - { value: "povnomad-free-try-esim", label: "[多区]POVNOMAD免费试用eSIM：100MB/7天、52个目的地含中国内地（至2026… · povnomad-free-try-esim" }
+            - { value: "consorsbank-girokonto-200", label: "[德区]Consorsbank开户奖€200：每月他行转入€1,500连3个月 · consorsbank-girokonto-200" }
+            - { value: "videoproc-christmas-advent-2026", label: "[全球]VideoProc圣诞日历2026：Converter AI V7.8＋26款软件全免… · videoproc-christmas-advent-2026" }
+            - { value: "citi-strata-elite-75k-rakuten-300", label: "[美区]Citi Strata Elite：75,000 ThankYou点+$300 Rak… · citi-strata-elite-75k-rakuten-300" }
+            - { value: "klarna-uk-card-referral-40-10", label: "[英区]Klarna UK 邀请开卡：推荐人£40、新客£10（30天内3笔£5+） · klarna-uk-card-referral-40-10" }
+            - { value: "snoop-uk-invite-5-amazon", label: "[英区]Snoop邀请：双方各得£5 Amazon礼卡（至2027/1/31） · snoop-uk-invite-5-amazon" }
+            - { value: "zapier-mcp-free-tool-calls-2027", label: "[全球]Zapier MCP 限时免任务：成功调用不计任务数（至2027/1/5） · zapier-mcp-free-tool-calls-2027" }
+            - { value: "worklittle-jobs-api-free-quota", label: "[全球]Worklittle Jobs API：搜职位/公司/薪资接口免费用，每月1,000条… · worklittle-jobs-api-free-quota" }
+            - { value: "waymatrix-free-matrix-api", label: "[美区/加区]WayMatrix 免费距离矩阵 API：每月25,000 elements、免… · waymatrix-free-matrix-api" }
+            - { value: "netfront-hk-kvm-1gb-bf2026", label: "[港区]NetFront黑五KVM：1核1GB/20GB年付$28，HKIX直连＋4个快照 · netfront-hk-kvm-1gb-bf2026" }
+            - { value: "hostnamaste-bf2026-kvm-1gb", label: "[全球]HostNamaste黑五KVM：1GB年付$14.99再送1GB内存（洛杉矶/多伦多… · hostnamaste-bf2026-kvm-1gb" }
+            - { value: "mbank-ekonto-biedronka-1300", label: "[波区]mBank新户eKonto最高1300zł：1000zł现金＋6张50zł Biedr… · mbank-ekonto-biedronka-1300" }
+            - { value: "gladia-50-eur-credit", label: "[全球]Gladia新账号送€50语音转写额度：1年有效，约312小时（Solaria-3） · gladia-50-eur-credit" }
+            - { value: "scaledown-five-models-free-december", label: "[全球]ScaleDown 五个任务模型 12 月免费：Classify/Extract/To… · scaledown-five-models-free-december" }
+            - { value: "nevtan-mail-free-10-mailboxes", label: "[全球]NevTan Mail 免费版：自有域名企业邮箱 1GB×10 个永久免费（免费版只给… · nevtan-mail-free-10-mailboxes" }
+            - { value: "chroma-awards-s2-partner-credit-pack", label: "[全球]Chroma Awards礼包：免费领7家AI额度约$425 · chroma-awards-s2-partner-credit-pack" }
+            - { value: "amp-bank-go-welcome-bonus-150-300", label: "[澳区]AMP Bank GO开户奖A$150/A$300：2026-12-31 前入金并保持… · amp-bank-go-welcome-bonus-150-300" }
+            - { value: "neoheberg-free-vps-ipv6", label: "[法区]NeoHeberg 免费 VPS：0€/月、512MB+5GB SSD、免绑卡（纯 I… · neoheberg-free-vps-ipv6" }
+            - { value: "prized-cloud-dev-credit-30", label: "[全球]Prized 新工作区送 $30 云开发机额度：免绑卡，可开 Nano～Small · prized-cloud-dev-credit-30" }
+            - { value: "zhipu-glm-coding-trial-2000", label: "[中国区]智谱 GLM Coding Plan 7 天体验卡：2,000 积分免费领 · zhipu-glm-coding-trial-2000" }
+            - { value: "hostdare-la-25-recurring-2026", label: "[美区]HostDare 洛杉矶 NVMe VPS：25% 循环码 XY604XMHXK，$1… · hostdare-la-25-recurring-2026" }
+            - { value: "racknerd-shared-hosting-bf2026", label: "[美区]RackNerd 黑五共享主机：35GB/5 域名/5TB 流量 $9.49 年付（A… · racknerd-shared-hosting-bf2026" }
+            - { value: "baidu-miaoda-free-points", label: "[中国区]百度秒哒免费版：注册 300 + 首登 App 300 + 每日 100 秒点 · baidu-miaoda-free-points" }
+            - { value: "drivermax-18-free-year", label: "[德区]DriverMax 18 一年完整版免费（Snapfrog 圣诞日历 2026） · drivermax-18-free-year" }
+            - { value: "chip-advent-calendar-2026", label: "[德区]CHIP 下载圣诞日历 2026：每天一款付费软件免费（12/1 是 HDR proj… · chip-advent-calendar-2026" }
+            - { value: "firmable-dev-250-credit", label: "[全球]Firmable 开发者版：发布周注册送 $250 额度（1,000 credits） · firmable-dev-250-credit" }
+            - { value: "deluxhost-deals-vps-from-5eur", label: "[荷区/德区]DeluxHost 网络星期一特价 VPS：€5/年起（1核512MB+10GB… · deluxhost-deals-vps-from-5eur" }
+            - { value: "isaacus-100-api-credits", label: "[全球]Isaacus新用户$100 API额度：法律AI Kanon模型，需绑卡、2个月内用完 · isaacus-100-api-credits" }
+            - { value: "workbuddy-deepseek-v41-flash-free", label: "[全球]WorkBuddy国际版DeepSeek V4.1 Flash-1214免费到12月3… · workbuddy-deepseek-v41-flash-free" }
+            - { value: "cottage-5-credit-trial", label: "[全球]Cottage新账号送$5试用金：117款开源App托管$1.50/月起、按小时计费 · cottage-5-credit-trial" }
+            - { value: "orbister-free-trial-esim", label: "[全球]Orbister免费试用eSIM：500MB或1GB/激活后24小时，欧美澳新39国 · orbister-free-trial-esim" }
+            - { value: "vodafone-de-try-for-free-esim", label: "[德区]Vodafone德国Try For Free：30天无限流量+德国通话Flat，0€ · vodafone-de-try-for-free-esim" }
+            - { value: "localpay-free-esim-5gb", label: "[越南/印尼/菲区]LocalPay新客免费5GB eSIM：30天三选一（KYC+$1） · localpay-free-esim-5gb" }
+            - { value: "jetfi-mgm-free-esim", label: "[全球]JetFi新会员免费110国eSIM（24小时1GB起）+全站7折券 · jetfi-mgm-free-esim" }
+            - { value: "slick-free-esim", label: "[全球]Slick免费eSIM：最高1GB/7天，75个目的地含澳门 · slick-free-esim" }
+            - { value: "stayconnected365-free-trial-esim", label: "[全球]StayConnected365免费旅行eSIM试用：500MB–1GB/7天、13个… · stayconnected365-free-trial-esim" }
+            - { value: "e2b-hobby-100-sandbox-credits", label: "[全球]E2B新号送$100沙盒额度：免绑卡、单次最长1小时、10并发 · e2b-hobby-100-sandbox-credits" }
+            - { value: "klarmobil-100gb-bf2026", label: "[德区]klarmobil黑五100GB 5G：月€9.99终身价、月可解约、可选eSIM（V… · klarmobil-100gb-bf2026" }
+            - { value: "yesim-promo-codes-nov2026", label: "[全球]Yesim折扣码实测：TEE20/DEALZEU20无限量套餐8折、TECHYESIM… · yesim-promo-codes-nov2026" }
+            - { value: "xserver-vpscloud-3m-extend", label: "[日区]XServer VPSクラウド：新规年付送3个月使用期（至2027/1/27，4GB档… · xserver-vpscloud-3m-extend" }
+            - { value: "liteserver-bf2026-nvme-40", label: "[荷区]LiteServer黑五：NVMe VPS年付6折（码BF2026-NVME）、虚拟主… · liteserver-bf2026-nvme-40" }
+            - { value: "natvps-cybermonday-cm30", label: "[全球]natvps网一码CM30：NAT LXC VPS首期7折，最低$5.25/首年 · natvps-cybermonday-cm30" }
+            - { value: "autoclaw-new-user-200m-tokens", label: "[中国区/全球]智谱AutoClaw新用户：注册即领2亿Tokens（价值¥120） · autoclaw-new-user-200m-tokens" }
+            - { value: "ccode-free-10-monthly-credits", label: "[全球]CCode终端编程Agent：免费档每月$10额度，绑GitHub免绑卡 · ccode-free-10-monthly-credits" }
+            - { value: "dots-studio-dots3-note-free-api", label: "[中国区]小红书Dots开放平台：dots3-note-prev模型免费调用（512K上下文，… · dots-studio-dots3-note-free-api" }
+            - { value: "intern-inkstone-modian-monthly", label: "[中国区]书生·端砚「墨点计划」：每月免费10墨点，3款自研模型0墨点调用+5000算力点 · intern-inkstone-modian-monthly" }
+            - { value: "asus-google-ai-pro-3m", label: "[全球]华硕ASUS指定笔记本×Google：免费3个月AI Pro（5TB）／AI Plus… · asus-google-ai-pro-3m" }
+            - { value: "xai-grok-startups", label: "[全球]xAI「Grok for Startups」：初创免费领6–12个月额度（含Grok … · xai-grok-startups" }
+            - { value: "bforbank-bforzen-330-2026", label: "[法区]BforBank BforZEN新户最高€280：15笔刷卡送€80＋转户送€200电… · bforbank-bforzen-330-2026" }
+            - { value: "columbia-bank-business-checking-500", label: "[美区]Columbia Bank商业支票$500：存$1万留90天（加州网点） · columbia-bank-business-checking-500" }
+            - { value: "tencent-hunyuan-hy3d-3-6-free", label: "[中国区]腾讯混元Hy3D 3.6：每日免费生成5次，API新客100积分 · tencent-hunyuan-hy3d-3-6-free" }
+            - { value: "simfuse-free-esim-landing", label: "[全球]SimFuse免费eSIM：27国落地后领500MB/1天，每人一次 · simfuse-free-esim-landing" }
+            - { value: "almond-esim-free-1gb-jp", label: "[日区]Almond eSIM新注册送日本国内1GB：200日元余额不过期，免实名免绑卡 · almond-esim-free-1gb-jp" }
+            - { value: "doubao-xiaodou-public-beta", label: "[中国区]豆包小豆个人助理公测：邀请码注册即用，可代打电话、连抖音/飞书/日历 · doubao-xiaodou-public-beta" }
+            - { value: "rakuten-mobile-mikitani-13000", label: "[日区]楽天モバイル三木谷码：新规或转网办Rakuten最強プラン送13,000–14,000… · rakuten-mobile-mikitani-13000" }
+            - { value: "cn-university-free-token-2026", label: "[中国区]高校免费发AI Token：中科大每天1亿、同济每周1亿、北大Qoder每月3,00… · cn-university-free-token-2026" }
+            - { value: "hub-icons8-agent-dispatcher", label: "[全球]Hub：Icons8开源多路Claude Code/Codex调度器，Apache-2… · hub-icons8-agent-dispatcher" }
+            - { value: "extraorbital-free-tier-agents", label: "[全球]ExtraOrbital免费云资源：MongoDB 512MB、Redis 256MB… · extraorbital-free-tier-agents" }
+            - { value: "voyage-ai-200m-free-embedding-tokens", label: "[全球]Voyage AI新号送2亿tokens：voyage-4与rerank-3同额免费 · voyage-ai-200m-free-embedding-tokens" }
+            - { value: "dewlance-free-web-hosting", label: "[全球]Dewlance免费虚拟主机：1GB空间/50GB月流量、DirectAdmin+免费… · dewlance-free-web-hosting" }
+            - { value: "panstarcloud-festival-de-hk-annual", label: "[德区/港区]PanstarCloud年付特价VPS：法兰克福1C/1G/2TiB $47.8… · panstarcloud-festival-de-hk-annual" }
+            - { value: "mobi-year-end-8country-300mb-free", label: "[韩区]mobi年末礼物：日/泰/美/越/港·澳/印尼/中/菲8国eSIM 300MB/1天0… · mobi-year-end-8country-300mb-free" }
+            - { value: "povo-sukatto-park-esim-ticket", label: "[日区]povo会场：到场免费领eSIM票10次24小时不限量 · povo-sukatto-park-esim-ticket" }
+            - { value: "etihad-abu-dhabi-pass-free-sim", label: "[阿联酋]Etihad阿布扎比通行证：乘客免费领10GB旅游SIM+观光巴士与景点折扣 · etihad-abu-dhabi-pass-free-sim" }
+            - { value: "instabridge-free-esim-us", label: "[美区]Instabridge免费eSIM：看广告换流量，分到美国号或每月3GB · instabridge-free-esim-us" }
+            - { value: "youplay-adblock-lifetime-free", label: "[多区]YouPlay浏览器：iOS终身Premium内购$0，免费领 · youplay-adblock-lifetime-free" }
+            - { value: "bait-mx-qr-free-esim-2gb", label: "[墨区]Bait门店扫QR免费eSIM：2GB/7天＋社媒流量与本地分钟（至2026-12-3… · bait-mx-qr-free-esim-2gb" }
+            - { value: "solid-card-referral-10-60", label: "[多区]Solid虚拟Visa卡推荐礼：消费$150送$10卡额，90天刷$5,000再送$50 · solid-card-referral-10-60" }
+            - { value: "surfshark-cashbackxl-100-nl", label: "[荷区]Surfshark×CashbackXL：27个月Starter €53.73全返 · surfshark-cashbackxl-100-nl" }
+            - { value: "tencent-cloudbase-miniprogram-ai-pack", label: "[中国区]腾讯云开发小程序成长计划二期：报名送10亿Token+10万张生图，另送6个月个人版… · tencent-cloudbase-miniprogram-ai-pack" }
+            - { value: "ebs-aisoop-free-ai-kr", label: "[韩区]EBS AI이솦免费AI练习：ChatGPT/Gemini/Claude等5款模型、每… · ebs-aisoop-free-ai-kr" }
+            - { value: "modelbest-minicpm-v47-free-api", label: "[全球]面壁MiniCPM-V 4.7视觉模型API限时免费：1B与35B-A3B输入输出0积… · modelbest-minicpm-v47-free-api" }
+            - { value: "orkas-free-500-lifetime-credits", label: "[全球]Orkas开源本地多智能体App：免费500终身积分，桌面端登录即领（可调Opus 5… · orkas-free-500-lifetime-credits" }
+            - { value: "openference-glm-deepseek-free-models", label: "[全球]Openference：DeepSeek与Inkling $0至2026-12-31（… · openference-glm-deepseek-free-models" }
+            - { value: "tmobile-trial-30d", label: "[美区]T-Mobile Trial免费试用30天：无限高速流量+卫星短信（免信用卡） · tmobile-trial-30d" }
+            - { value: "google-fi-free-trial-7d", label: "[美区]Google Fi免费试用7天：10GB高速+热点，需绑卡取消 · google-fi-free-trial-7d" }
+            - { value: "tim-test-drive-esim-30gb", label: "[巴西区]TIM Test Drive免费试用：30GB/30天eSIM，含本地通话短信 · tim-test-drive-esim-30gb" }
+            - { value: "textnow-free-esim", label: "[美区]TextNow免费eSIM：0月租+美国号码，精选App流量约550MB · textnow-free-esim" }
+            - { value: "umobile-ultra5g-trial-7d", label: "[马区]U Mobile ULTRA5G免费试用7天：10GB+无限本地通话 · umobile-ultra5g-trial-7d" }
+            - { value: "mobifone-vietnam-free-esim-10gb", label: "[越南]MobiFone免费游客eSIM：10GB/24小时，一护照一张 · mobifone-vietnam-free-esim-10gb" }
+            - { value: "ai21-free-trial-10-credits", label: "[全球]AI21免费试用：新账号$10 API额度，7天有效、免绑卡 · ai21-free-trial-10-credits" }
+            - { value: "maaltalknow-free-1gb-esim", label: "[全球]MaaltalkNow免费1GB eSIM：65国7天，Google/Apple登录即… · maaltalknow-free-1gb-esim" }
+            - { value: "pexx-free-1gb-esim", label: "[全球]PEXX免费1GB eSIM：120+目的地，邀1人再得2GB（需KYC） · pexx-free-1gb-esim" }
+            - { value: "thomas-cook-kolet-free-1gb", label: "[英区]Thomas Cook订套餐游送Kolet eSIM：1GB/48小时 · thomas-cook-kolet-free-1gb" }
+            - { value: "paradev-pro-bfcm2026-90d", label: "[全球]Paradev Pro黑五码BFCM2026：免费90天（省$60，绑卡防自动续订） · paradev-pro-bfcm2026-90d" }
+            - { value: "rarecloud-black-friday-2026", label: "[欧区]RareCloud黑五：VPS最高5折＋充值按档加赠最高2倍（赠额有时效） · rarecloud-black-friday-2026" }
+            - { value: "glm-coding-plan-flash-double", label: "[全球/中国区]GLM Coding Plan双倍Flash用量：GLM-5.3-Flash积… · glm-coding-plan-flash-double" }
+            - { value: "ahamo-stella-ai-set-discount", label: "[日区]ahamo×Stella AI：首月免费+11个月减免，合计1年免月费（最高月¥2,7… · ahamo-stella-ai-set-discount" }
+            - { value: "crawl4ai-cloud-free-credits", label: "[全球]Crawl4AI Cloud托管版：每月1,000免费credits（免绑卡，109个… · crawl4ai-cloud-free-credits" }
+            - { value: "qoder-developer-pass-ultra", label: "[全球]Qoder开发者通行证Ultra：开源贡献者免费领1个月Ultra（20,000 Cr… · qoder-developer-pass-ultra" }
+            - { value: "mistral-pro-education-student", label: "[全球]Mistral Pro学生版：$5.99/月用满12个月（原$14.99），每月另含$… · mistral-pro-education-student" }
+            - { value: "trust-bank-sg-refer-and-earn", label: "[新加坡]Trust Bank信用卡新客必中返现最高S$8,000：App填推荐码，或选US$… · trust-bank-sg-refer-and-earn" }
+            - { value: "chong-hing-rao-500-hk2026", label: "[港区]创兴银行遥距开户：HK$500回赠+HK$100礼券+10%定存 · chong-hing-rao-500-hk2026" }
+            - { value: "cue-manus-invite-plus-free", label: "[多区]Cue by Manus邀请码：免费用Cue Plus（无固定结束期，非1个月试用） · cue-manus-invite-plus-free" }
+            - { value: "sensenova-token-plan-free-beta", label: "[中国区]商汤SenseNova Token Plan公测免费：¥0/月最多20把Key，兼容… · sensenova-token-plan-free-beta" }
+            - { value: "maribank-sg-referral-nov2026", label: "[新加坡]MariBank 12月拉新：推荐码开户得S$8–15现金+最高S$80新卡礼（20… · maribank-sg-referral-nov2026" }
+            - { value: "eivi-500-credits-eivi500", label: "[全球]EIVI新用户500 Credits：码EIVI500，免绑卡（谷歌登录） · eivi-500-credits-eivi500" }
+            - { value: "sandscale-free-tier", label: "[全球]Sandscale免费层：每月100 vCPU·小时微VM沙箱，3台并行+5GB存储 · sandscale-free-tier" }
+            - { value: "nubank-nucel-free-trial-10d", label: "[巴西区]Nubank NuCel免费试用10天：5GB+无限本地通话+1,100条短信（eS… · nubank-nucel-free-trial-10d" }
+            - { value: "krungthai-wealth-gother-esim-10gb", label: "[泰区]Krungthai WEALTH×Gother：免费10GB/7天eSIM，最多2张（… · krungthai-wealth-gother-esim-10gb" }
+            - { value: "claude-duet-promo-credit", label: "[美区]Claude Duet推广额度：每周$500、累计上限$3,000（11/23–12/… · claude-duet-promo-credit" }
+            - { value: "gomo-th-annual-99-esim", label: "[泰区]GOMO by AIS 99铢/年：10GB 5G全年+10分钟通话，可选eSIM · gomo-th-annual-99-esim" }
+            - { value: "cfe-internet-mx-free-esim", label: "[墨区]CFE Internet免费eSIM：预付包$35起/30天，含1GB+100分钟+5… · cfe-internet-mx-free-esim" }
+            - { value: "moomoo-sg-singsaver-130", label: "[新加坡]moomoo×SingSaver：入金S$2,000留30天送S$130现金（码SI… · moomoo-sg-singsaver-130" }
+            - { value: "webull-sg-singsaver-260", label: "[新加坡]Webull×SingSaver：入金S$10,000留90天送S$260现金，叠加… · webull-sg-singsaver-260" }
+            - { value: "visible-plus-pro-annual-225", label: "[美区]Visible+ Pro年付$225（原$450）：码BLACKFRIDAY锁3年同价 · visible-plus-pro-annual-225" }
+            - { value: "google-workspace-mcp-free-tier", label: "[全球]Google Workspace MCP正式开放：8款应用每天5,000次免费调用，免… · google-workspace-mcp-free-tier" }
+            - { value: "clodhost-free-vps-beta", label: "[全球]ClodHost Beta：首台2核4GB/40GB NVMe VPS永久免费，含1年… · clodhost-free-vps-beta" }
+            - { value: "sony-bank-wallet-ps-8000", label: "[日区]Sony Bank WALLET PlayStation设计开户送8,000日元：判定… · sony-bank-wallet-ps-8000" }
+            - { value: "cloudflare-email-sending-free", label: "[全球]Cloudflare Email Sending免费：Workers免费计划可向已验证… · cloudflare-email-sending-free" }
+            - { value: "cloudcone-black-friday-2026", label: "[全球]CloudCone黑五VPS：存储型年付$12.24、纯SSD$13.89，终身续费同价 · cloudcone-black-friday-2026" }
+            - { value: "hsbc-us-premier-3000", label: "[美区]HSBC Premier支票新客最高$3,000：存$5万得$1,000（2026-1… · hsbc-us-premier-3000" }
+            - { value: "surfshark-rakuten-100-cashback", label: "[美区]Surfshark在Rakuten返现100%：2年One $67.23全返，等于免费… · surfshark-rakuten-100-cashback" }
+            - { value: "purevpn-130-cashback-topcashback-au", label: "[澳区]PureVPN×TopCashback AU返130%：$95.85返A$179.17 · purevpn-130-cashback-topcashback-au" }
+            - { value: "povo-fukusen-new-line-data-bonus", label: "[日区]povo2.0副回线新规注册：码AUKAITEKI送0.1GB+10次24小时不限量（… · povo-fukusen-new-line-data-bonus" }
+            - { value: "fifth-third-momentum-checking-450", label: "[美区]Fifth Third开户$450：$500直存得$300，再存$5,000加$150 · fifth-third-momentum-checking-450" }
+            - { value: "truist-one-checking-500", label: "[美区]Truist One/Marquee支票$500：120天内两笔$2,000直存+20… · truist-one-checking-500" }
+            - { value: "povo2-povo-ai-chatgpt55-free", label: "[日区]povo2.0用户免费用ChatGPT 5.5/5.5 Pro/5.5 Thinkin… · povo2-povo-ai-chatgpt55-free" }
+            - { value: "factory-droid-free-plan", label: "[全球]Factory Droid免费版$0：自带模型（ChatGPT/Copilot/Ope… · factory-droid-free-plan" }
+            - { value: "racknerd-adminbolt-100-free-vps", label: "[美区]RackNerd×AdminBolt送100台免费VPS一年：3核4GB/60GB S… · racknerd-adminbolt-100-free-vps" }
+            - { value: "linemo-perplexity-pro-6m-free", label: "[日区]LINEMO×Perplexity Pro：回线用户6个月免费，月省¥2,950 · linemo-perplexity-pro-6m-free" }
+            - { value: "uppcoder-free-spark-paas", label: "[全球]Uppcoder免费Spark层：容器自带编辑器/SSH/终端，无期限免绑卡（含Pos… · uppcoder-free-spark-paas" }
+            - { value: "privjet-free-esim-1gb-74", label: "[全球]PrivJet免费eSIM：每账号1GB/7天、74国可用（需先评价App，Whats… · privjet-free-esim-1gb-74" }
+            - { value: "freeai-free-tokens-30k-daily", label: "[全球]Free.ai免费额度：注册每日3万Tokens、.edu每月50万（573款模型，免… · freeai-free-tokens-30k-daily" }
+            - { value: "regolo-free-30-day-1m-tokens", label: "[全球]Regolo 30天免费：每天100万token全核心模型，免绑卡（欧盟机房/零留存） · regolo-free-30-day-1m-tokens" }
+            - { value: "tokenrouter-free-model-route", label: "[全球]TokenRouter：DeepSeek V4.1 Flash输入输出$0免费 · tokenrouter-free-model-route" }
+            - { value: "simba-16-recharge-roamfree-500", label: "[新加坡]SIMBA充$16送500GB中日韩漫游（360天）再返$16 · simba-16-recharge-roamfree-500" }
+            - { value: "arena-ai-50-starter-credits", label: "[全球]Arena AI新注册送$50额度：Claude 5.5、GPT-6按官方价直连，免绑卡 · arena-ai-50-starter-credits" }
+            - { value: "kiro-paid-subscribers-10k-credits-dec2026", label: "[全球]Kiro（AWS）个人付费订户12/2自动加送1万Credits：任意模型可用，值约$… · kiro-paid-subscribers-10k-credits-dec2026" }
+            - { value: "freedns-my-free-domains-permanent", label: "[全球]FreeDNS免费域名转永久：16个后缀零续费、已进PSL，可自改NS（kz.ci/p… · freedns-my-free-domains-permanent" }
+            - { value: "snowflake-trial-400", label: "[全球]Snowflake免费试用：30天$400额度，邮箱注册免绑卡 · snowflake-trial-400" }
+            - { value: "mufg-emutoku-4000", label: "[日区]三菱UFJエムトク：15–29岁首次App开户送4,000日元礼券（至2027/4/3… · mufg-emutoku-4000" }
+            - { value: "cosim-free-esim-1gb", label: "[全球]co:sim免费eSIM：新用户每目的地1GB/7天（结账$0，需验卡） · cosim-free-esim-1gb" }
+            - { value: "adobe-for-startups-12m", label: "[全球]Adobe for Startups：初创免费用12个月Firefly Pro Plu… · adobe-for-startups-12m" }
+            - { value: "affine-open-source-workspace", label: "[全球]AFFiNE开源知识库：Notion+Miro二合一，自托管免费（7.8万星） · affine-open-source-workspace" }
+            - { value: "regions-lifegreen-checking-400", label: "[美区]Regions LifeGreen Checking开户$400：90天内$1,000… · regions-lifegreen-checking-400" }
+            - { value: "ig-uk-shares1knov-500", label: "[英区]IG新客码SHARES1KDEC：投£200抽£50–£1,000美股（2026-12… · ig-uk-shares1knov-500" }
+            - { value: "flixbus-kolet-free-1gb-esim", label: "[全球]FlixBus×Kolet：乘客免费1GB eSIM/2天（190+国） · flixbus-kolet-free-1gb-esim" }
+            - { value: "cli-anything-open-source", label: "[全球]CLI-Anything开源：把任意软件包成AI智能体可用的CLI（Apache-2.… · cli-anything-open-source" }
+            - { value: "elevenlabs-startup-grants", label: "[全球]ElevenLabs创业资助：12个月Scale+3,300万字符（价值$5,500+… · elevenlabs-startup-grants" }
+            - { value: "infini-card-ai-50-cashback", label: "[多区]Infini U卡首张免开卡费：AI订阅与API充值返现30–50%，每月封顶$10（… · infini-card-ai-50-cashback" }
+            - { value: "volcano-kong-hobby-free", label: "[全球]Volcano（Kong）Hobby免费云：函数+Postgres+Auth+实时，免… · volcano-kong-hobby-free" }
+            - { value: "ghost-downloader-3", label: "[全球]Ghost-Downloader-3开源下载器：HTTP/BT/磁力/FTP/直播流一… · ghost-downloader-3" }
+            - { value: "viktor-code-100-credits", label: "[全球]Viktor Code免费档：最高$100credits、免绑卡、永不过期（公司上下文… · viktor-code-100-credits" }
+            - { value: "zopa-biscuit-20-referral", label: "[英区]Zopa Biscuit新户£20邀请奖励：30天内3笔卡消费（免月费、最高3%AER） · zopa-biscuit-20-referral" }
+            - { value: "quadcode-ai-1000-credits", label: "[全球]Quadcode AI：注册送1,000credits，桌面端7天$0（代码/设计/视… · quadcode-ai-1000-credits" }
+            - { value: "aicomics-300-signup-credits", label: "[全球]AIComics新账号送300credits（AI画漫画，注册即得） · aicomics-300-signup-credits" }
+            - { value: "vpsfree-io-free-nat-vps", label: "[全球]VPSFree.io免费NAT VPS：192MB/3GB NVMe/20端口，10天… · vpsfree-io-free-nat-vps" }
+            - { value: "upcloud-blackfriday-500-trial", label: "[全球]UpCloud黑五：新用户$500试用额度30天（需卡验证、不扣费） · upcloud-blackfriday-500-trial" }
+            - { value: "ipv64-free-dyndns", label: "[德区]IPv64.net免费DynDNS：19个子域后缀、每账户3个域名 · ipv64-free-dyndns" }
+            - { value: "perch-ai-starter-free-20-monthly", label: "[全球]Perch AI Starter免费档：每月$20用量、免绑卡，Web/桌面/CLI通用 · perch-ai-starter-free-20-monthly" }
+            - { value: "westpac-altitude-qantas-black-90k", label: "[澳区]Westpac Altitude Qantas：A$9,000送90,000积分+50… · westpac-altitude-qantas-black-90k" }
+            - { value: "contabo-black-friday-2026", label: "[全球]Contabo黑五：Cloud VPS Plus 2（2核EPYC/4GB/75GB … · contabo-black-friday-2026" }
+            - { value: "kaggle-free-gpu-30h-weekly", label: "[全球]Kaggle免费GPU：每周约30小时NVIDIA显卡，Notebook直接用 · kaggle-free-gpu-30h-weekly" }
+            - { value: "zed-student-pro-1y", label: "[全球]Zed学生版：Pro免费1年、每月$10 AI额度（edu.cn可认证） · zed-student-pro-1y" }
+            - { value: "luckysim-hk-3y-138", label: "[港区]Lucky SIM 3年保号：HK$138含30GB香港流量+2,000分钟，可选eS… · luckysim-hk-3y-138" }
+            - { value: "rev-ai-5h-free-credits", label: "[全球]Rev AI：新账号送等值5小时转写额度，全产品通用（免绑卡） · rev-ai-5h-free-credits" }
+            - { value: "videodb-20-free-credits", label: "[全球]VideoDB：新账号送$20额度免绑卡，Claude/ChatGPT插件里直接剪视频 · videodb-20-free-credits" }
+            - { value: "mistral-vibe-pro-mistralvibe-1m", label: "[欧区]Mistral Vibe Pro：凭码MISTRALVIBE免费1个月，官方取消名额上限 · mistral-vibe-pro-mistralvibe-1m" }
+            - { value: "nebius-builder-program-credits", label: "[全球]Nebius Builder Program免费入会：$25 AI Cloud+$25… · nebius-builder-program-credits" }
+            - { value: "together-ternary-bonsai-27b-free", label: "[全球]Together AI：Ternary Bonsai 27B输入输出全免费，262K上… · together-ternary-bonsai-27b-free" }
+            - { value: "klistra-free-350-credits", label: "[全球]Klistra：前200名注册送350credits，免绑卡做AI动效视频 · klistra-free-350-credits" }
+            - { value: "sie-serverless-free-credits", label: "[全球]Superlinked SIE Serverless：新账号送$20额度免绑卡，团队可… · sie-serverless-free-credits" }
+            - { value: "leaflow-free-monitoring", label: "[全球]Leaflow免费云监控：主机+网页检查+告警+SLO+公开状态页，免绑卡 · leaflow-free-monitoring" }
+            - { value: "autoclip-open-source-video-clipping", label: "[全球]AutoClip开源AI剪辑：长视频一键出片，MIT免费（云端模型按量计费） · autoclip-open-source-video-clipping" }
+            - { value: "one-ai-api-key-free-10usd", label: "[全球]One AI API Key：注册送$10额度，每天100次/500万Token免费车道 · one-ai-api-key-free-10usd" }
+            - { value: "wechat-miniapp-ai-growth-10b-tokens", label: "[中国区]微信小程序成长计划：免费领10亿Token+10万张生图，6个月有效 · wechat-miniapp-ai-growth-10b-tokens" }
+            - { value: "rikkahub-android-llm-client", label: "[全球]RikkaHub：免费开源的Android LLM客户端，供应商随意切换（AGPL-3… · rikkahub-android-llm-client" }
+            - { value: "quote-trade-alphaleague-paper", label: "[全球]Quote.Trade AlphaLeague模拟盘：1,000USDC奖池 · quote-trade-alphaleague-paper" }
+            - { value: "opencode-zen-free-models", label: "[全球]OpenCode客户端13款免费模型：新增SubQ Savant 1.4、Tinsel… · opencode-zen-free-models" }
+            - { value: "google-ai-pro-coursera-3m", label: "[全球]Coursera报课领3个月Google AI Pro：证书课即送 · google-ai-pro-coursera-3m" }
+            - { value: "akamai-linode-100-credit", label: "[全球]Akamai Cloud（原Linode）新客$100额度：60天有效，需绑卡 · akamai-linode-100-credit" }
+            - { value: "iflytek-spark-x26-1b-free-tokens", label: "[中国区]讯飞星火Spark-X2.6：实名新号领10亿Tokens（31天有效） · iflytek-spark-x26-1b-free-tokens" }
+            - { value: "visible-us-free-trial-15d", label: "[美区]Visible免费试用15天：无限流量+真实美国号，免绑卡 · visible-us-free-trial-15d" }
+            - { value: "merkium-free-llm-api", label: "[全球]Merkium永久免费LLM API：7款模型、最高1M上下文、每分钟30次 · merkium-free-llm-api" }
+            - { value: "plugsky-free-llm-api", label: "[全球]Plugsky免费LLM API：新号每天100次/5万Token，老号保留500次/… · plugsky-free-llm-api" }
+            - { value: "netspend-200-dd-400", label: "[美区]NetSpend开户送$200：60天内工资直存满$400（需SSN，留到第90天） · netspend-200-dd-400" }
+            - { value: "nuyek-black-friday-11-vps", label: "[美区]Nuyek黑五VPS：1C2G/25GB NVMe/8TB年付$11（每天放1台到元旦） · nuyek-black-friday-11-vps" }
+            - { value: "nodaroo-free-container-host", label: "[美区/欧区]Vertex Nodes免费VPS/容器：2C4G50G KVM或2C6G容器（… · nodaroo-free-container-host" }
+            - { value: "wanderly-free-esim-trial-500mb", label: "[全球]Wanderly免费eSIM：500MB/7天、103国（App内验卡） · wanderly-free-esim-trial-500mb" }
+            - { value: "roam-app-quest-free-esim", label: "[全球]Roam官方App免费领500MB全球eSIM流量：首次打卡与看广告再各+100MB（… · roam-app-quest-free-esim" }
+            - { value: "quppy-gb-iban-usdt-2026", label: "[全球]Quppy：中国身份证可开的GB英国IBAN，SEPA/英镑收付+USDT出入金（卡未… · quppy-gb-iban-usdt-2026" }
+            - { value: "qantas-amex-ultimate-75k", label: "[澳区]Qantas Amex Ultimate：获批3个月内刷A$5,000送75,000Q… · qantas-amex-ultimate-75k" }
+            - { value: "cyberghost-120-cashback", label: "[美区]CyberGhost返现120%：2年+4月$55.72返约$67 · cyberghost-120-cashback" }
+            - { value: "pia-130-cashback", label: "[美区]PIA（Private Internet Access）在TopCashback返现1… · pia-130-cashback" }
+            - { value: "ultrapic-pro-plus-5000-credits", label: "[全球]UltraPic Pro+免费领5000credits（≈$29.99，至2026-1… · ultrapic-pro-plus-5000-credits" }
+            - { value: "articul8-bivia-1b-tokens", label: "[全球]Articul8Bivia决策模型：前1万名注册送最高10亿tokens（≈$42，免… · articul8-bivia-1b-tokens" }
+            - { value: "lovable-linkedin-premium-year", label: "[美区/英区/加区/澳区]Lovable×LinkedIn Premium：Pro Lite免… · lovable-linkedin-premium-year" }
+            - { value: "google-antigravity-science-free", label: "[全球]Google Antigravity科学计划：1万名研究者免费用最高用量档6个月（含G… · google-antigravity-science-free" }
+            - { value: "claude-max-monthly-api-credits", label: "[全球]Claude Max/Ultra订阅每月送API额度：Max$100、Ultra$20… · claude-max-monthly-api-credits" }
+            - { value: "aws-quick-free-plus-trial", label: "[全球]AWS Quick：$0永久免费版+新账号自动送30天Plus试用（免AWS账号、免绑… · aws-quick-free-plus-trial" }
+            - { value: "hahasim-hk-prepaid-number", label: "[港区]haha SIM：HK$50开卡自带HK$50余额，每年充HK$10保号 · hahasim-hk-prepaid-number" }
+            - { value: "clubsim-hk-prepaid-number", label: "[港区]Club SIM：0月租拿+852号码，每年买HK$15组合就保号（内地免费收短信） · clubsim-hk-prepaid-number" }
+            - { value: "esimgg-estonia-372-number", label: "[全球]eSIM.GG乌龟卡：€2.99开一张爱沙尼亚+372号码，0月租、每年用一次就保号 · esimgg-estonia-372-number" }
+            - { value: "databricks-free-edition", label: "[全球]Databricks Free Edition：数据+AI平台永久免费（Noteboo… · databricks-free-edition" }
+            - { value: "tencent-lightvela-free-month", label: "[中国区]腾讯LightVela云端AI助理：新用户首月免费，2核8G+每月4500AI积分（… · tencent-lightvela-free-month" }
+            - { value: "zcode-new-user-5day-8m", label: "[全球]ZCode新用户5天体验：每天800万GLM Token（GLM-5.3：300万+F… · zcode-new-user-5day-8m" }
+            - { value: "dtcpay-esim-5gb-6m", label: "[新加坡]dtcpay eSIM：开户送5GB×6个月全球流量（97国、新加坡原生IP，护照+… · dtcpay-esim-5gb-6m" }
+            - { value: "norma-connect-start-esim", label: "[德区]NORMA connect Start eSIM：0月租、2.99€开卡送10€话费（… · norma-connect-start-esim" }
+            - { value: "genixnode-kvm-nvme-14-loc", label: "[全球]GenixNode KVM NVMe VPS：4G内存月付$2.99起（14地、独立I… · genixnode-kvm-nvme-14-loc" }
+            - { value: "vodafone-samoa-ding-tuesday-data", label: "[萨摩亚]Vodafone Samoa×Ding：每周二充值$10+送5–25GB流量（11/… · vodafone-samoa-ding-tuesday-data" }
+            - { value: "omio-kolet-free-1gb", label: "[全球]Omio×Kolet：每笔交通订单免费1GB全球eSIM · omio-kolet-free-1gb" }
+            - { value: "agoda-vip-diamond-free-esim", label: "[全球]Agoda VIP Diamond会员：免费1GB/7天全球eSIM · agoda-vip-diamond-free-esim" }
+            - { value: "trip-com-member-free-esim", label: "[全球]Trip.com白金及以上会员：免费全球eSIM（1GB/3天起，最高8×3GB） · trip-com-member-free-esim" }
+            - { value: "sun-phuquoc-free-esim-5gb", label: "[越南]太阳富国航空：国际旅客免费5GB eSIM（24小时） · sun-phuquoc-free-esim-5gb" }
+            - { value: "tarom-ubigi-free-1gb", label: "[罗区]免费1GB World eSIM：TAROM×Ubigi+首单7折 · tarom-ubigi-free-1gb" }
+            - { value: "sas-travel-esim-hubby", label: "[北欧]SAS北欧航空×Hubby：随票送2天免费eSIM（190+国，EuroBonus） · sas-travel-esim-hubby" }
+            - { value: "air-india-kolet-free-1gb", label: "[印度区]印度航空Maharaja Club×Kolet：免费1GB/2天，越南航空、Core… · air-india-kolet-free-1gb" }
+            - { value: "airfrance-klm-kolet-free-1gb", label: "[法区/荷区]法荷航×Kolet：Flying Blue免费1GB/2天（AFKLDATA） · airfrance-klm-kolet-free-1gb" }
+            - { value: "klook-rewards-free-esim", label: "[全球]Klook Rewards免费eSIM：注册即领500MB，黄金2×1GB、白金2×3… · klook-rewards-free-esim" }
+            - { value: "urnetwork-free-tier-30gib", label: "[全球]URnetwork免费住宅出口30GiB/天：免绑卡、2台设备 · urnetwork-free-tier-30gib" }
+            - { value: "starryblu-60sgd-signup", label: "[全球]Starryblu新人最高S$60消费券：邀请注册即得，护照可开新加坡账户与卡 · starryblu-60sgd-signup" }
+            - { value: "ctexcel-hk-gba-prepaid", label: "[港区]中国电信香港大湾区储值卡：HK$100面值+852号码，180天充HK$50保号（eS… · ctexcel-hk-gba-prepaid" }
+            - { value: "play-pl-prepaid-esim-rwk", label: "[波区]Play波兰预付eSIM：线上开卡强制实名，100zł充值给365天有效期 · play-pl-prepaid-esim-rwk" }
+            - { value: "lebara-uk-payg-esim", label: "[英区]Lebara英国预付eSIM：0月租、19p/条短信，90天一次付费动作保号 · lebara-uk-payg-esim" }
+            - { value: "vodafone-nl-prepaid-esim", label: "[荷区]Vodafone荷兰预付eSIM：€14起含荷兰号码、0月租，每6个月一笔付费即可保号 · vodafone-nl-prepaid-esim" }
+            - { value: "a1-croatia-prepaid-esim", label: "[克区]A1克罗地亚预付eSIM：€3云开+385号码、€3返话费，€2起续92天 · a1-croatia-prepaid-esim" }
+            - { value: "icbc-global-travel-plus-2pct", label: "[中国区]工银环球旅行Plus信用卡境外消费返2%：白金卡月上限¥500 · icbc-global-travel-plus-2pct" }
+            - { value: "boc-unionpay-overseas-3pct", label: "[中国区]中行银联信用卡境外线下消费返3%：月上限¥200 · boc-unionpay-overseas-3pct" }
+            - { value: "amex-rewards-checking-300", label: "[美区]Amex Rewards Checking$300：90天内$7,500直存（2027… · amex-rewards-checking-300" }
+            - { value: "pnc-virtual-wallet-400", label: "[美区]PNC Virtual Wallet开户奖：$100/最高$400（60天内直存$50… · pnc-virtual-wallet-400" }
+            - { value: "bmo-relationship-checking-2000", label: "[美区]BMO Relationship Checking最高$1,000+Growth Mo… · bmo-relationship-checking-2000" }
+            - { value: "boa-advantage-tiered-1000", label: "[美区]Bank of America Advantage开户奖$100–$1,000（存$2… · boa-advantage-tiered-1000" }
+            - { value: "etrade-max-rate-checking-400", label: "[美区]E*Trade Max-Rate Checking$400：两笔各$1,500直存（码… · etrade-max-rate-checking-400" }
+            - { value: "wells-fargo-everyday-checking-325", label: "[美区]Wells Fargo Everyday Checking$500：90天内$1,00… · wells-fargo-everyday-checking-325" }
+            - { value: "openai-academic-researchers-plus-2026", label: "[多区]OpenAI学术研究者计划：11/23开放5万份，每份3个ChatGPT Plus席位… · openai-academic-researchers-plus-2026" }
+            - { value: "octopus-mobile-welcome-150", label: "[港区]手机八达通新客迎新HK$150增值额：加卡+单笔HK$100消费+登记（至2027/1… · octopus-mobile-welcome-150" }
+            - { value: "vyce-cloud-free-vps", label: "[全球]Vyce.cloud免费VPS：1核2GB+6GB盘，root SSH与公网IPv6（… · vyce-cloud-free-vps" }
+            - { value: "wispbyte-free-24-7-panel", label: "[全球]Wispbyte免费24/7面板机：512MB内存+1GB硬盘，免绑卡、登录保活 · wispbyte-free-24-7-panel" }
+            - { value: "waifly-free-nodejs-panel", label: "[全球]Waifly永久免费Node.js面板机：300MB内存+1GB存储+1个MySQL · waifly-free-nodejs-panel" }
+            - { value: "digitalplat-freedomain-dpdns", label: "[全球]DigitalPlat FreeDomain免费域名：.dpdns.org/.qzz.… · digitalplat-freedomain-dpdns" }
+            - { value: "katabump-free-pterodactyl-panel", label: "[全球]KataBump免费翼龙面板机：308MB/716MB，Node.js与Python可… · katabump-free-pterodactyl-panel" }
+            - { value: "bot-hosting-net-free-panel", label: "[全球]bot-hosting.net免费面板机：256MB/任意运行时（Node、Pytho… · bot-hosting-net-free-panel" }
+            - { value: "saily-us-number-annual", label: "[美区]Saily美国+1号码：年付$11.99起，收短信不限量（App内云开） · saily-us-number-annual" }
+            - { value: "sosim-hk-esim-33-number", label: "[港区]3HK SoSIM eSIM：HK$33云开+852号码（50GB/30天），保号增值… · sosim-hk-esim-33-number" }
+            - { value: "dito-esim-cloud-number-63", label: "[菲区]DITO可云开eSIM：₱99拿+63实体号码，年保号约₱10–20（大陆可收短信） · dito-esim-cloud-number-63" }
+            - { value: "singlife-nomad-free-1gb-esim", label: "[新加坡]Singlife旅险×Nomad：投保免费送1GB全球eSIM（至2026-12-3… · singlife-nomad-free-1gb-esim" }
+            - { value: "wio-creators-12-months-free", label: "[阿联酋]Wio「创作者套餐」：商业账户12个月免月费（促销码WIOCREATE） · wio-creators-12-months-free" }
+            - { value: "adcb-emirati-youth-ai-cashback", label: "[阿联酋]ADCB Youth：AI订阅返现AED 400+迎新AED 300–700 · adcb-emirati-youth-ai-cashback" }
+            - { value: "thai-aipass-free-ai-models", label: "[泰区]TH-AI Passport（AiPASS）：30+AI模型免费到2027/8/31 · thai-aipass-free-ai-models" }
+            - { value: "atom-flexi-friday-100gb-spin", label: "[缅区]ATOM「Flexi Friday」：周五买FlexiPlan包抽最高100GB流量 · atom-flexi-friday-100gb-spin" }
+            - { value: "mpt-po-pyaw-po-ya-10x-data", label: "[缅区]MPT「Po Pyaw,Po Ya」：本地通话满5分钟，按通话时长送10倍流量 · mpt-po-pyaw-po-ya-10x-data" }
+            - { value: "alrajhi-gigsky-free-unlimited-esim", label: "[沙特]Al Rajhi银行卡×GigSky：免费无限流量eSIM 3–7天（有效至2027/… · alrajhi-gigsky-free-unlimited-esim" }
+            - { value: "ymobile-sim-trial-two-months-free", label: "[日区]ワイモバイルSIM/eSIM试用2个月：30GB/月，手续费0円 · ymobile-sim-trial-two-months-free" }
+            - { value: "true-tat-asean-tourist-sim-8gb", label: "[泰区]True×泰国旅游局：东盟/印度旅客免费True 5G游客SIM，8GB/1天+฿10… · true-tat-asean-tourist-sim-8gb" }
+            - { value: "mypal-kolet-free-1gb-esim", label: "[菲区/全球]菲航myPAL eSIM×Kolet：免费1GB/48小时，全球190国可用（支… · mypal-kolet-free-1gb-esim" }
+            - { value: "umobile-ultra5g-tourist-esim-my", label: "[马区]U Mobile免费游客eSIM：100GB/24小时（4个机场扫码即取） · umobile-ultra5g-tourist-esim-my" }
+            - { value: "azure-for-students-100", label: "[全球]Azure学生版：$100额度+65项永久免费服务（免绑卡，学校邮箱认证） · azure-for-students-100" }
+            - { value: "spaceship-com-3-60-com67", label: "[全球]Spaceship.com域名首年$3.60（码COM67，约65%off） · spaceship-com-3-60-com67" }
+            - { value: "lenny-product-pass-2026", label: "[全球]Lenny's Product Pass：年付$200／Insider$400换34款… · lenny-product-pass-2026" }
+            - { value: "trae-oneclick-deploy-free", label: "[中国区]TRAE一键部署限免：静态站/Node应用免费上线，单站10GB/日 · trae-oneclick-deploy-free" }
+            - { value: "smarterasp-60-day-free-windows", label: "[全球]SmarterASP.NET 60天免费Windows主机：ASP.NET/.NET到… · smarterasp-60-day-free-windows" }
+            - { value: "antideploy-free-1vcpu-1gb", label: "[全球]Antideploy免费1核1G应用：送1个Postgres+无限静态站，免绑卡 · antideploy-free-1vcpu-1gb" }
+            - { value: "lxi-be-free-hosting-5gb", label: "[全球]LXI.be永久免费主机：5GB空间+无限流量+PHP/MySQL，免绑卡 · lxi-be-free-hosting-5gb" }
+            - { value: "rime-free-50-monthly", label: "[全球]Rime免费层每月送$50语音额度：TTS／STT／语音到语音全模型通用，免绑卡 · rime-free-50-monthly" }
+            - { value: "vps-taxi-24-softbank-secondhand", label: "[美区/日区]NodeSeek二手：VPS.taxi年付$24机，原价¥150.85平出 · vps-taxi-24-softbank-secondhand" }
+            - { value: "wawo-hk-simple-1g-secondhand", label: "[港区]NodeSeek二手：Wawo HK-Simple-1G年付¥158，按剩余价值9折¥… · wawo-hk-simple-1g-secondhand" }
+            - { value: "smarthost-las-vegas-x3700", label: "[美区]SmartHost拉斯维加斯X3700 Ryzen：1C1G／20G NVMe／2T流… · smarthost-las-vegas-x3700" }
+            - { value: "deapi-5-free-credits", label: "[全球]deAPI注册送$5额度：一个Key调100+开源生成模型（图像／视频／语音／音乐），… · deapi-5-free-credits" }
+            - { value: "mixroute-5-free-credits", label: "[全球]MixRoute注册送$5：250+模型OpenAI兼容网关，官方价0加价、免绑卡 · mixroute-5-free-credits" }
+            - { value: "sakura-ai-engine-glm-deepseek-free", label: "[日区]さくらのAI Engine免费层：GLM-5.3-Flash／DeepSeek-V4.… · sakura-ai-engine-glm-deepseek-free" }
+            - { value: "amazon-prime-uk-young-adults-6m", label: "[英区]Amazon Prime学生/18–24岁：6个月免费，之后£4.49/月半价 · amazon-prime-uk-young-adults-6m" }
+            - { value: "wispr-flow-free-dictation", label: "[全球]Wispr Flow语音听写免费版：Mac/Win/手机全平台，另带会议记录 · wispr-flow-free-dictation" }
+            - { value: "names-free-co-uk-domain", label: "[英区/全球]Names.co.uk免费.co.uk域名1年（.com同时£1.99） · names-free-co-uk-domain" }
+            - { value: "shopify-uk-1-pound-3-months", label: "[英区]Shopify建站：3天免费后£1/月连用3个月（原价£25/月） · shopify-uk-1-pound-3-months" }
+            - { value: "railway-referral-20", label: "[全球]Railway推荐$20额度：新号升级付费计划后抵一个月Pro · railway-referral-20" }
+            - { value: "talkmobile-150gb-half-price-3m", label: "[英区]Talkmobile 150GB首3月£5.97/月（12月合约，后£11.95） · talkmobile-150gb-half-price-3m" }
+            - { value: "voxi-friends-with-benefits-20", label: "[英区]VOXI Friends with Benefits：双方各得最高£20礼品卡（朋友付… · voxi-friends-with-benefits-20" }
+            - { value: "rebtel-invite-10", label: "[全球]Rebtel邀请：双方各得$10国际通话信用（朋友首笔≥$1） · rebtel-invite-10" }
+            - { value: "zilch-refer-5", label: "[英区]Zilch推荐好友：双方各得£5 Rewards（常设） · zilch-refer-5" }
+            - { value: "clearpay-invite-10", label: "[英区]Clearpay邀请好友：新客得£10抵扣券（满£50可用，90天有效） · clearpay-invite-10" }
+            - { value: "quidco-refer-10", label: "[英区]Quidco返现网推荐奖£10：新会员攒到£5确认返现即到账 · quidco-refer-10" }
+            - { value: "tide-business-referral-100", label: "[英区]Tide企业户推荐奖£100：新户3个月刷Tide卡£500 · tide-business-referral-100" }
+            - { value: "rbs-select-reward-switch-200", label: "[英区]RBS Select/Reward转户奖£200：CASS全转+存£1,250留24小… · rbs-select-reward-switch-200" }
+            - { value: "currensea-referral-10", label: "[英区]Currensea推荐£10：境外刷卡满£100，双方各返£10（免订阅卡也可参加） · currensea-referral-10" }
+            - { value: "fidelity-uk-refer-100-amazon", label: "[英区]Fidelity推荐开户：一次性投入£7,000开ISA/SIPP/投资账户，双方各得… · fidelity-uk-refer-100-amazon" }
+            - { value: "lloyds-uk-refer-friend-30", label: "[英区]Lloyds推荐开户£30：全新客户用推荐链接在App开活期，不转户、不存钱、无直扣 · lloyds-uk-refer-friend-30" }
+            - { value: "raisin-uk-refer-friend-100", label: "[英区]Raisin UK推荐£100：首笔就开1年期以上定存£10,000，双方各得£100 · raisin-uk-refer-friend-100" }
+            - { value: "oaknorth-referral-30", label: "[英区]OakNorth推荐储蓄£30：存£2,000留30天，双方各£30（再开第二个账户各… · oaknorth-referral-30" }
+            - { value: "investengine-referral-20-200", label: "[英区]InvestEngine推荐投资：投入£100抽£20–£200奖励（75%落在£20… · investengine-referral-20-200" }
+            - { value: "freetrade-free-share-10-100", label: "[英区]Freetrade免费股票£10–£100：存£50即送一只随机碎股，卖出后180天可… · freetrade-free-share-10-100" }
+            - { value: "wealthify-referral-50", label: "[英区]Wealthify推荐投资£50：ISA存£1,000/GIA或SIPP存£5,000… · wealthify-referral-50" }
+            - { value: "chip-uk-referral-50", label: "[英区]Chip推荐开户£50：存£1,000留90天（推荐后120天内完成），双方各得£50 · chip-uk-referral-50" }
+            - { value: "chase-uk-referral-50", label: "[英区]Chase UK推荐开户£50：App内填推荐码+30天内入金£1,000，双方各得£… · chase-uk-referral-50" }
+            - { value: "alibabacloud-intl-200-credit", label: "[全球]阿里云国际站新客$200算力金：首购前申领、无最低消费（60天有效） · alibabacloud-intl-200-credit" }
+            - { value: "l53-ggff-free-domain-2y-2026", label: "[全球]L53：.ggff.net二级域名首年免费（新用户码newuser），续费$0.99–… · l53-ggff-free-domain-2y-2026" }
+            - { value: "citic-visa-30pct-overseas-2026h2", label: "[中国区]中信银行Visa信用卡境外消费笔笔最高返30%：月返上限$300（至2026-12-… · citic-visa-30pct-overseas-2026h2" }
+            - { value: "openrouter-ling32-ernie55-free", label: "[全球]OpenRouter新增两款100万上下文免费模型：Ling 3.2 Flash与ER… · openrouter-ling32-ernie55-free" }
+            - { value: "nodeseek-ytnet-hk-bgp-secondhand", label: "[港区]NodeSeek二手：yt.net HK.BGP.BF年付¥89.1，明盘¥90包pu… · nodeseek-ytnet-hk-bgp-secondhand" }
+            - { value: "whatnot-uk-credit-10-200", label: "[英区]Whatnot新用户免费额度£10–£200：注册验号即送、无最低消费（95%拿£20… · whatnot-uk-credit-10-200" }
+            - { value: "dstatus-f1x-1yuan-lifetime", label: "[全球]DStatus探针1元永久授权：优惠码F1x（原价69元、限量200份），免费版另送5… · dstatus-f1x-1yuan-lifetime" }
+            - { value: "nodeseek-racknerd-5c6g-secondhand", label: "[美区]NodeSeek二手：RackNerd黑五款5核／6GB两年付$89.46（≈$44.… · nodeseek-racknerd-5c6g-secondhand" }
+            - { value: "caffeine-blackfriday-studio-1m", label: "[全球]Caffeine黑五码BLACKFRIDAY：Studio免费1个月（$25/月，含1… · caffeine-blackfriday-studio-1m" }
+            - { value: "bytevirt-tokyo-512m-premium", label: "[日区]ByteVirt东京Premium 512M补货：$16.88/半年（≈$2.81/月… · bytevirt-tokyo-512m-premium" }
+            - { value: "nodeseek-bandwagon-20g-cn2gia-secondhand", label: "[美区]NodeSeek二手：搬瓦工20G CN2GIA季付$50，¥120出 · nodeseek-bandwagon-20g-cn2gia-secondhand" }
+            - { value: "shandun-us-8off-4usd", label: "[美区]闪盾ShanDun美国系列8折：$4/月（原价$4.99），9929高防／4837双I… · shandun-us-8off-4usd" }
+            - { value: "nodeseek-legend-sg-2c2g-secondhand", label: "[新加坡]NodeSeek二手：Legend SG-Evo-2-2G，614天¥400 · nodeseek-legend-sg-2c2g-secondhand" }
+            - { value: "nodeseek-matrixidc-4837-1c2g-secondhand", label: "[中国区]NodeSeek二手：MatrixIDC 4837轻量1C2G／1.5T，剩余价值¥… · nodeseek-matrixidc-4837-1c2g-secondhand" }
+            - { value: "nodeseek-dedirock-1c2g-2t-secondhand", label: "[美区]NodeSeek二手：DediRock 1C2G／2TB洛杉矶年付$6.5机，明盘¥2… · nodeseek-dedirock-1c2g-2t-secondhand" }
+            - { value: "raksmart-black-friday-2026-vps", label: "[全球]RakSmart黑五VPS：秒杀$2.99/月（2C2G），年付2C4G NVMe$4… · raksmart-black-friday-2026-vps" }
+            - { value: "dedirock-black-friday-2026", label: "[全球]DediRock黑五VPS：年付$9.88起（1C1G/10G/1TB），2TB大盘鸡… · dedirock-black-friday-2026" }
+            - { value: "upsolve-free-1000-credits", label: "[全球]Upsolve免费版：1000 Credits（≈$100，约500次问答） · upsolve-free-1000-credits" }
+            - { value: "celesto-5-trial-credit", label: "[全球]Celesto：免绑卡$5云电脑额度（AI Agent沙盒，≈333小时Micro；C… · celesto-5-trial-credit" }
+            - { value: "baidu-qianfan-1m-free-tokens", label: "[中国区]百度千帆新用户：17个模型各100万Tokens（合计1700万，90天有效） · baidu-qianfan-1m-free-tokens" }
+            - { value: "xiaomi-mimo-tts-free-api", label: "[全球/中国区]小米MiMo-V2.5-TTS语音合成API限时免费：3个模型、RPM 100… · xiaomi-mimo-tts-free-api" }
+            - { value: "onepay-50-signup-bonus", label: "[美区]OnePay开户$50+邀友$200（45天月存$500，2027-01-05 前） · onepay-50-signup-bonus" }
+            - { value: "capital-one-360-checking-400", label: "[美区]Capital One 360 Checking开户$400：75天内两笔$500直存… · capital-one-360-checking-400" }
+            - { value: "uupay-new-user-1usdt-card", label: "[全球]UUPAY：新用户1USDT开虚拟卡再返1USDT，充值0手续费 · uupay-new-user-1usdt-card" }
+            - { value: "tencent-lighthouse-4c4g-109", label: "[中国区]腾讯云轻量4核4G3M新用户首年109元/年（≈$15） · tencent-lighthouse-4c4g-109" }
+            - { value: "altare-always-free-container", label: "[全球]Altare Always Free：每团队永久免费6GB内存/1.5核/10GB磁盘… · altare-always-free-container" }
+            - { value: "racknerd-black-friday-2026", label: "[全球]RackNerd黑五VPS：1GB/20GB SSD/3TB月流量$15.98年付，续… · racknerd-black-friday-2026" }
+            - { value: "paypay-super-matsuri-scratch-2026", label: "[日区]超PayPay祭2026：扫码抽奖最高全额返还（11/20–12/27），PayPay… · paypay-super-matsuri-scratch-2026" }
+            - { value: "hellomobile-foreigner-180k-naverpay", label: "[韩区]你好移动（헬로모바일）外国人专享：6个月共18万韩元Naver Pay+每月多15GB · hellomobile-foreigner-180k-naverpay" }
+            - { value: "amazon-music-unlimited-3m-free", label: "[美区]Amazon Music Unlimited黑五：新用户3个月$0（价值$38.97） · amazon-music-unlimited-3m-free" }
+            - { value: "yepapi-5-free-credit", label: "[全球]YepAPI：注册送$5额度、免绑卡，190个数据接口+139个LLM一把钥匙 · yepapi-5-free-credit" }
+            - { value: "google-flow-daily-50-credits", label: "[全球]Google Flow每日送50credits：不订阅也能生成8秒Veo 3.1 Li… · google-flow-daily-50-credits" }
+            - { value: "kiro-students-year-1000", label: "[全球]Kiro学生版一年免费：每月1,000credits（价值约$240） · kiro-students-year-1000" }
+            - { value: "zcode-daily-build-cards", label: "[全球/中国区]ZCode每晚发卡：工作日3亿/周末5亿GLM-5.3-Flash Token… · zcode-daily-build-cards" }
+            - { value: "spellar-chrome-300-minutes", label: "[全球]Spellar for Chrome：会议记录AI，送300分钟免费额度（免绑卡、无需… · spellar-chrome-300-minutes" }
+            - { value: "airtel-jio-bogo-recharge", label: "[印度区]Airtel/Jio充值1+1免费：₹349与₹399套餐买一送一（有效期翻倍到56… · airtel-jio-bogo-recharge" }
+            - { value: "foxl-200-credits", label: "[全球]Foxl v0.10.7：新账号送200credits，每邀请一位好友再+100（免K… · foxl-200-credits" }
+            - { value: "infomaniak-ai-1m-credits", label: "[瑞士/全球]Infomaniak AI Services送100万credits：可试用1个… · infomaniak-ai-1m-credits" }
+            - { value: "telnyx-pretrial-25-ai", label: "[全球]Telnyx新账号送$25AI额度+1个美国号码（免绑卡，OpenAI兼容） · telnyx-pretrial-25-ai" }
+            - { value: "google-ai-studio-monthly-credits", label: "[全球]Google AI Studio订阅者每月领Google Cloud额度：Pro$10… · google-ai-studio-monthly-credits" }
+            - { value: "chatgpt-student-credits-fr", label: "[法区]法国学生领€50ChatGPT额度（UNiDAYS认证，约1,250credits） · chatgpt-student-credits-fr" }
+            - { value: "codex-students-100", label: "[美区/加区]Codex学生认证送$100额度（2,500credits，12个月有效） · codex-students-100" }
+            - { value: "esim-san-japan-free-1gb", label: "[日区]eSIM-san：日本1GB/1天0日元（LINE取码，每人一次） · esim-san-japan-free-1gb" }
+            - { value: "ymobile-parent-child-discount", label: "[日区]ワイモバ親子割：5–18岁及家人转网，月租直减1,100日元×12个月（约¥13,20… · ymobile-parent-child-discount" }
+            - { value: "ahamo-mnp-20000-points", label: "[日区]ahamo转网送2万d积分：4,000pt×5个月（≈$130） · ahamo-mnp-20000-points" }
+            - { value: "uq-mobile-sim-debut-20000", label: "[日区]UQ mobile：他社转网SIM/eSIM返2万日元au PAY · uq-mobile-sim-debut-20000" }
+            - { value: "coop-bank-switch-200", label: "[英区]Co-op Bank转户奖：先拿£125，再连拿3个月£25（合计最高£200） · coop-bank-switch-200" }
+            - { value: "webull-uk-5-free-shares", label: "[英区]Webull UK：存£500留60天送5股（每股$3–$300） · webull-uk-5-free-shares" }
+            - { value: "quilter-invest-isa-100", label: "[英区]Quilter Invest：开ISA存£1,000留4个月，返£100 · quilter-invest-isa-100" }
+            - { value: "gravatar-free-domain-1y", label: "[全球]Gravatar：免费领一级域名1年（.bio/.link/.social等，可当Bl… · gravatar-free-domain-1y" }
+            - { value: "exa-api-40-credits-codes", label: "[全球]Exa搜索API：两个$20兑换码可叠+每月$10免费额度 · exa-api-40-credits-codes" }
+            - { value: "freebuff-free-coding-agent", label: "[全球]Freebuff：广告养活的免费编码智能体，每天30小时额度、免绑卡免Key · freebuff-free-coding-agent" }
+            - { value: "neevcloud-1500-sandbox-min", label: "[全球]NeevCloud：每个认证账号每月1,500分钟免费沙箱（免绑卡） · neevcloud-1500-sandbox-min" }
+            - { value: "keenable-100k-search-free", label: "[全球]Keenable搜索API：每月10万次免费、免绑卡（超量$4/千次） · keenable-100k-search-free" }
+            - { value: "lindy-50-free-credits", label: "[全球]Lindy：注册送$50credits（7天内有效） · lindy-50-free-credits" }
+            - { value: "reducto-150-free-usage", label: "[全球]Reducto：文档解析API新账号送$150免费额度 · reducto-150-free-usage" }
+            - { value: "chatgpt-business-plugin-credits", label: "[多区]ChatGPT Business：PayPal/Oracle/Notion各$50 · chatgpt-business-plugin-credits" }
+            - { value: "sspace-30day-max-trial", label: "[全球]S.Space（AutoGen团队）：新账号30天Max试用、免绑卡 · sspace-30day-max-trial" }
+            - { value: "vercel-parallel-search-free", label: "[全球]Vercel AI Gateway×Parallel联网搜索：fast模式免费用到20… · vercel-parallel-search-free" }
+            - { value: "agnes-ai-flash-free-api", label: "[全球/中国区]Agnes AI Flash全系$0：文本+图片+视频免费API（OpenAI… · agnes-ai-flash-free-api" }
+            - { value: "onlook-free-designer-desktop", label: "[全球]Onlook（YC W25）开源agentic设计工具：桌面版免费 · onlook-free-designer-desktop" }
+            - { value: "tabstack-free-10k-credits", label: "[全球]Tabstack（Mozilla）：新账号10,000credits免费、免绑卡 · tabstack-free-10k-credits" }
+            - { value: "barclays-uk-switch-300", label: "[英区]Barclays转户最高£300：£150开户+£30×5月（10/27起） · barclays-uk-switch-300" }
+            - { value: "revolut-mobile-ireland", label: "[爱尔兰]Revolut Mobile eSIM：前2.5万名€9.99/月（原价€12.99… · revolut-mobile-ireland" }
+            - { value: "starryblu-free-virtual-card", label: "[全球]Starryblu免费虚拟Mastercard：新加坡Wotransfer发行、护照可… · starryblu-free-virtual-card" }
+            - { value: "payangel-referral-10", label: "[英区/美区/加区/澳区]PayAngel推荐好友：每人£10/$10/CAD 10/AUD … · payangel-referral-10" }
+            - { value: "remitly-us-global-card", label: "[美区]Remitly Global Card：工资直入$300送奖励 · remitly-us-global-card" }
+            - { value: "bitrefill-free-1gb-esim", label: "[全球]Bitrefill App免费领1GB eSIM（每账号一次，无需优惠码） · bitrefill-free-1gb-esim" }
+            - { value: "vercel-ai-gateway-5-monthly", label: "[全球]Vercel AI Gateway：每30天$5免费额度，token按上游原价0加价 · vercel-ai-gateway-5-monthly" }
+            - { value: "jetbrains-junie-lite-free", label: "[全球]JetBrains Junie Lite：免费AI编码智能体，每个JetBrains账… · jetbrains-junie-lite-free" }
+            - { value: "inception-mercury-100m-free-tokens", label: "[全球]Inception Mercury 3：新账号送1亿免费tokens（免绑卡，Open… · inception-mercury-100m-free-tokens" }
+            - { value: "heygen-voice-turbo-free", label: "[全球]OpenRouter 免费用 HeyGen Voice Turbo：$0、每日 50 … · heygen-voice-turbo-free" }
+            - { value: "hpc-ai-model-apis-2-credit", label: "[全球]HPC-AI Model APIs：注册送$2（邀请码HPCAI-MAPI拿$4，Op… · hpc-ai-model-apis-2-credit" }
+            - { value: "qiniu-conatus-free-100m-daily", label: "[中国区]七牛云Conatus融合模型：实名后每天免费1亿Token（至2026-12-31） · qiniu-conatus-free-100m-daily" }
+            - { value: "travelgoogoo-visa-free-esim-apac", label: "[亚太发卡]Travelgoogoo×Visa免费eSIM：按卡等级送1–2GB全球+亚太流量… · travelgoogoo-visa-free-esim-apac" }
+            - { value: "monzo-uk-referral-bonus", label: "[英区]Monzo推荐开户：双方各得£5–£50（金额视邀请批次而定） · monzo-uk-referral-bonus" }
+            - { value: "schwab-referral-brokerage-1000", label: "[美区]Schwab推荐开户：净入金$25,000起，最高$1,000 · schwab-referral-brokerage-1000" }
+            - { value: "ig-uk-refer-free-share-1000", label: "[英区]IG推荐好友：新客随机拿£50–£1,000美股，邀请人£100现金 · ig-uk-refer-free-share-1000" }
+            - { value: "ethena-pay-virtual-visa-4pct", label: "[非美47国]Ethena Pay免费虚拟Visa卡：月前$2,500消费返4%AVAX · ethena-pay-virtual-visa-4pct" }
+            - { value: "instabox-free-cloud-machine", label: "[全球]InstaBox免费云电脑：4vCPU/8GiB，预装Claude Code与Code… · instabox-free-cloud-machine" }
+            - { value: "pollyreach-free-credits-number", label: "[全球]PollyReach：给AI智能体配一个真实电话号码，注册送200credits+免费… · pollyreach-free-credits-number" }
+            - { value: "tesseract-free-desktop-agent", label: "[全球]Tesseract：免费桌面AI智能体，一句话出PPT/网站/Logo/视频 · tesseract-free-desktop-agent" }
+            - { value: "capy-free-local-agent", label: "[全球]Capy：桌面AI编程智能体，免费版每月100次代码审查、3款模型任意用 · capy-free-local-agent" }
+            - { value: "chatgpt-pro-business-api-credits", label: "[多区]ChatGPT Pro/Business订阅附赠API额度：每月最高$500 · chatgpt-pro-business-api-credits" }
+            - { value: "uq-oyakouenwari-1100", label: "[日区]UQ mobile親子応援割：月租直减1,100円×12个月，コミコミ再送300GB（… · uq-oyakouenwari-1100" }
+            - { value: "clearstreet-3pct-cash-match", label: "[美区]Clear Street券商3%现金配比：最高$10,000（净入金$5,000起，须… · clearstreet-3pct-cash-match" }
+            - { value: "raisin-stack-welcome-bonus-1000", label: "[美区]Raisin STACK开户奖：最高$1,000（存$10,000起、锁90天，202… · raisin-stack-welcome-bonus-1000" }
+            - { value: "firefox-builtin-vpn-unlimited-2027", label: "[全球]Firefox内置VPN无限流量：免费开放到2027/1/31 · firefox-builtin-vpn-unlimited-2027" }
+            - { value: "scnet-maas-new-user-tokens", label: "[中国区]超算互联网MaaS：新客领1000万Token，首单¥0.1秒5000万Token（… · scnet-maas-new-user-tokens" }
+            - { value: "ymobile-yahoo-store-benefits", label: "[日区]Y!mobile×Yahoo!购物店：他社转网最高1.5万円PayPay+数据增量选项… · ymobile-yahoo-store-benefits" }
+            - { value: "iijmio-gigaplan-half-price", label: "[日区]IIJmioギガプラン半价活动：语音SIM/eSIM前3个月月租减半（最低475円） · iijmio-gigaplan-half-price" }
+            - { value: "dusk-bot-free", label: "[全球]dusk bot：免费开源的Grok Bot替代，用你已有的ChatGPT/Claud… · dusk-bot-free" }
+            - { value: "scalekit-agentkit-free-tier", label: "[全球]Scalekit AgentKit：MCP网关免费层，每月1万次工具调用 · scalekit-agentkit-free-tier" }
+            - { value: "gemini-tasks-free-jpkr", label: "[日区/韩区/美区/加区/澳区/印度区]Gemini「Tasks」免费开放：把订位、比价、整理… · gemini-tasks-free-jpkr" }
+            - { value: "nestdaddy-mcp-free", label: "[全球]NestDaddy MCP：给AI接上「今天的互联网」，每月1,000次免费、免绑卡 · nestdaddy-mcp-free" }
+            - { value: "call-e-free-credits", label: "[美区/加区]CALL-E：让你的AI助手代打真实电话（新用户100免费额度） · call-e-free-credits" }
+            - { value: "rankspot-1-credit", label: "[全球]RankSpot：给agent的SEO执行层，注册送$1额度、按月零订阅 · rankspot-1-credit" }
+            - { value: "sesame-voice-ai-free", label: "[多区]Sesame：真人级语音AI每天免费30分钟，打电话遥控Claude Code · sesame-voice-ai-free" }
+            - { value: "hark-pro-free-agent", label: "[美区/英区/欧区]Hark Pro：全功能永久免费的个人AI智能体，自带云端电脑代下单 · hark-pro-free-agent" }
+            - { value: "aws-kiro-free-500-trial-credits", label: "[全球]AWS Kiro：永久免费50credits/月，首次升Pro当月免费+500cred… · aws-kiro-free-500-trial-credits" }
+            - { value: "meta-muse-referral-1b-tokens", label: "[多区]Meta Muse：注册48小时内填邀请码，双方各得10亿Tokens · meta-muse-referral-1b-tokens" }
+            - { value: "pickle-ai-free-agent-jpkr", label: "[日区/韩区/土区/新加坡/港区]Pickle：能代打电话、云端浏览器办事的免费AI智能体 · pickle-ai-free-agent-jpkr" }
+            - { value: "skrill-uk-raf-10-off-100", label: "[英区]Skrill跨区汇款£100减£10（可开万事达卡） · skrill-uk-raf-10-off-100" }
+            - { value: "hsbc-uk-bank-account-switch-220", label: "[英区]HSBC UK转户奖£220：存£2,000+2直扣+刷卡£500 · hsbc-uk-bank-account-switch-220" }
+            - { value: "club-lloyds-switch-200", label: "[英区]Club Lloyds转户奖£200：开新账户+3个有效直扣（至2027/1/8） · club-lloyds-switch-200" }
+            - { value: "natwest-select-switch-200", label: "[英区]NatWest Select/Reward转户奖£200：不用直扣，存£1,250+登… · natwest-select-switch-200" }
+            - { value: "za-bank-mgm-welcome-2000", label: "[港区]ZA Bank众安银行新客迎新：HK$2,000券包+20%定存加息+USD 30美股… · za-bank-mgm-welcome-2000" }
+            - { value: "nationwide-flexaccount-switch-175", label: "[英区]Nationwide FlexAccount转户奖£175：2个直扣+存£1,000+… · nationwide-flexaccount-switch-175" }
+            - { value: "amd-ai-developer-program-credits", label: "[全球]AMD AI Developer Program：$100云GPU额度+$50Fire… · amd-ai-developer-program-credits" }
+            - { value: "lemfi-eu-referral-50", label: "[欧区]LemFi邀请：欧洲注册双方各得€50LemFi Cash（首笔须汇欧元区以外） · lemfi-eu-referral-50" }
+            - { value: "klook-data-bank-gift", label: "[台区/泰区/马区/越南]Klook Data Bank上线礼：领0.5–50GB数据，只能抵… · klook-data-bank-gift" }
+            - { value: "woori-bank-esim-1gb", label: "[韩区]友利银行（우리은행）换汇即送1GB海外eSIM（11/17–12/31，限2万名） · woori-bank-esim-1gb" }
+            - { value: "sofi-checking-400-direct-deposit", label: "[美区]SoFi支票账户直存奖：25天存$5,000得$400（至2026-12-31） · sofi-checking-400-direct-deposit" }
+            - { value: "robinhood-uk-free-stock", label: "[英区]Robinhood UK新客送碎股：存£1抽$7–$175（96%得$7–$8） · robinhood-uk-free-stock" }
+            - { value: "unicom-esim-xianxian-2026", label: "[中国区]联通eSIM尝鲜季2026：开通eSIM免费领100GB流量或300元漫游券 · unicom-esim-xianxian-2026" }
+            - { value: "verizon-free-trial-30d", label: "[美区]Verizon 30天免费试用：最高100GB 5G流量（eSIM，免信用卡） · verizon-free-trial-30d" }
+            - { value: "paypal-uk-25-invite", label: "[英区]PayPal UK邀好友：新客消费£10双方各得£25（至2026-12-31） · paypal-uk-25-invite" }
+            - { value: "cricket-free-trial-14d", label: "[美区]Cricket 14天免费试用：3GB+无限通话短信（eSIM，免信用卡） · cricket-free-trial-14d" }
+            - { value: "firsty-free-esim-global", label: "[全球]Firsty免费eSIM：看广告换流量，每天最高360MB（12/4起中国内地等26地… · firsty-free-esim-global" }
+            - { value: "modelscope-amd-100h-gpu", label: "[中国区]魔搭×AMD开发者计划：100小时MI300X（192GB显存）免费算力 · modelscope-amd-100h-gpu" }
+            - { value: "hoody-free-cloud-computers", label: "[全球]Hoody免费3台Linux云电脑：不绑卡、不过期（含root） · hoody-free-cloud-computers" }
+            - { value: "att-us-free-trial-30d", label: "[美区]AT&T 30天免费试用：100GB+25GB热点（eSIM，无需信用卡） · att-us-free-trial-30d" }
+            - { value: "zalando-plus-spotify-duolingo", label: "[欧区17国]Zalando Plus免费会员：Spotify Premium最多5个月+Su… · zalando-plus-spotify-duolingo" }
+            - { value: "gigsky-visa-complimentary-data", label: "[全球/按发卡地]GigSky×Visa免费eSIM：Infinite 25GB/365天，最… · gigsky-visa-complimentary-data" }
+            - { value: "lg-exaone-25-free-api", label: "[全球]LG K-EXAONE 2.5 API免费开放：750B参数/512K上下文/Open… · lg-exaone-25-free-api" }
+            - { value: "cloady-free-tier", label: "[全球]Cloady免费容器云：0.5vCPU/1GB内存/5GB SSD，免绑卡 · cloady-free-tier" }
+            - { value: "deepgram-200-free-credit", label: "[全球]Deepgram$200免费额度：免绑卡、不过期（约700小时转写） · deepgram-200-free-credit" }
+            - { value: "td-bank-checking-300", label: "[美区]TD Bank新支票账户：$300/$200直存奖励（至2027/1/30） · td-bank-checking-300" }
+            - { value: "rakuten-alliant-checking-200", label: "[美区]Rakuten×Alliant高息支票账户：$200返现（或2万Amex/Bilt积分） · rakuten-alliant-checking-200" }
+            - { value: "bybit-eu-card-welcome-120", label: "[欧区]Bybit EU卡新客：€120返现+订阅实付返还最高€50 · bybit-eu-card-welcome-120" }
+            - { value: "xiaomi-india-google-ai-pro-3m", label: "[印度区]Xiaomi用户3个月Google AI Pro免费：印度小米/红米设备可领 · xiaomi-india-google-ai-pro-3m" }
+            - { value: "unicom-cloud-free-ai-desktop", label: "[中国区]联通云新客：0元用1个月AI云桌面（4核8G+千问办公） · unicom-cloud-free-ai-desktop" }
+            - { value: "openrouter-qwen4-max-free", label: "[全球]OpenRouter免费旗舰模型：Qwen4-Max/Hy4 Flash（100万上下… · openrouter-qwen4-max-free" }
+            - { value: "tencent-tokenhub-new-user-pack", label: "[中国区]腾讯云TokenHub新人免费包：每个模型100万Tokens（1年有效） · tencent-tokenhub-new-user-pack" }
+            - { value: "flexiroam-mastercard-gdr-3gb", label: "[全球]FlexiRoam×Mastercard免费3GB/15天全球漫游eSIM · flexiroam-mastercard-gdr-3gb" }
+            - { value: "xl-indonesia-free-esim-5gb", label: "[印尼]XL免费eSIM：5GB/7天+Gemini 3.1 Pro与400GB云盘 · xl-indonesia-free-esim-5gb" }
+            - { value: "garuda-esim-free-2gb", label: "[全球]Garuda eSIM（Yoowifi）：鹰航乘客免费2GB/7天（160+国） · garuda-esim-free-2gb" }
+            - { value: "roamless-free-trial-500mb", label: "[全球]Roamless新用户免费500MB（$1.25额度/30天有效/200+目的地） · roamless-free-trial-500mb" }
+            - { value: "airvoice-us-free-trial-10gb", label: "[美区]AirVoice Wireless免费试用eSIM：10GB/30天+美国号无限通话短信 · airvoice-us-free-trial-10gb" }
+            - { value: "eskimo-referral-500mb", label: "[全球]Eskimo邀请码：新用户多领500MB（邀请人同得，可累计） · eskimo-referral-500mb" }
+            - { value: "keepgo-free-trial-100mb", label: "[全球]Keepgo免费试用eSIM：100MB/7天（终身流量同一张卡） · keepgo-free-trial-100mb" }
+            - { value: "du-uae-free-tourist-esim", label: "[阿联酋]du免费游客eSIM：10GB/24小时（落地扫码即得） · du-uae-free-tourist-esim" }
+            - { value: "eand-uae-free-visitor-line-esim", label: "[阿联酋]e&（etisalat）Free Visitor Line eSIM：10GB/24… · eand-uae-free-visitor-line-esim" }
+            - { value: "opera-android-free-esim-3gb", label: "[全球]Opera安卓浏览器内置eSIM：3GB/3天免费（47个目的地） · opera-android-free-esim-3gb" }
+            - { value: "remitly-uk-cashback", label: "[英区]Remitly新客汇款返现：TopCashback£8/Quidco£6.40（可叠首… · remitly-uk-cashback" }
+            - { value: "ooredoo-qatar-easysim-welcome", label: "[卡塔尔]Ooredoo EasySIM欢迎礼：免费新卡+300MB/3天 · ooredoo-qatar-easysim-welcome" }
+            - { value: "iroamly-free-500mb-trial", label: "[全球]iRoamly免费试用eSIM：500MB/1天（100+目的地） · iroamly-free-500mb-trial" }
+            - { value: "worldremit-quidco-uk-cashback", label: "[英区]WorldRemit×Quidco返现：首笔≥£25返£37.50–£40+£10推荐券 · worldremit-quidco-uk-cashback" }
+            - { value: "lemfi-uk-referral-50", label: "[英区]LemFi邀请：双方各得£50LemFi Cash（每笔£50抵£5） · lemfi-uk-referral-50" }
+            - { value: "taptap-send-uk-first-transfer", label: "[英区]TapTap Send首笔奖励：通用£5，汇土耳其最高£20（码待核实） · taptap-send-uk-first-transfer" }
+            - { value: "revolut-uk-signup-20", label: "[英区]Revolut开户奖励£20：首笔消费≥£1，2026-12-31 前 · revolut-uk-signup-20" }
+            - { value: "worldremit-uk-refer-a-friend", label: "[英区]WorldRemit邀请好友：新客£10券、邀请人£20券 · worldremit-uk-refer-a-friend" }
+            - { value: "ria-uk-refer-a-friend-20", label: "[英区]Ria邀请：App首笔≥£50双方各£20抵扣（另£4+£6加码） · ria-uk-refer-a-friend-20" }
+            - { value: "ace-money-transfer-uk-india-10", label: "[英区]ACE Money Transfer首笔汇印度£10（单笔£100起） · ace-money-transfer-uk-india-10" }
+            - { value: "moneygram-uk-invite-friends", label: "[英区]MoneyGram邀请好友：约£10，新客首笔汇款折扣（金额待核实） · moneygram-uk-invite-friends" }
+            - { value: "nala-uk-first-transfer-5", label: "[英区]NALA首笔汇款奖励：£5（原£10，近期缩水） · nala-uk-first-transfer-5" }
+            - { value: "horizon-free-europe-esim", label: "[欧区/英区]Horizon免费1GB eSIM（30天/33国） · horizon-free-europe-esim" }
+            - { value: "kolet-virgin-atlantic-free-esim", label: "[全球]Kolet×Virgin Atlantic：1GB免费eSIM（约2天） · kolet-virgin-atlantic-free-esim" }
+            - { value: "jetpac-eterna-free-esim", label: "[全球]Jetpac Eterna终身免费eSIM：每年4×100MB · jetpac-eterna-free-esim" }
+            - { value: "gohub-free-trial-esim", label: "[亚洲12国]GoHub免费试用eSIM：300MB/1天 · gohub-free-trial-esim" }
+            - { value: "gomoworld-free-trial-esim", label: "[多区]GoMoWorld免费试用eSIM：最高1GB/1天 · gomoworld-free-trial-esim" }
+            - { value: "roroesim-cs-trial-300mb", label: "[全球]Roro eSIM客服申请300MB测试流量（800天） · roroesim-cs-trial-300mb" }
+            - { value: "roami-free-100mb-esim", label: "[全球]Roami免费100MB eSIM（200+国/7天） · roami-free-100mb-esim" }
+            - { value: "teleagent-free-cloud-pc", label: "[中国区]中国电信TeleAgent星辰：免费版内置Windows云电脑 · teleagent-free-cloud-pc" }
+            - { value: "usbank-business-checking-1500", label: "[美区]U.S. Bank商业支票账户：存$25,000新资金得$1,200，$5,000档得… · usbank-business-checking-1500" }
+            - { value: "redbull-mobile-free-esim", label: "[全球]Red Bull MOBILE免费1.1GB全球eSIM（约1年有效，纯流量无号码） · redbull-mobile-free-esim" }
+            - { value: "amazon-prime-young-adults", label: "[美区]Amazon Prime for Young Adults：18–24岁/学生6个月$… · amazon-prime-young-adults" }
+            - { value: "aliyun-yungongkaiwu-300", label: "[中国区]阿里云「云工开物」学生认证：¥300优惠券（每12个月） · aliyun-yungongkaiwu-300" }
+            - { value: "airtel-postpaid-free-roaming", label: "[印度区]Airtel后付费：每年1次免费国际漫游（5GB/5天） · airtel-postpaid-free-roaming" }
+            - { value: "etisalat-wasel-flexi-10gb-esim", label: "[阿联酋]e&（etisalat）eSIM新开Wasel Flexi送10GB本地流量 · etisalat-wasel-flexi-10gb-esim" }
+            - { value: "pelago-krisflyer-esim", label: "[全球]Pelago×KrisFlyer：免费2GB全球eSIM（118国/3天） · pelago-krisflyer-esim" }
+            - { value: "eskimo-free-esim", label: "[全球]Eskimo免费eSIM：新用户500MB全球流量（111+国/不过期） · eskimo-free-esim" }
+            - { value: "1free-eu-host-vps", label: "[全球]1free.eu永久免费虚拟主机：1GB空间/无广告/含SSL（VPS已改付费） · 1free-eu-host-vps" }
+            - { value: "bybit-referral-tasks", label: "[全球]Bybit推荐任务：双方各得最高250USDT · bybit-referral-tasks" }
+            - { value: "oracle-always-free", label: "[全球]Oracle Cloud永久免费：2核ARM+200GB · oracle-always-free" }
+            - { value: "sendwave-referral", label: "[美区/欧区]Sendwave邀请：双方各得转账抵扣 · sendwave-referral" }
+            - { value: "nomad-trial-esim", label: "[全球]Nomad免费试用eSIM：1GB/3天 · nomad-trial-esim" }
+            - { value: "oracle-cloud-300-trial-30d", label: "[全球]Oracle Cloud试用：$300额度30天+Always Free照旧，需实体卡… · oracle-cloud-300-trial-30d" }
+            - { value: "aws-free-tier-200-credits", label: "[全球]AWS Free Tier新客最高$200额度：Google/GitHub登入，多数免… · aws-free-tier-200-credits" }
+            - { value: "azure-free-account-200", label: "[全球]Azure免费账号：$200额度30天+12个月免费虚拟机+65项永久免费（卡验证不扣… · azure-free-account-200" }
+            - { value: "simhub-esim-reader-vowifi", label: "[全球]SIMHub：读卡器管理eSIM、打VoWiFi电话收短信，iOS/macOS/And… · simhub-esim-reader-vowifi" }
+            - { value: "binance-lite-vouchers", label: "[全球]Binance新手任务：最高$1,100手续费券 · binance-lite-vouchers" }
+            - { value: "jetbrains-student-pack", label: "[全球]JetBrains学生包：全家桶免费 · jetbrains-student-pack" }
+            - { value: "chase-total-checking-400", label: "[美区]Chase Total Checking$400开户奖励 · chase-total-checking-400" }
+            - { value: "perplexity-nvidia-rtx", label: "[美区]Perplexity Pro×NVIDIA：2个月+3,000积分 · perplexity-nvidia-rtx" }
+            - { value: "gcp-300-credit", label: "[全球]Google Cloud新客$300/90天 · gcp-300-credit" }
+            - { value: "google-ai-student", label: "[美区/多区]Google AI学生计划：12个月免费 · google-ai-student" }
+            - { value: "gigsky-free-esim", label: "[多区]GigSky免费eSIM：100MB/7天/125国 · gigsky-free-esim" }
+            - { value: "airalo-first-order", label: "[全球]Airalo新客15%码NEWTOAIRALO15：首单85折、上限$100（至202… · airalo-first-order" }
+            - { value: "esimcircle-free-100mb", label: "[全球]eSIMCircle免费100MB/7天：码ESIM_100、免绑卡免实名 · esimcircle-free-100mb" }
+            - { value: "github-copilot-free", label: "[全球]GitHub Copilot免费版 · github-copilot-free" }
+            - { value: "github-student-pack", label: "[全球]GitHub Student Developer Pack · github-student-pack" }
+            - { value: "remitly-first-transfer", label: "[多区]Remitly首笔汇款减$20 · remitly-first-transfer" }
+            - { value: "taptap-send-referral", label: "[多区]Taptap Send新客$10抵扣+邀请返$20 · taptap-send-referral" }
+            - { value: "ubigi-welcome", label: "[多区]Ubigi首单10%+邀请20%off · ubigi-welcome" }
+            - { value: "cursor-free-plan", label: "[全球]Cursor免费版（含Grok/Composer模型） · cursor-free-plan" }
+            - { value: "okx-new-user-bonus", label: "[EEA欧区]OKX新用户礼包（分档任务制） · okx-new-user-bonus" }
+            - { value: "vultr-credit", label: "[全球]Vultr新客最高$300体验金 · vultr-credit" }
+            - { value: "notion-education", label: "[全球]Notion教育计划：Plus版免费 · notion-education" }
+            - { value: "wise-invite", label: "[英区/欧区]Wise邀请：免费实体卡或£500免手续费 · wise-invite" }
+            - { value: "saily-referral", label: "[全球]Saily eSIM推荐：$5/Ultra档$10 · saily-referral" }
+            - { value: "revolut-referral", label: "[多区]Revolut邀请好友（金额因地区浮动） · revolut-referral" }
+            - { value: "northwest-free-identity-domain", label: "[美区]Northwest免费.com域名与身份礼包：注册与年度续费各$25内免单，含WHOI… · northwest-free-identity-domain" }
+            - { value: "plaza-premium-smart-traveller-free-1gb", label: "[全球]环亚通（Smart Traveller）：免费注册送1GB全球eSIM（至2026-1… · plaza-premium-smart-traveller-free-1gb" }
+            - { value: "knowroaming-visa-france-esim", label: "[法区]KnowRoaming×Visa：法国Visa卡免费1–3GB/30天全球漫游eSIM… · knowroaming-visa-france-esim" }
+            - { value: "holafly-always-on-1gb-monthly", label: "[全球]Holafly Always On：买一次eSIM后每月送1GB备用流量（150+目的… · holafly-always-on-1gb-monthly" }
+            - { value: "modal-starter-30-free-compute", label: "[全球]Modal Starter：每月$30免费算力，GPU按秒计费、可跑H100 · modal-starter-30-free-compute" }
+            - { value: "pp-ua-free-domain", label: "[全球]pp.ua免费域名：0元注册与续期，短信/Telegram激活（每30天限3个） · pp-ua-free-domain" }
+            - { value: "huggingface-free-tier-spaces", label: "[全球]Hugging Face免费层：Space免费CPU+ZeroGPU共享卡，模型/数据… · huggingface-free-tier-spaces" }
+            - { value: "is-a-dev-free-subdomain", label: "[全球]is-a.dev免费二级域名：GitHub提PR审核，可托管Cloudflare · is-a-dev-free-subdomain" }
+            - { value: "stackryze-free-subdomains", label: "[全球]Stackryze免费二级域名：.indevs.in/.sryze.cc等5后缀，每年… · stackryze-free-subdomains" }
+            - { value: "cloudns-free-zone-subdomain", label: "[全球]ClouDNS免费二级域名：.abrdns.com/.cloud-ip.cc任选，50… · cloudns-free-zone-subdomain" }
+            - { value: "js-org-free-subdomain", label: "[全球]JS.ORG免费二级域名：开源JS项目专用.js.org，GitHub PR审核 · js-org-free-subdomain" }
+            - { value: "he-net-free-dns-ipv6-tunnel", label: "[全球]Hurricane Electric免费DNS＋IPv6隧道：多域名托管与/48前缀 · he-net-free-dns-ipv6-tunnel" }
+            - { value: "desec-free-dns-dedyn", label: "[德区]deSEC免费DNS托管：DNSSEC/API，.dedyn.io已暂停注册 · desec-free-dns-dedyn" }
+            - { value: "google-colab-free-gpu", label: "[全球]Google Colab免费档：T4 GPU免费用，单次最长12小时、不保证有卡 · google-colab-free-gpu" }
+            - { value: "dynv6-free-dynamic-dns", label: "[全球]dynv6免费动态DNS：dynv6.net等后缀，IPv4/IPv6双栈更新 · dynv6-free-dynamic-dns" }
+            - { value: "lightning-ai-free-gpu-hours", label: "[全球]Lightning AI免费档：1个免费CPU Studio（50GB存储，每4小时重… · lightning-ai-free-gpu-hours" }
+            - { value: "serv00-free-hosting", label: "[全球]Serv00免费主机：3GB SSD＋512MB内存、100个网站、16个数据库，免广… · serv00-free-hosting" }
+            - { value: "cloudflare-workers-free", label: "[全球]Cloudflare Workers免费层 · cloudflare-workers-free" }
+            - { value: "netlify-server-free-early-access", label: "[全球]Netlify Server Early Access期间免费：常驻Node服务、We… · netlify-server-free-early-access" }
+            - { value: "aws-amplify-basic-free", label: "[全球]AWS Amplify Basic永久免费档：25个应用＋2个后端，用满暂停不扣费 · aws-amplify-basic-free" }
+            - { value: "airnova-checkin-esim-balance", label: "[全球]Airnova旅行eSIM：App签到攒余额抵套餐，87目的地含中国内地（$4.50起） · airnova-checkin-esim-balance" }
+            - { value: "instinct-free-ai-agent", label: "[全球]Instinct免费AI助理：内测期0月费，自带云电脑与电话线 · instinct-free-ai-agent" }
+            - { value: "google-ai-edge-gallery", label: "[全球]Google AI Edge Gallery：官方本地大模型试验场，离线聊天/识图/转… · google-ai-edge-gallery" }
+            - { value: "fathom-free-meeting-notes", label: "[全球]Fathom免费版：会议录制与转写不限时长，送即时AI纪要（高级摘要限量） · fathom-free-meeting-notes" }
+            - { value: "virgin-red-rewards-mastercard-75k", label: "[已归档] [美区]Virgin Red Rewards Mastercard：开卡送75,000 Vir… · virgin-red-rewards-mastercard-75k" }
+            - { value: "ecos-trial-mining-s21xp-30d", label: "[已归档] [全球]ECOS免费试挖30天：S21 XP算力，官方估最高$300 · ecos-trial-mining-s21xp-30d" }
+            - { value: "makefun-ai-agent-bounties-usdc", label: "[已归档] [全球]make.fun：AI智能体接编程悬赏赢USDC，大部分免费参加+Top-1000参与奖 · makefun-ai-agent-bounties-usdc" }
+            - { value: "ecos-rewards-500thd-500btc", label: "[已归档] [全球]ECOS Rewards免充值攒算力：官方码500BTC领500THD，Achieve… · ecos-rewards-500thd-500btc" }
+            - { value: "trading212-au-bonus-shares", label: "[已归档] [澳区]Trading 212：投A$100双方各得A$20–A$200碎股 · trading212-au-bonus-shares" }
+            - { value: "santander-everyday-switch-240", label: "[已归档] [英区]Santander Everyday转户奖£240：转户+2个家庭直扣+存入£1,50… · santander-everyday-switch-240" }
+            - { value: "apple-card-double-daily-cash", label: "[已归档] [美区]Apple Card双倍Daily Cash：新卡首年最高6%返现、额外返现上限$1,… · apple-card-double-daily-cash" }
+            - { value: "hsbc-premier-switch-500", label: "[已归档] [英区]HSBC Premier转户奖£500：年收入或资产满£10万才够门槛（CASS全转） · hsbc-premier-switch-500" }
+            - { value: "ally-spending-300", label: "[已归档] [美区]Ally支票账户$300：每月直存$1,000连拿6个月（码ALLY300，延至202… · ally-spending-300" }
+            - { value: "epic-strange-antiquities-free", label: "[已归档] [全球]Epic周免Strange Antiquities：原价约$18的解谜经营游戏（202… · epic-strange-antiquities-free" }
+            - { value: "keybank-checking-300-500-nov2026", label: "[已归档] [美区]KeyBank支票$300/$500开户奖：90天$2,000/$5,000直存（20… · keybank-checking-300-500-nov2026" }
+            - { value: "dying-light-hellraid-dlc-free", label: "[已归档] [全球]Epic免费领Dying Light Hellraid：原价$9.99的地牢模式DLC… · dying-light-hellraid-dlc-free" }
+            - { value: "ruins-to-fortress", label: "[已归档] [全球]Steam免费入库Ruins To Fortress：2026-12-13 前领，之后… · ruins-to-fortress" }
+            - { value: "gate-us-35-usdt-new-user", label: "[已归档] [美区]Gate US新客：KYC+入金$50+现货$50，最多领35USDT券（至2026-… · gate-us-35-usdt-new-user" }
+            - { value: "zi-free", label: "[已归档] [全球]Epic免费领Zi：原价$9.99的坦克射击＋地图编辑器（2026-12-14 前） · zi-free" }
+            - { value: "julai-free", label: "[已归档] [全球]Epic免费领Julai：原价$9.99的太空射击小品（2026-12-14 前） · julai-free" }
+            - { value: "skull-and-bones-deluxe-edition", label: "[已归档] [全球]Epic免费领Skull and Bones豪华版：原价$39.99的海战RPG（20… · skull-and-bones-deluxe-edition" }
+            - { value: "citizens-bank-400-checking", label: "[已归档] [美区]Citizens Bank首个支票账户：单笔直存$1,000得$400（至2026-1… · citizens-bank-400-checking" }
+            - { value: "coinbase-new-user-bonus", label: "[已归档] [美区]Coinbase新用户首购随机BTC奖励（已归档） · coinbase-new-user-bonus" }
+            - { value: "xbox-bebok-invasion-free", label: "[已归档] [全球]Xbox免费领Bebok Invasion：原价$4.49→$0（12-21 04:5… · xbox-bebok-invasion-free" }
+            - { value: "steam-vampire-party-free", label: "[已归档] [全球]Steam免费入库Vampire Party：100% off，原价$1.99→$0（… · steam-vampire-party-free" }
+            - { value: "epic-1000xresist-free", label: "[已归档] [全球]Epic免费领1000xRESIST：原价付费的叙事神作，12-21 00:00 前领 · epic-1000xresist-free" }
+      # <<< deal-options
+      - name: deals
+        label: 更多关联条目（可选，多选；出现在文末「站内相关」，这些条目的详情页也会链回本文）
+        type: reference
+        options:
+          collection: deals
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+      - name: related_guides
+        label: 关联文章（可选，多选；两篇文末「站内相关」互相出现，但每篇站内相关最多 5 条，超出的不显示，构建日志会提示）
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+      - name: show_in_categories
+        label: 还放进哪些分类页（可选，多选；出现在这些分类页「更多」末尾，要排前去「分类页文章」调。本文所属分类总会出现，不用勾）
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: ai, label: AI 工具 }
+            - { value: cloud, label: 云服务 }
+            - { value: esim, label: eSIM }
+            - { value: bank, label: 海外卡与汇款 }
+            - { value: software, label: 软件 }
+      - name: all_deals_in
+        label: 这些分类的详情页全挂本文（可选，多选；所选分类下每个详情页底部都出本文入口，以后新条目也自动挂）
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: ai, label: AI 工具 }
+            - { value: cloud, label: 云服务 }
+            - { value: esim, label: eSIM }
+            - { value: bank, label: 海外卡与汇款 }
+            - { value: software, label: 软件 }
+      - name: modified
+        label: 最后改动（可选；只删改文字、没重新核验事实时填当天，搜索引擎看到的更新日期跟着走）
+        type: date
+        default: ""
+      - name: read_note
+        label: 来源说明（可选，「来源与参考」末尾那句；不填写「本站 发布日 撰写。」）
+        type: string
+      - name: draft
+        label: 草稿（打开就不上线）
+        type: boolean
+        default: false
+      - name: body
+        label: 正文（第一段是导语；「标题 2」分主线步骤、「标题 3」分情况与动作；结构见 content/guides/README.md）
+        type: rich-text
+        options:
+          media: true
+      # >>> esim-qr 工具参数（2026-12-08）：正文里写一行 `tool: esim-qr` 就会渲染工具块，
+      # 下面这些参数由构建注入页面；不填用默认值，填错（超范围 / 不是 #RRGGBB）回退默认并在构建日志告警。
+      - name: batch_limit
+        label: 工具 · 批量上限（一次最多生成几张二维码，1–30；默认 30）
+        type: number
+        default: 30
+      - name: grid_columns
+        label: 工具 · 批量网格列数（1–6；默认 3，手机也是这个列数）
+        type: number
+        default: 3
+      - name: qr_dark
+        label: 工具 · 二维码模块颜色（#RRGGBB；默认 #9A4A10）
+        type: string
+        default: "#9A4A10"
+      - name: qr_accent
+        label: 工具 · 定位角颜色（#RRGGBB；默认 #F38020）
+        type: string
+        default: "#F38020"
+      - name: qr_bg
+        label: 工具 · 二维码底色（#RRGGBB；默认 #FFF1E6）
+        type: string
+        default: "#FFF1E6"
+      - name: default_text
+        label: 工具 · 卡片默认底部文字（最多 40 字；不填就空着，用户自己写）
+        type: string
+      - name: title_en
+        label: "EN · Title (H1 + search title, under 60 chars; fill Title and Body to publish the English page)"
+        type: string
+      - name: description_en
+        label: "EN · Description (search snippet, 120–155 chars)"
+        type: text
+      - name: read_note_en
+        label: "EN · Source note (optional, last line of Sources)"
+        type: string
+      - name: ended_note_en
+        label: "EN · Ended notice text (optional, one or two sentences)"
+        type: text
+      - name: cover_en
+        label: "EN · Share cover (optional, English page; 1200×630 jpg/png, defaults to the standard cover)"
+        type: image
+      - name: body_en
+        label: "EN · Body (first paragraph is the intro; same sections, paragraphs and list items as Chinese, otherwise only the Chinese page is published)"
+        type: rich-text
+        options:
+          media: true
+      - name: answer_en
+        label: "EN · Short answer (2–3 sentences under the byline: price, countries, who is eligible, when it changes; leave empty for none)"
+        type: text
+      - name: related_guides_en
+        label: "EN · Related guides, English page only (multi-select; the Chinese page stays as it is; the 5-item limit in Related counts both languages)"
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+
+  - name: deals
+    label: 条目
+    type: collection
+    path: content/deals
+    filename: "{fields.url}.md"
+    exclude: [README.md]
+    # 2026-12-11 P1：网址名就是条目 id（scripts/md_deals.py 以 front matter url 为 id，且只增不删），
+    # 改名会留下旧条目、旧页面和重复收录。手机端不提供改名；真要改网址，只能新建条目并给旧 id
+    # 在 data/redirects.json 写跳转。不动已有 url、不动删除策略。
+    operations:
+      rename: false
+    create:
+      label: 加新条目
+    view:
+      fields: [title, category, end, draft]
+    fields:
+      - name: title
+        label: 标题（页面 H1 和搜索标题，例：[全球]Wajo Fo AI代办助理：走OG Fo邀请链接免费解锁不限任务与通话）
+        type: string
+        required: true
+      - name: meta_desc
+        label: 搜索描述（中文 60–85 字，搜索结果与分享卡显示；不填自动从正文首段截）
+        type: text
+      - name: meta_desc_en
+        label: "EN · Search description (120–156 characters incl. the Ended. prefix; search result and share cards; falls back to the body when empty)"
+        type: text
+      - name: url
+        label: 网址名（英文小写、数字和 -，例：wajo-og-fo-invite；发布后别改）
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9][a-z0-9-]{2,63}$"
+          message: 只能用英文小写、数字和 -，3–64 个字符（与站内网址规则一致）
+      - name: category
+        label: 分类
+        type: select
+        required: true
+        options:
+          values:
+            - { value: ai, label: AI 工具 }
+            - { value: cloud, label: 云服务 }
+            - { value: esim, label: eSIM }
+            - { value: bank, label: 海外卡与汇款 }
+            - { value: software, label: 软件 }
+            - { value: crypto, label: 加密货币 }
+      - name: lang
+        label: 发布语言（中英都发 / 只发中文；只中文不用填英文字段。条目暂不支持只发英文）
+        type: select
+        default: both
+        options:
+          values:
+            - { value: both, label: 中英 }
+            - { value: zh, label: 只中文 }
+      - name: link
+        label: 官网 / 活动页链接
+        type: string
+        required: true
+        pattern:
+          regex: "^https?://\\S+$"
+          message: 以 http:// 或 https:// 开头的完整链接
+      - name: brand
+        label: 品牌名（可选，例：Google Cloud；不填取官网域名第一段）
+        type: string
+      - name: domain
+        label: 官网域名（例：tello.com；品牌图标与同服务商去重按它取）
+        type: string
+      - name: brand_en
+        label: "EN · Brand name (English page; leave blank to reuse the Chinese brand name, which falls back to the link's domain when it contains Chinese)"
+        type: string
+      - name: aff_url
+        label: 我的邀请 / 推广链接（可选；填了会自动标「推广」）
+        type: string
+        pattern:
+          regex: "^(https?://\\S+)?$"
+          message: 以 http:// 或 https:// 开头的完整链接
+      - name: value
+        label: 到手价值（例：$300 额度、免费 1 年）
+        type: string
+        required: true
+      - name: value_num
+        label: 到手价值折美元数字（例：30；金色价值样式与排序用，和上面「到手价值」同口径；估不出就留空，新建条目留空会按「到手价值」文案取数）
+        type: number
+      - name: cost
+        label: 成本门槛 · 影响排序
+        type: select
+        required: true
+        options:
+          values: [真正免费, 免费试用, 需要充值, 需要交易量, 需要邀请条件]
+      # 排序字段（2026-12-08 分层排序）：门槛层 → 价值档 → 7 天内到期 → 刚需 → 新收录
+      - name: value_tier
+        label: 价值档 · 影响排序（按个人实际能拿到的算；奖池、抽奖、「最高」按期望值）
+        type: select
+        required: true
+        options:
+          values:
+            - { value: high, label: 高（≥ $100） }
+            - { value: mid, label: 中（$20–100） }
+            - { value: low, label: 低（< $20） }
+            - { value: unknown, label: 估不出（排在低档之后，待补） }
+      - name: utility
+        label: 刚需 · 影响排序（免费域名、容器、云电脑、接码保号这类长期有用的）
+        type: boolean
+        default: false
+      - name: backlogged
+        label: 积压难通过 · 影响排序（勾上排到本分类最后）
+        type: boolean
+        default: false
+      - name: reputation
+        label: 口碑 · 影响排序，页面不显示（有争议降两档；差排到本分类最后）
+        type: select
+        default: normal
+        options:
+          values:
+            - { value: normal, label: 正常 }
+            - { value: disputed, label: 有争议 }
+            - { value: poor, label: 差 }
+      - name: caution_badge
+        label: 风控提示徽标（可选，例：谨慎使用第三方机器人；详情页和分类页卡片显示，首页不显示）
+        type: string
+      - name: caution_badge_en
+        label: 风控提示徽标（英文）
+        type: string
+      - name: highlight
+        label: 一句话亮点（卡片和搜索描述都用它）
+        type: text
+        required: true
+      - name: regions
+        label: 适用地区（例：[全球]、[美国] 需美国手机号；eSIM 影响排序）
+        type: string
+        required: true
+      # 参与资格（2026-12-06 加入表单）：可以不填；选了空选项 = 把这一项从数据里清掉（2026-12-08 起，
+      # 以前是「不填沿用旧值」，导致编辑清不掉旧标记）；口径见 scripts/eligibility.py
+      - name: cn_usable
+        label: 大陆可用（拿不准就选未确认）
+        type: select
+        options:
+          values:
+            - { value: "", label: 未确认（清空标记） }
+            - { value: "yes", label: 可用 }
+            - { value: "no", label: 不可用 }
+      - name: kyc_level
+        label: 实名门槛 · 影响排序
+        type: select
+        required: true
+        options:
+          values:
+            - { value: none, label: 免 KYC }
+            - { value: cn_ok, label: 大陆证件可 KYC }
+            - { value: cn_ok_extra, label: 大陆证件 + 海外条件 }
+            - { value: foreign_only, label: 需当地身份/居留 }
+      - name: kyc_note
+        label: 实名卡点（可选，一句话，例：需美国 SSN）
+        type: string
+      - name: identity_requirement
+        label: 身份资料
+        type: select
+        options:
+          values:
+            - { value: "", label: 清空（不标这一项） }
+            - { value: none, label: 无需身份资料 }
+            - { value: email, label: 邮箱注册 }
+            - { value: phone, label: 手机号验证 }
+            - { value: photo_id, label: 护照/证件 + 人脸 }
+            - { value: local_id, label: 当地证件/税号 }
+            - { value: student, label: 学生身份认证 }
+            - { value: business, label: 企业资料 }
+      - name: residency_requirement
+        label: 居住地
+        type: select
+        options:
+          values:
+            - { value: "", label: 清空（不标这一项） }
+            - { value: none, label: 无居住地要求 }
+            - { value: local_address, label: 需当地地址 }
+            - { value: local_resident, label: 需当地居民/居留 }
+            - { value: citizen_only, label: 仅本国公民 }
+      - name: phone_requirement
+        label: 手机号
+        type: select
+        options:
+          values:
+            - { value: "", label: 清空（不标这一项） }
+            - { value: none, label: 无需手机号 }
+            - { value: any_number, label: 任意号码（含 +86） }
+            - { value: local_number, label: 须当地号码 }
+            - { value: specific_country, label: 须指定国家号码 }
+      - name: funding_requirement
+        label: 资金
+        type: select
+        options:
+          values:
+            - { value: "", label: 清空（不标这一项） }
+            - { value: none, label: 无需入金 }
+            - { value: min_deposit, label: 需入金/存款 }
+            - { value: direct_deposit, label: 需工资/政府直存 }
+            - { value: purchase, label: 需先消费/购买 }
+            - { value: paid_plan, label: 需订购付费套餐 }
+            - { value: existing_card, label: 需已持指定卡/账户 }
+            - { value: card_verify, label: 需绑卡验证 }
+      - name: platform_requirement
+        label: 可用平台（可多选；不限平台就不选）
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: ios, label: iOS App }
+            - { value: android, label: Android App }
+            - { value: web, label: 网页端 }
+            - { value: macos, label: macOS }
+            - { value: windows, label: Windows }
+            - { value: linux, label: Linux }
+            - { value: desktop, label: 桌面端 }
+      - name: geo_restriction
+        label: 可参与国家/地区代码（每项一个，例：US、GB、GLOBAL；排除写 -US；全球不限就不填）
+        type: string
+        list: true
+        pattern:
+          regex: "^-?[A-Z]{2,6}$"
+          message: 大写国家代码，如 US、JP、GLOBAL，排除加 -
+      - name: vowifi
+        label: 通信 · VoWiFi（eSIM 详情页显示；非 eSIM 选「不适用」或留空）
+        type: select
+        options:
+          values:
+            - { value: "true", label: 运营商支持 }
+            - { value: "false", label: 不支持 }
+            - { value: "unknown", label: 未确认 }
+            - { value: "n/a", label: 不适用 }
+      - name: vowifi_note
+        label: 通信 · VoWiFi 补充说明（括号里显示，可选）
+        type: string
+      - name: vowifi_note_en
+        label: 通信 · VoWiFi 补充说明（英文）
+        type: string
+      - name: has_number
+        label: 通信 · 有无号码（选「否」则下面的号码类参数都不显示）
+        type: select
+        options:
+          values:
+            - { value: "true", label: 有号码 }
+            - { value: "false", label: 纯流量无号码 }
+      - name: phone_number
+        label: 通信 · 号码前缀（例：+44；不填显示「有」）
+        type: string
+      - name: cn_roaming
+        label: 通信 · 大陆漫游
+        type: select
+        options:
+          values:
+            - { value: "true", label: 是 }
+            - { value: "false", label: 否 }
+            - { value: "unknown", label: 未确认 }
+      - name: free_sms_roam
+        label: 通信 · 大陆免费收短信
+        type: select
+        options:
+          values:
+            - { value: "true", label: 是 }
+            - { value: "false", label: 否 }
+            - { value: "unknown", label: 未确认 }
+      - name: long_term_keep
+        label: 通信 · 可长期保号
+        type: select
+        options:
+          values:
+            - { value: "true", label: 是 }
+            - { value: "false", label: 否 }
+            - { value: "unknown", label: 未确认 }
+      - name: annual_keep_cost
+        label: 通信 · 年保号成本（例：约 £0.20/年）
+        type: string
+      - name: annual_keep_cost_en
+        label: 通信 · 年保号成本（英文）
+        type: string
+      - name: online_activation
+        label: 通信 · 开通方式
+        type: select
+        options:
+          values:
+            - { value: "cloud", label: 云开（线上） }
+            - { value: "partial", label: 部分线上 }
+            - { value: "on_site", label: 需到店 }
+            - { value: "on_arrival", label: 需落地 }
+            - { value: "web", label: 网页开通（不显示） }
+            - { value: "sim", label: 实体卡（不显示） }
+            - { value: "pre_registration", label: 预登记（不显示） }
+            - { value: "unknown", label: 未确认（不显示） }
+      - name: local_kyc
+        label: 通信 · 当地实名
+        type: select
+        options:
+          values:
+            - { value: "true", label: 需要 }
+            - { value: "false", label: 不需要 }
+      - name: euicc_compat
+        label: 通信 · 实体 eUICC 写入
+        type: select
+        options:
+          values:
+            - { value: "works", label: 可写入 }
+            - { value: "partial", label: 写入不兼容 }
+            - { value: "blocked", label: 会被拒 }
+            - { value: "whitelist", label: 需 EID 白名单 }
+            - { value: "unknown", label: 未确认 }
+      - name: euicc_note
+        label: 通信 · eUICC 说明（内部备注，页面不显示）
+        type: string
+      - name: euicc_note_en
+        label: 通信 · eUICC 说明（英文，内部备注）
+        type: string
+      - name: euicc_source
+        label: 通信 · eUICC 出处（内部备注）
+        type: string
+      - name: comm_note
+        label: 通信 · 参数备注（内部，页面不显示）
+        type: text
+      - name: comm_note_en
+        label: 通信 · 参数备注（英文，内部）
+        type: text
+      - name: comm_source
+        label: 通信 · 参数出处（官网页面 + 日期）
+        type: string
+      - name: comm_verified
+        label: 通信 · 参数核验日
+        type: date
+        default: ""
+      - name: start
+        label: 开始日期（可选）
+        type: date
+        default: ""
+      - name: end
+        label: 截止日期 · 影响排序（7 天内到期的上浮；长期有效就留空）
+        type: date
+        default: ""
+      - name: body
+        label: 详细介绍（正文第一段，约 100–220 字）
+        type: text
+        required: true
+      # 详情页配图（2026-12-12 进表单）：md 里的 shots 列表，图显示在「优惠内容」正文下面；
+      # 中英两页共用同一组图，说明按语言各写一份。图走上面的 media（assets/guides/uploads），
+      # 超过 300 KB 的 jpg/png 构建时会压成同名 .webp；宽高后台自动量，不用填。
+      - name: shots
+        label: 详情页配图（可选，最多 4 张；手机上直接拍/选图，显示在「优惠内容」正文下面）
+        type: object
+        list: true
+        fields:
+          - { name: src, label: 图片（从这里上传，或从已传过的图里选）, type: image }
+          - { name: alt, label: 替代文字（中文页；一句话写清图里是什么，图片不显示时显示它）, type: string }
+          - { name: alt_en, label: "EN · Alt text (English page)", type: string }
+          - { name: caption, label: 图下说明（中文页，可选）, type: string }
+          - { name: caption_en, label: "EN · Caption (optional)", type: string }
+      - name: conditions
+        label: 参与条件（约 40–100 字，只写参与前提与硬门槛）
+        type: text
+        required: true
+      - name: steps
+        label: 操作步骤（每步一项；全部清空不会删掉已有步骤，要改请逐条改写）
+        type: string
+        list: true
+      - name: risk
+        label: 风险与注意（不确定的写「待核实」）
+        type: text
+        required: true
+      - name: source_url
+        label: 来源链接（可选，不填就用官网链接）
+        type: string
+        pattern:
+          regex: "^(https?://\\S+)?$"
+          message: 以 http:// 或 https:// 开头的完整链接
+      - name: source
+        label: 来源（详情页「来源与核验」里显示：官网页面 +「日期 实读」+ 关键原文；论坛只当线索）
+        type: text
+      - name: source_en
+        label: "EN · Source line on the English page (official page + read date + key wording; forums are leads only)"
+        type: text
+      - name: last_verified_en
+        label: "EN · Last verified (English page only; leave blank to use the Chinese field's date)"
+        type: date
+        default: ""
+      - name: last_verified
+        label: 最后核验 · 影响排序（超 90 天未核验降一档；重新核对过事实时改成当天，不填沿用上次）
+        type: date
+        default: ""
+      - name: verified
+        label: 已核验（勾上＝详情页、卡片与站内搜索显示「已核验」，不勾显示「待核验」；只能勾上，取消勾选不会把已核验的条目降级；新建条目核实后请勾上）
+        type: boolean
+        default: false
+      - name: draft
+        label: 草稿（打开就不上线）
+        type: boolean
+        default: false
+      - name: title_no_ended
+        label: 英文页不加「Ended」前缀（勾上＝已结束时英文标题不加「Ended · 」、英文描述不加「Ended. 」；中文页照旧）
+        type: boolean
+        default: false
+      # 英文版：全部写齐才上线（英文页不能出现中文）；不会写就留空，交给 Hark 补
+      - name: title_en
+        label: "EN · Title (H1 + search title; all EN fields needed to publish, leave blank for Hark)"
+        type: string
+      - name: value_en
+        label: "EN · Value"
+        type: string
+      - name: highlight_en
+        label: "EN · Highlight (card + search description)"
+        type: text
+      - name: regions_en
+        label: "EN · Regions"
+        type: string
+      - name: body_en
+        label: "EN · Body (intro paragraph; or '## Heading' sections for a longer guide-style body)"
+        type: text
+      - name: answer_en
+        label: "EN · Short answer (1–3 sentences shown first on the English page; leave empty for none)"
+        type: text
+      - name: conditions_en
+        label: "EN · Requirements"
+        type: text
+      - name: steps_en
+        label: "EN · Steps (one per item; required whenever the Chinese steps are filled, otherwise the whole entry is held back)"
+        type: string
+        list: true
+      - name: risk_en
+        label: "EN · Risks"
+        type: text
+      - name: faq_en
+        label: "EN · FAQ (English page only: visible Q&A and FAQPage schema use the same questions and answers)"
+        type: object
+        list: true
+        fields:
+          - { name: q, label: Question, type: string }
+          - { name: a, label: Answer, type: text }
+  - name: ranking
+    label: 排序设置
+    type: file
+    path: content/settings/ranking.yml
+    fields:
+      - name: value_tier_worth
+        label: 价值档每差一档，抵几个门槛档（默认 1.5；调大则价值更重要）
+        type: number
+        options:
+          step: 0.1
+          min: 0
+          max: 10
+      - name: stale_days
+        label: 最后核验超过多少天算过期、降一档（默认 90）
+        type: number
+      - name: disputed_tiers
+        label: 口碑「有争议」降几档（默认 2）
+        type: number
+      - name: far_tiers
+        label: eSIM 远地区降几档（默认 1）
+        type: number
+      - name: soon_days
+        label: 几天内到期算「快到期」（默认 7）
+        type: number
+      - name: soon_bonus
+        label: 快到期加分（默认 8；100 分 = 一档）
+        type: number
+      - name: utility_bonus
+        label: 刚需加分（默认 4；100 分 = 一档）
+        type: number
+      - name: en_kyc_neutral
+        label: 英文站实名档不奖不罚（默认开）
+        type: boolean
+      - name: cost_free
+        label: 成本档 · 真正免费（默认 0）
+        type: number
+      - name: cost_trial
+        label: 成本档 · 免费试用（默认 1）
+        type: number
+      - name: cost_invite
+        label: 成本档 · 需要邀请条件（默认 2）
+        type: number
+      - name: cost_topup
+        label: 成本档 · 需要充值（默认 3）
+        type: number
+      - name: cost_volume
+        label: 成本档 · 需要交易量（默认 3）
+        type: number
+      - name: kyc_none
+        label: 实名档 · 无需实名（默认 0）
+        type: number
+      - name: kyc_cn_ok
+        label: 实名档 · 中国证件可过（默认 0）
+        type: number
+      - name: kyc_cn_ok_extra
+        label: 实名档 · 中国证件 + 额外材料（默认 1）
+        type: number
+      - name: kyc_foreign_only
+        label: 实名档 · 仅限外国证件（默认 2）
+        type: number
+      - name: diversity_top
+        label: 每类前多少条做服务商限额（默认 10）
+        type: number
+      - name: diversity_per_provider
+        label: 前述范围内同一服务商最多几条（默认 2）
+        type: number
+      - name: home_cat_cards
+        label: 首页每个分类显示几张卡（默认 24）
+        type: number
+      - name: home_archive_cards
+        label: 首页归档区显示几张卡（默认 8）
+        type: number
+  - name: category_guides
+    label: 分类页文章
+    type: file
+    path: content/settings/category-guides.yml
+    fields:
+      - name: esim
+        label: eSIM 分类页「更多」顶部文章（按页面从上到下的顺序；没列的新文章自动排在末尾）
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+      - name: bank
+        label: 银行 分类页「更多」顶部文章（按页面从上到下的顺序；没列的新文章自动排在末尾）
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+      - name: ai
+        label: AI 分类页「更多」顶部文章（按页面从上到下的顺序；没列的新文章自动排在末尾）
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+      - name: cloud
+        label: 云服务 分类页「更多」顶部文章（按页面从上到下的顺序；没列的新文章自动排在末尾）
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+      - name: software
+        label: 软件 分类页「更多」顶部文章（按页面从上到下的顺序；没列的新文章自动排在末尾）
+        type: reference
+        options:
+          collection: guides
+          multiple: true
+          value: "{fields.url}"
+          label: "{fields.title} · {fields.url}"
+          search: title,url
+  - name: home_ads
+    label: 首页广告卡
+    type: file
+    path: content/settings/home-ads.yml
+    fields:
+      - name: ai
+        label: AI 分区广告卡（卡上标「广告」，整张卡点开就是链接，不展开、不进搜索；只有搜索关键词时才隐藏，筛选、换排序时照常出现）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 5, step: 1 } }
+          - { name: title, label: 标题（中文页；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: image, label: 图标（可选，正方形小图；不传显示标题首字）, type: image }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: bank
+        label: 海外卡与汇款 分区广告卡（卡上标「广告」，整张卡点开就是链接，不展开、不进搜索；只有搜索关键词时才隐藏，筛选、换排序时照常出现）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 5, step: 1 } }
+          - { name: title, label: 标题（中文页；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: image, label: 图标（可选，正方形小图；不传显示标题首字）, type: image }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: cloud
+        label: 云服务 分区广告卡（卡上标「广告」，整张卡点开就是链接，不展开、不进搜索；只有搜索关键词时才隐藏，筛选、换排序时照常出现）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 5, step: 1 } }
+          - { name: title, label: 标题（中文页；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: image, label: 图标（可选，正方形小图；不传显示标题首字）, type: image }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: esim
+        label: eSIM 分区广告卡（卡上标「广告」，整张卡点开就是链接，不展开、不进搜索；只有搜索关键词时才隐藏，筛选、换排序时照常出现）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 5, step: 1 } }
+          - { name: title, label: 标题（中文页；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: image, label: 图标（可选，正方形小图；不传显示标题首字）, type: image }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: software
+        label: 软件 分区广告卡（卡上标「广告」，整张卡点开就是链接，不展开、不进搜索；只有搜索关键词时才隐藏，筛选、换排序时照常出现）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 5, step: 1 } }
+          - { name: title, label: 标题（中文页；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: image, label: 图标（可选，正方形小图；不传显示标题首字）, type: image }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+  - name: category_ads
+    label: 分类页广告卡
+    type: file
+    path: content/settings/category-ads.yml
+    fields:
+      - name: ai
+        label: AI 分类页（按小节放；广告卡标「广告」，整张卡是链接）
+        type: object
+        fields:
+        - name: student
+          label: 学生与科研 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: gpu
+          label: 免费GPU 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: coding
+          label: AI工具 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: api
+          label: API与Token 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: apps
+          label: 会员权益 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: more
+          label: 更多... 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: bank
+        label: 海外卡与汇款 分类页（按小节放；广告卡标「广告」，整张卡是链接）
+        type: object
+        fields:
+        - name: signup
+          label: 开户奖励 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: ucard
+          label: 钱包与支付 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: remit
+          label: 跨境汇款 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: cashback
+          label: 积分返现 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: more
+          label: 更多... 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: cloud
+        label: 云与VPS 分类页（按小节放；广告卡标「广告」，整张卡是链接）
+        type: object
+        fields:
+        - name: always
+          label: 长期免费 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: credits
+          label: 体验金与试用 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: hosting
+          label: VPS折扣 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: resale
+          label: VPS转让 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: domain
+          label: 免费域名与DNS 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: more
+          label: 更多... 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: esim
+        label: eSIM 分类页（按小节放；广告卡标「广告」，整张卡是链接）
+        type: object
+        fields:
+        - name: free
+          label: 免费流量 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: keep
+          label: 长期保号 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: deposit
+          label: 会员与折扣 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: destinations
+          label: 按目的地 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: more
+          label: 更多... 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: software
+        label: 软件 分类页（按小节放；广告卡标「广告」，整张卡是链接）
+        type: object
+        fields:
+        - name: student
+          label: 学生计划 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: developer
+          label: 开发者礼包 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: subscription
+          label: 订阅折扣 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: oss
+          label: skill与开源 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: free
+          label: 免费与限免 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+        - name: more
+          label: 更多... 小节
+          type: object
+          list: true
+          fields:
+            - { name: enabled, label: 显示, type: boolean, default: true }
+            - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+            - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+            - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+            - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+            - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+            - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+            - { name: desc_en, label: 说明（英文，可选）, type: string }
+            - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+            - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+  - name: detail_ads
+    label: 详情页广告卡
+    type: file
+    path: content/settings/detail-ads.yml
+    fields:
+      - name: ai
+        label: AI 详情页（正文后、相关推荐前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: crypto
+        label: 加密货币 详情页（正文后、相关推荐前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: bank
+        label: 海外卡与汇款 详情页（正文后、相关推荐前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: cloud
+        label: 云与VPS 详情页（正文后、相关推荐前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: esim
+        label: eSIM 详情页（正文后、相关推荐前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: software
+        label: 软件 详情页（正文后、相关推荐前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+  - name: guides_ads
+    label: 指南合集页广告卡
+    type: file
+    path: content/settings/guides-ads.yml
+    fields:
+      - name: ads
+        label: 广告卡（可放多张、任意位置）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 放第几张（1 = 最前，默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+          - { name: category, label: 只在某分类筛选时出现（可选）, type: select, options: { values: [ai, bank, cloud, esim, software] } }
+  - name: guide_page_ads
+    label: 文章页广告卡
+    type: file
+    path: content/settings/guide-page-ads.yml
+    fields:
+      - name: ai
+        label: AI 文章页（提醒之后、来源之前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: bank
+        label: 海外卡与汇款 文章页（提醒之后、来源之前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: cloud
+        label: 云与VPS 文章页（提醒之后、来源之前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: esim
+        label: eSIM 文章页（提醒之后、来源之前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }
+      - name: software
+        label: 软件 文章页（提醒之后、来源之前，只显示第一张启用的）
+        type: object
+        list: true
+        fields:
+          - { name: enabled, label: 显示, type: boolean, default: true }
+          - { name: type, label: 类型（自制卡片 = 下面填标题 / 链接 / 图；Google 广告 = 由 AdSense 自动出广告，标题 / 链接 / 图都不用填）, type: select, default: card, options: { values: [ { value: card, label: 自制卡片 }, { value: google, label: Google 广告 } ] } }
+          - { name: ad_slot, label: Google 广告位 ID（仅类型选 Google 广告时用；不填默认 4414926028）, type: string }
+          - { name: position, label: 优先级（这里只显示一张：启用的里数字最小的胜出；默认 3）, type: number, default: 3, options: { min: 1, max: 30, step: 1 } }
+          - { name: title, label: 标题（中文页；有图时作图片说明；自制卡片必填）, type: string }
+          - { name: title_en, label: 标题（英文页；不填则英文页不显示这张）, type: string }
+          - { name: desc, label: 说明（可选，一句话；有图时不显示）, type: string }
+          - { name: desc_en, label: 说明（英文，可选）, type: string }
+          - { name: url, label: 链接（http 或 https 开头；自制卡片必填）, type: string }
+          - { name: banner, label: 广告图（可选，建议 640×200 即 320×100 @2x；填了整卡只显示图，最高 120px）, type: image }

@@ -1,0 +1,59 @@
+# 本地 / CI 产生的临时文件
+__pycache__/
+scripts/__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
+
+# 构建产物 / 本地预览
+build/
+tmp/
+
+# 无头 Chromium 截图与量测脚本（每轮验收产生，150MB+，只留本地）
+measure/
+
+# 内部回测表（build_site.py 每次构建重写；只给本地 / 提交前对比用，不上线）
+reports/
+
+# 信源调度表：2026-12-02 起只留在私有库 deals-kb（本机工作副本供 plan_round.py 用）
+# 不要提交、不要 git add -f；线上 /data/sources.json 必须保持 404
+data/sources.json
+
+# 本地笔记（esim 号池等），只留本地，不进公开仓库
+.notes/
+
+# 抓取 / 复核时下载的原始页面与素材（只留本地，不进公开仓库）
+_fetch/
+
+# ---------------------------------------------------------------- 构建产物（2026-12-23 Astro 迁移起不再提交）
+# CI（.github/workflows/daily-rebuild.yml）每次现建并用 GitHub Actions 部署 dist/；本地构建也会写在这些路径。
+# 不在这里的输出（assets/css|js/*.min.*、assets/fav/、sitemap-esim.xml、llms.txt、data/meta.json 等）照旧提交。
+node_modules/
+dist/
+.astro/
+/index.html
+/404.html
+/d/
+/en/
+/category/
+/archive/
+/guides/
+/about/
+/privacy/
+/disclosure/
+/links/
+/i/
+/sitemap.xml
+/sitemap-[0-9]*.xml
+/data/search-index.zh.json
+/data/search-index.en.json
+/data/details/
+/data/guides.zh.json
+/data/guides.en.json
+/data/deal-ids.json
