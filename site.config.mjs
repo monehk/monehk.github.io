@@ -169,9 +169,9 @@ export const THEME = 'trust-blue-orange';
 //  ⚠️ 唔好作一個用戶名／ID；未開帳戶就保持留空。
 // =============================================================
 export const NEWSLETTER = {
-  provider: '', // '' | 'buttondown' | 'mailerlite' | 'formspree'
+  provider: 'mailerlite', // '' | 'buttondown' | 'mailerlite' | 'formspree'
   buttondown: { username: '' },
-  mailerlite: { action: '' },
+  mailerlite: { action: 'https://assets.mailerlite.com/jsonp/2884528/forms/207659602569856178/subscribe' },
   formspree: { formId: '' },
   heading: '每星期一封，香港最新慳錢著數',
   blurb: '泊車優惠、津貼限額、稅務同借貸新規，有變動第一時間話你知。免費訂閱，隨時一撳取消。',
