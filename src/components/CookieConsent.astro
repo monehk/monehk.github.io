@@ -24,6 +24,10 @@ import { SITE } from '../../site.config.mjs';
       var v = e.target && e.target.getAttribute('data-consent');
       if (!v) return;
       try { localStorage.setItem(KEY, v); } catch (err) {}
+      if (typeof window.gtag === 'function') {
+        var g = v === 'all' ? 'granted' : 'denied';
+        window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g });
+      }
       hide();
     });
     document.querySelectorAll('[data-cookie-settings]').forEach(function (a) {

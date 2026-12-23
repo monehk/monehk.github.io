@@ -110,6 +110,14 @@ export const CATEGORIES = {
 //  slots：喺 AdSense 建立「廣告單元」後，把各自嘅 data-ad-slot 數字填入；
 //         留空嘅位置會用「自動尺寸」單元但無 slot ID（建議逐個填好）。
 // =============================================================
+// Google Analytics 4 + Consent Mode v2：只喺 productionHost 上報（本地預覽 / localhost 唔會載入）
+export const ANALYTICS = {
+  ga4Id: 'G-MFFDM2HB5Z',
+  productionHost: 'monehk.github.io',
+  // 呢啲地區預設 denied（EEA + 英國 + 瑞士），其他地區預設 granted
+  deniedRegions: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],
+};
+
 export const ADSENSE = {
   publisherId: '', // 例如 'ca-pub-1234567890123456'（現時刻意留空）
   slots: {

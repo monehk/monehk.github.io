@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, ADSENSE, adsEnabled, newsletterForm, BRAND } from '../../site.config.mjs';
+import { SITE, ADSENSE, adsEnabled, newsletterForm, BRAND, ANALYTICS } from '../../site.config.mjs';
 import { themeCss, themeName } from '../lib/theme.mjs';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -37,6 +37,29 @@ function themeVarsPrimary(n) { return themeCss(n).match(/--c-primary:(#[0-9A-F]{
 <html lang="zh-HK">
 <head>
   <meta charset="utf-8" />
+  {ANALYTICS.ga4Id && (
+    <script is:inline define:vars={{ ga4: ANALYTICS.ga4Id, host: ANALYTICS.productionHost, regions: ANALYTICS.deniedRegions }}>
+      (function () {
+        if (location.hostname !== host) return; // 只喺正式網域上報
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        window.gtag = gtag;
+        var D = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
+        var G = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' };
+        gtag('consent', 'default', Object.assign({ region: regions, wait_for_update: 500 }, D));
+        gtag('consent', 'default', G);
+        var c = null; try { c = localStorage.getItem('cookie-consent'); } catch (e) {}
+        if (c === 'all') gtag('consent', 'update', G);
+        else if (c === 'necessary') gtag('consent', 'update', D);
+        gtag('set', 'ads_data_redaction', true);
+        gtag('js', new Date());
+        gtag('config', ga4);
+        var s = document.createElement('script'); s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4);
+        document.head.appendChild(s);
+      })();
+    </script>
+  )}
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
