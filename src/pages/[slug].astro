@@ -51,17 +51,16 @@ if (d.faq?.length) {
   <div class="article-top">
     <div class="wrap"><header class="article-header">
       <Breadcrumbs items={crumbs} />
-      <a class="eyebrow" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
       <h1>{d.title}</h1>
       <p class="article-deck">{d.description}</p>
       <div class="byline">
         <span class="checked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>最後核對：<time datetime={isoDate(updated)}>{formatDate(updated)}</time></span>
         <span class="who"><span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span><a href={`/author/${author.slug}/`}>{author.name}</a></span>
-        <span>發佈 <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></span>
-        <span>閱讀時間 {minutes} 分鐘</span>
+        <span class="pub">發佈 <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></span>
+        <span class="mins">{minutes} 分鐘閱讀</span>
         <button type="button" class="share-btn" data-share data-title={d.title} data-url={url} data-pagefind-ignore>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-          <span>分享</span>
+          <span class="share-label">分享</span>
         </button>
       </div>
     </header></div>

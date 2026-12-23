@@ -410,3 +410,47 @@ html.has-cookie-banner .site-footer > .wrap { padding-bottom: calc(var(--banner-
 .prose .nl p { margin: 0; }
 .nl--band { background: var(--c-alt); border: 1px solid var(--c-line); border-top: 3px solid var(--c-primary); border-radius: var(--radius-lg); padding: 28px 24px; }
 @media (min-width: 1080px) { .nl--band { padding: 36px 40px; } }
+
+/* Compact mobile cards: thumbnail + title row so one card never fills the screen */
+@media (max-width: 639px) {
+  .grid { gap: 0; border-top: 1px solid var(--c-line); }
+  .grid .card, .card--feature { flex-direction: row; align-items: flex-start; border: 0; border-bottom: 1px solid var(--c-line); border-radius: 0; background: transparent; }
+  .grid .card:hover, .card--feature:hover { box-shadow: none; }
+  .grid .card .card-img, .card--feature .card-img { flex: 0 0 104px; aspect-ratio: 4 / 3; border-radius: var(--radius); margin: 14px 0; }
+  .grid .card .card-body, .card--feature .card-body { padding: 12px 0 12px 14px; gap: 4px; }
+  .grid .card .card-title, .card--feature .card-title { font-family: inherit; font-size: 15.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .grid .card .card-excerpt, .card--feature .card-excerpt { display: none; }
+  .card .eyebrow { font-size: 12px; }
+  .card .meta { font-size: 12.5px; }
+}
+
+/* Category badge overlaid on the cover */
+.card-media { position: relative; }
+.card-media .card-img { display: block; }
+.card-badge { position: absolute; left: 10px; top: 10px; background: var(--c-primary); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; padding: 6px 9px; border-radius: 4px; text-decoration: none; letter-spacing: .02em; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.card-badge:hover { background: var(--c-cta); color: #fff; }
+.card--row .card-media { flex: 0 0 112px; margin: 16px 0; }
+.card--row .card-media .card-img { margin: 0; }
+.card--row .card-badge { left: 6px; top: 6px; font-size: 10.5px; padding: 4px 6px; }
+@media (min-width: 1080px) { .card--row .card-media { flex-basis: 168px; } }
+@media (max-width: 639px) {
+  .grid .card .card-media, .card--feature .card-media { flex: 0 0 112px; margin: 14px 0; }
+  .grid .card .card-media .card-img, .card--feature .card-media .card-img { margin: 0; }
+  .grid .card .card-badge, .card--feature .card-badge { left: 6px; top: 6px; font-size: 10.5px; padding: 4px 6px; }
+}
+
+/* Compact article header on phones */
+@media (max-width: 639px) {
+  .article-header { padding-top: 12px; padding-bottom: 14px; }
+  .article-header .breadcrumbs li:last-child { display: none; }
+  .article-header .breadcrumbs li:nth-last-child(2)::after { content: none; }
+  .article-header h1 { font-size: 22px; line-height: 1.4; margin: 8px 0 8px; }
+  .article-deck { font-size: 14.5px; line-height: 1.6; margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .byline { gap: 6px 10px; font-size: 12.5px; flex-wrap: nowrap; }
+  .byline .who, .byline .pub { display: none; }
+  .byline .checked { padding: 3px 8px; font-size: 12.5px; white-space: nowrap; }
+  .byline .mins { white-space: nowrap; }
+  .share-btn { padding: 6px 8px; }
+  .share-btn .share-label { display: none; }
+  .article-layout { padding-top: 14px; gap: 20px; }
+}

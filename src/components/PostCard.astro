@@ -4,11 +4,13 @@ const { post, feature = false, eager = false, hideExcerpt = false, row = false }
 const d = post.data;
 ---
 <article class={`card${feature ? ' card--feature' : ''}${row ? ' card--row' : ''}`}>
-  <a class="card-img" href={postUrl(post)} tabindex="-1" aria-hidden="true">
-    <img src={d.cover} alt={d.coverAlt} width="1200" height="675" loading={eager ? 'eager' : 'lazy'} fetchpriority={feature && eager ? 'high' : undefined} decoding="async" />
-  </a>
+  <div class="card-media">
+    <a class="card-img" href={postUrl(post)} tabindex="-1" aria-hidden="true">
+      <img src={d.cover} alt={d.coverAlt} width="1200" height="675" loading={eager ? 'eager' : 'lazy'} fetchpriority={feature && eager ? 'high' : undefined} decoding="async" />
+    </a>
+    <a class="card-badge" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
+  </div>
   <div class="card-body">
-    <a class="eyebrow" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
     <h3 class="card-title"><a href={postUrl(post)}>{d.title}</a></h3>
     {!hideExcerpt && <p class="card-excerpt">{d.description}</p>}
     <div class="meta">
