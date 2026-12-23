@@ -454,3 +454,9 @@ html.has-cookie-banner .site-footer > .wrap { padding-bottom: calc(var(--banner-
   .share-btn .share-label { display: none; }
   .article-layout { padding-top: 14px; gap: 20px; }
 }
+
+@media (max-width: 639px) {
+  .hero { padding-top: 28px; padding-bottom: 28px; }
+  .hero h1 { font-size: 27px; line-height: 1.35; }
+  .hero-sub { font-size: 15px; }
+}
