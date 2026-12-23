@@ -17,7 +17,7 @@ export const SITE = {
   ogLocale: 'zh_HK',
   // 聯絡電郵（聯絡我們、私隱政策會顯示）。⚠️ 申請 AdSense 前請填入你可收信嘅地址；
   // 留空時，聯絡頁只會顯示下面嘅 contactUrl（GitHub Issues）。
-  contactEmail: 'ociaez@gmail.com',
+  contactEmail: 'vvotzs@gmail.com',
   contactUrl: 'https://github.com/monehk/monehk.github.io/issues',
   // 每頁文章數（首頁「最新」、分類、標籤、彙整分頁）
   postsPerPage: 9,

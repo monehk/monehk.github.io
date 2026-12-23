@@ -110,8 +110,8 @@ scripts/check-content.mjs  文章質素檢查
 - 開通後：喺 `/subscribe/` 試一次真實訂閱、確認收到確認信；私隱政策第 2 節已寫好電郵訂閱資料處理（如供應商唔係上述三個，要改返名）。
 
 ## 聯絡電郵
-- `SITE.contactEmail = 'ociaez@gmail.com'`：聯絡我們（主要聯絡方法卡）、頁尾、私隱政策第 9 節都會顯示。
-- 輕度防爬：HTML 只有倒轉咗嘅字串，由 JS 砌返 `mailto:`；無 JS 顯示「ociaez [at] gmail [dot] com」。GitHub Issues 只係次要選項。
+- `SITE.contactEmail = 'vvotzs@gmail.com'`：聯絡我們（主要聯絡方法卡）、頁尾、私隱政策第 9 節都會顯示。
+- 輕度防爬：HTML 只有倒轉咗嘅字串，由 JS 砌返 `mailto:`；無 JS 顯示「vvotzs [at] gmail [dot] com」。GitHub Issues 只係次要選項。
 
 ## 合規字眼（唔好刪）
 - 頁尾「重要提示」、關於我們、免責聲明都寫明：本站係獨立資訊網站，**唔係銀行／持牌財務機構／放債人，未獲 HKMA 或 SFC 發牌**，內容不構成財務建議。唔好加任何牌照號碼、虛構地址或「客戶經理」相片。
