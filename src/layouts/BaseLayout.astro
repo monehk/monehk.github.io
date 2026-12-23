@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, ADSENSE, adsEnabled, newsletterForm } from '../../site.config.mjs';
+import { SITE, ADSENSE, adsEnabled, newsletterForm, BRAND } from '../../site.config.mjs';
 import { themeCss, themeName } from '../lib/theme.mjs';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -45,8 +45,8 @@ function themeVarsPrimary(n) { return themeCss(n).match(/--c-primary:(#[0-9A-F]{
   <meta name="theme-color" content={themeVarsPrimary(theme)} />
   <style is:inline set:html={themeCss(theme)}></style>
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
-  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href={BRAND.favicon32} type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href={BRAND.appleTouchIcon} />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
   <link rel="sitemap" href="/sitemap.xml" />

@@ -714,3 +714,7 @@ h1, h2, h3 { letter-spacing: 0; }
   .grid .card--feature .card-img { aspect-ratio: 16 / 9; }
   .grid .card--feature .card-excerpt { display: -webkit-box; -webkit-line-clamp: 1; }
 }
+/* Short pages: footer sits at the viewport bottom (no blank strip under it) */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
+body > .site-header, body > .site-footer { flex: none; }

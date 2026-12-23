@@ -1,61 +1,72 @@
 ---
+// 通用財經首頁：所有文案、區塊、精選工具都由 site.config.mjs → HOME 控制（見 AGENTS.md「換品牌／換主題」）。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import CategoryIcon from '../components/CategoryIcon.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { SITE, CATEGORIES, newsletterForm } from '../../site.config.mjs';
-import { getPosts, postUrl, formatDate, absUrl } from '../lib/posts';
+import { SITE, BRAND, HOME, CATEGORIES, newsletterForm } from '../../site.config.mjs';
+import { getPosts, postUrl, categoryUrl, absUrl } from '../lib/posts';
 const posts = await getPosts();
-const [featured, ...rest] = posts;
-const side = rest.slice(0, 2);   // 頭條旁邊兩張（同一款卡）
-const more = rest.slice(2, 2 + 6); // 更多：3 欄 × 2 行（平板 2 × 3）
 const nl = !!newsletterForm();
-// 真實統計：文章數、範疇數、最近一次核對日期（全部由文章 frontmatter 計出）
-const catCount = Object.keys(CATEGORIES).filter((k) => posts.some((p) => p.data.category === k)).length;
-const lastChecked = posts.map((p) => p.data.updated ?? p.data.date).sort((a, b) => b.valueOf() - a.valueOf())[0];
-const officialLinks = new Set(posts.flatMap((p) => [...(p.body || '').matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map((m) => m[1]).filter((u) => /gov\.hk|legco\.gov\.hk|elegislation|housingauthority|hkhs\.com/.test(u))));
+const shown = new Set();
+const take = (list, n) => { const out = list.filter((p) => !shown.has(p.id)).slice(0, n); out.forEach((p) => shown.add(p.id)); return out; };
+
+// 最新：頭條 + 2
+const [featured, ...side] = take(posts, 3);
+// 精選工具／指南
 const bySlug = Object.fromEntries(posts.map((p) => [p.id, p]));
-const tools = [
-  { slug: 'stamp-duty-calculation-2026', title: '印花稅計算', desc: '樓價 × 稅率表、邊際寬減逐級計', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>' },
-  { slug: 'personal-loan-apr-explained', title: '貸款 APR 換算', desc: '月平息點樣換算成實際年利率', icon: '<path d="M4 19 19 4"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' },
-  { slug: 'salaries-tax-allowances-deductions-2026-27', title: '薪俸稅估算', desc: '最新免稅額、扣除上限同累進稅率', icon: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>' },
-].filter((t) => bySlug[t.slug]);
+const highlights = (HOME.highlights ?? []).filter((t) => bySlug[t.slug]);
+// 分類區塊
+const blockMin = HOME.categoryBlockMin ?? 3;
+const blocks = [];
+for (const k of (HOME.categoryBlocks?.length ? HOME.categoryBlocks : Object.keys(CATEGORIES))) {
+  if (blocks.length >= (HOME.categoryBlockMax ?? 3) || !CATEGORIES[k]) continue;
+  const pool = posts.filter((p) => p.data.category === k && !shown.has(p.id));
+  if (pool.length < blockMin) continue; // 未出現過嘅文章唔夠就唔出（避免得一兩張卡嘅空區塊）
+  blocks.push({ key: k, cat: CATEGORIES[k], items: take(pool, 3) });
+}
+// 更多：未出現過嘅最新文章
+const more = take(posts, HOME.moreCount ?? 6);
+const counts = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, posts.filter((p) => p.data.category === k).length]));
+const h = HOME.hero;
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: 'zh-HK', description: SITE.description,
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: SITE.locale, description: SITE.description,
     potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: absUrl('/icon-512.png') },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: absUrl(BRAND.icon) },
 ];
 ---
 <BaseLayout title={`${SITE.name}｜${SITE.tagline}`} rawTitle jsonLd={jsonLd} footerNewsletter={!nl}>
   <section class="hero" aria-labelledby="hero-h">
     <div class="wrap">
-      <p class="hero-eyebrow">獨立編輯・香港理財資訊</p>
-      <h1 id="hero-h">睇清每一個數，<br />先至做每一個理財決定。</h1>
-      <p class="hero-sub">泊車收費、政府津貼、印花稅、貸款利率同報稅扣除——每篇攻略都附官方資料來源，並標明最後核對日期。</p>
+      {h.eyebrow && <p class="hero-eyebrow">{h.eyebrow}</p>}
+      <h1 id="hero-h">{h.title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
+      {h.sub && <p class="hero-sub">{h.sub}</p>}
       <div class="hero-actions">
-        <a class="btn btn--cta" href="/subscribe/">免費訂閱</a>
-        <a class="btn btn--ghost" href="/archive/">瀏覽全部攻略</a>
+        {h.primary && <a class="btn btn--cta" href={h.primary.href}>{h.primary.label}</a>}
+        {h.secondary && <a class="btn btn--ghost" href={h.secondary.href}>{h.secondary.label}</a>}
       </div>
-      <p class="hero-note">本站為獨立資訊網站，並非持牌金融機構。數字以各官方機構最新公布為準。</p>
+      {h.note && <p class="hero-note">{h.note}</p>}
     </div>
   </section>
 
-  <section class="section" aria-labelledby="latest-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="latest-h">最新攻略</h2><a class="more" href="/archive/">全部文章</a></div>
-      <div class="grid grid--latest">
-        {featured && <PostCard post={featured} feature eager />}
-        {side.map((p) => <PostCard post={p} />)}
+  {featured && (
+    <section class="section" aria-labelledby="latest-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="latest-h">{HOME.latestTitle}</h2><a class="more" href="/archive/">全部文章</a></div>
+        <div class="grid grid--latest">
+          <PostCard post={featured} feature eager />
+          {side.map((p) => <PostCard post={p} />)}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  {tools.length > 0 && (
+  {highlights.length > 0 && (
     <section class="section" aria-labelledby="tools-h">
       <div class="wrap">
-        <div class="section-head"><h2 id="tools-h">一步步教你計</h2></div>
+        <div class="section-head"><h2 id="tools-h">{HOME.highlightsTitle}</h2></div>
         <div class="tools">
-          {tools.map((t) => (
+          {highlights.map((t) => (
             <a class="tool" href={postUrl(bySlug[t.slug])}>
               <span class="tool-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
               <span class="tool-text"><span class="tool-title">{t.title}</span><span class="tool-desc">{t.desc}</span></span>
@@ -67,10 +78,19 @@ const jsonLd = [
     </section>
   )}
 
+  {blocks.map((b) => (
+    <section class="section" aria-labelledby={`cat-${b.key}-h`}>
+      <div class="wrap">
+        <div class="section-head"><h2 id={`cat-${b.key}-h`}>{b.cat.name}</h2><a class="more" href={categoryUrl(b.key)}>更多{b.cat.name}</a></div>
+        <div class="grid">{b.items.map((p) => <PostCard post={p} />)}</div>
+      </div>
+    </section>
+  ))}
+
   {more.length > 0 && (
     <section class="section" aria-labelledby="more-h">
       <div class="wrap">
-        <div class="section-head"><h2 id="more-h">更多實用攻略</h2><a class="more" href="/archive/">文章彙整</a></div>
+        <div class="section-head"><h2 id="more-h">{HOME.moreTitle}</h2><a class="more" href="/archive/">文章彙整</a></div>
         <div class="grid">{more.map((p) => <PostCard post={p} />)}</div>
       </div>
     </section>
@@ -78,13 +98,12 @@ const jsonLd = [
 
   <section class="section" aria-labelledby="scope-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="scope-h">按範疇瀏覽</h2></div>
+      <div class="section-head"><h2 id="scope-h">{HOME.browseTitle}</h2></div>
       <ul class="chips">
-        {Object.entries(CATEGORIES).map(([k, c]) => {
-          const n = posts.filter((p) => p.data.category === k).length;
-          return <li><a class="chip" href={`/category/${k}/`}><CategoryIcon cat={k} size={18} /><span>{c.name}</span><span class="chip-count">{n > 0 ? n : '整理中'}</span></a></li>;
-        })}
-        <li><a class="chip" href="/archive/"><svg class="cat-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><span>全部攻略</span><span class="chip-count">{posts.length}</span></a></li>
+        {Object.entries(CATEGORIES).map(([k, c]) => (
+          <li><a class="chip" href={categoryUrl(k)}><CategoryIcon cat={k} size={18} /><span>{c.name}</span><span class="chip-count">{counts[k] > 0 ? counts[k] : '整理中'}</span></a></li>
+        ))}
+        <li><a class="chip" href="/archive/"><svg class="cat-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><span>全部文章</span><span class="chip-count">{posts.length}</span></a></li>
       </ul>
     </div>
   </section>

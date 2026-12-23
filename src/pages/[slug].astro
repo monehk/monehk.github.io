@@ -6,7 +6,7 @@ import PostCard from '../components/PostCard.astro';
 import AdSlot from '../components/AdSlot.astro';
 import KeyTakeaways from '../components/KeyTakeaways.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { SITE, AUTHORS, ADSENSE, newsletterForm } from '../../site.config.mjs';
+import { SITE, BRAND, AUTHORS, ADSENSE, newsletterForm } from '../../site.config.mjs';
 import { getPosts, postUrl, categoryUrl, categoryName, tagUrl, formatDate, readingMinutes, relatedPosts, absUrl, breadcrumbLd, isoDate } from '../lib/posts';
 
 export async function getStaticPaths() {
@@ -37,7 +37,7 @@ const jsonLd = [
     datePublished: isoDate(d.date), dateModified: isoDate(updated),
     articleSection: categoryName(d.category), keywords: d.tags.join(', '),
     author: { '@type': 'Person', name: author.name, url: absUrl(`/author/${author.slug}/`) },
-    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: absUrl('/icon-512.png') } },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: absUrl(BRAND.icon) } },
   },
   breadcrumbLd(crumbs),
 ];

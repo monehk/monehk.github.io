@@ -1,5 +1,5 @@
 ---
-import { SITE, CATEGORIES, newsletterForm } from '../../site.config.mjs';
+import { SITE, BRAND, FOOTER, CATEGORIES, newsletterForm } from '../../site.config.mjs';
 import Newsletter from './Newsletter.astro';
 const year = new Date().getFullYear();
 const { showNewsletter = true } = Astro.props;
@@ -11,31 +11,23 @@ const nlOn = showNewsletter && !!newsletterForm(); // 未開通訂閱時唔好�
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="logo logo--light" href="/">
-          <img class="logo-icon" src="/images/brand/icon-72.png" width="36" height="36" alt="" loading="lazy" decoding="async" />
+          <img class="logo-icon" src={BRAND.footerIcon} width="36" height="36" alt="" loading="lazy" decoding="async" />
           <span class="logo-text"><span class="logo-name">{SITE.name}</span><span class="logo-sub">{SITE.tagline}</span></span>
         </a>
-        <p>獨立編輯嘅香港理財資訊網站。每篇文章返查政府部門、法例及機構官方網頁，並列明最後核對日期。</p>
+        <p>{BRAND.footerBlurb}</p>
       </div>
       <nav aria-label="內容範疇">
         <h2>內容範疇</h2>
         <ul>{Object.entries(CATEGORIES).map(([k, c]) => <li><a href={`/category/${k}/`}>{c.name}</a></li>)}</ul>
       </nav>
-      <nav aria-label="關於本站">
-        <h2>關於本站</h2>
-        <ul>
-          <li><a href="/about/">關於我們</a></li>
-          <li><a href="/contact/">聯絡我們</a></li>
-          <li><a href="/subscribe/">電郵訂閱</a></li>
-          <li><a href="/archive/">文章彙整</a></li>
-          <li><a href="/rss.xml">RSS</a></li>
-        </ul>
+      <nav aria-label={FOOTER.about.title}>
+        <h2>{FOOTER.about.title}</h2>
+        <ul>{FOOTER.about.links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
       </nav>
-      <nav aria-label="法律資訊">
-        <h2>法律資訊</h2>
+      <nav aria-label={FOOTER.legal.title}>
+        <h2>{FOOTER.legal.title}</h2>
         <ul>
-          <li><a href="/privacy/">私隱政策</a></li>
-          <li><a href="/disclaimer/">免責聲明</a></li>
-          <li><a href="/terms/">使用條款</a></li>
+          {FOOTER.legal.links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}
           <li><a href="#" data-cookie-settings>Cookie 設定</a></li>
         </ul>
       </nav>

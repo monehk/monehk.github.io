@@ -27,6 +27,60 @@ export const SITE = {
   foundedYear: 2026,
 };
 
+// =============================================================
+//  品牌圖像（BRAND）：換品牌時換晒呢度嘅檔案路徑同 alt 就得，模板唔使改。
+// =============================================================
+export const BRAND = {
+  logo: {
+    alt: 'MoneHK 香港理財・慳錢・著數攻略',
+    desktop: { webp: '/brand/logo-header.webp', png: '/brand/logo-header.png', width: 221, height: 44 },  // ≥640px
+    mobile: { webp: '/brand/logo-header-m.webp', png: '/brand/logo-header-m.png', width: 169, height: 32 }, // <640px（無口號版）
+  },
+  // 所有品牌檔案放 public/brand/（/favicon.ico 例外：瀏覽器會直接搵根目錄）
+  icon: '/brand/icon-512.png',            // JSON-LD publisher / Organization logo、manifest 512
+  icon192: '/brand/icon-192.png',         // manifest 192
+  favicon32: '/brand/favicon-32.png',
+  appleTouchIcon: '/brand/apple-touch-icon.png', // 180×180，實色底
+  footerIcon: '/brand/icon-72.png', // 頁尾細 icon（36px 顯示）
+  footerBlurb: '獨立編輯嘅香港理財資訊網站。每篇文章返查政府部門、法例及機構官方網頁，並列明最後核對日期。',
+};
+
+// 頁尾連結（分類一欄自動由 CATEGORIES 生成）
+export const FOOTER = {
+  about: { title: '關於本站', links: [ ['關於我們', '/about/'], ['聯絡我們', '/contact/'], ['電郵訂閱', '/subscribe/'], ['文章彙整', '/archive/'], ['RSS', '/rss.xml'] ] },
+  legal: { title: '法律資訊', links: [ ['私隱政策', '/privacy/'], ['免責聲明', '/disclaimer/'], ['使用條款', '/terms/'] ] }, // 「Cookie 設定」自動加喺最尾
+};
+
+// =============================================================
+//  首頁（HOME）：所有首頁文案同區塊都由呢度控制，模板係通用財經版面
+//  （hero → 最新（頭條＋2）→ 精選工具 → 分類區塊 → 更多文章 → 按範疇瀏覽）。
+// =============================================================
+export const HOME = {
+  hero: {
+    eyebrow: '獨立編輯・香港理財資訊',
+    title: ['睇清每一個數，', '先至做每一個理財決定。'], // 每個元素一行（桌面換行）
+    sub: '泊車收費、政府津貼、印花稅、貸款利率同報稅扣除——每篇攻略都附官方資料來源，並標明最後核對日期。',
+    note: '本站為獨立資訊網站，並非持牌金融機構。數字以各官方機構最新公布為準。',
+    primary: { label: '免費訂閱', href: '/subscribe/' },
+    secondary: { label: '瀏覽全部攻略', href: '/archive/' },
+  },
+  latestTitle: '最新攻略',
+  moreTitle: '更多實用攻略',
+  moreCount: 6,
+  // 精選工具／指南（留空陣列 = 唔顯示呢個區塊）。slug = 文章檔名；icon = 24×24 SVG path（stroke 線條）。
+  highlightsTitle: '一步步教你計',
+  highlights: [
+    { slug: 'stamp-duty-calculation-2026', title: '印花稅計算', desc: '樓價 × 稅率表、邊際寬減逐級計', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>' },
+    { slug: 'personal-loan-apr-explained', title: '貸款 APR 換算', desc: '月平息點樣換算成實際年利率', icon: '<path d="M4 19 19 4"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' },
+    { slug: 'salaries-tax-allowances-deductions-2026-27', title: '薪俸稅估算', desc: '最新免稅額、扣除上限同累進稅率', icon: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>' },
+  ],
+  // 分類區塊：按 CATEGORIES 次序，喺「最新」以外仲有 ≥ categoryBlockMin 篇嘅分類先出（每個 3 篇）；[] = 自動，填 key 陣列 = 指定。
+  categoryBlocks: [],
+  categoryBlockMin: 3,
+  categoryBlockMax: 3, // 最多幾多個分類區塊
+  browseTitle: '按範疇瀏覽',
+};
+
 // 作者（佔位編輯名，可自由修改；slug 會成為 /author/<slug>/ 網址）
 export const AUTHORS = {
   'editor': {

@@ -1,15 +1,16 @@
 ---
-import { SITE, CATEGORIES } from '../../site.config.mjs';
+import { SITE, BRAND, CATEGORIES } from '../../site.config.mjs';
 const { active } = Astro.props;
+const L = BRAND.logo;
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
     <a class="logo" href="/" aria-label={`${SITE.name} 首頁`}>
       <picture>
-        <source media="(max-width: 639px)" type="image/webp" srcset="/images/brand/logo-header-m.webp" width="169" height="32" />
-        <source media="(max-width: 639px)" srcset="/images/brand/logo-header-m.png" width="169" height="32" />
-        <source type="image/webp" srcset="/images/brand/logo-header.webp" width="221" height="44" />
-        <img class="logo-img" src="/images/brand/logo-header.png" width="221" height="44" alt="MoneHK 香港理財・慳錢・著數攻略" decoding="async" />
+        <source media="(max-width: 639px)" type="image/webp" srcset={L.mobile.webp} width={L.mobile.width} height={L.mobile.height} />
+        <source media="(max-width: 639px)" srcset={L.mobile.png} width={L.mobile.width} height={L.mobile.height} />
+        <source type="image/webp" srcset={L.desktop.webp} width={L.desktop.width} height={L.desktop.height} />
+        <img class="logo-img" src={L.desktop.png} width={L.desktop.width} height={L.desktop.height} alt={L.alt} decoding="async" />
       </picture>
     </a>
     <nav class="nav-main" aria-label="主要分類">

@@ -103,11 +103,27 @@ scripts/check-content.mjs  文章質素檢查
 ## 版面規範（2026-12-23 層級＋簡約版）
 - **字級（`global.css` → `--fs-*`）**：mobile／≥640／≥1080：display 26/36/44、h1 24/28/34、h2 20/22/24、h3 17.5/18.5/19.5、卡片標題 17（mobile 列表 17.5）、正文 16.5/17/17、small 14/14/14.5、meta 12.5/12.5/13。新元件一律用 token，唔好寫死 px。
 - **間距**：`--sp-section` 28/40/52、`--sp-head` 14/18/20、`--sp-card` 16/20/24。區塊之間用 1px 分隔線，唔再用交替底色 band；卡片無陰影、無框。
-- **卡片系統（PostCard）**：首頁／分類／彙整／相關文章同一款：封面（mobile 2:1、≥640 16:9）＋分類徽章疊喺封面左上＋標題＋（≥640 先有 2 行摘要）＋日期・閱讀時間。首頁「最新攻略」= 頭條（≥900 佔 2×2，封面填滿）＋ 2 張；「更多實用攻略」6 張（3×2／2×3）。
+- **卡片系統（PostCard）**：首頁／分類／彙整／相關文章同一款：封面（mobile 2:1、≥640 16:9）＋分類徽章疊喺封面左上＋標題＋（≥640 先有 2 行摘要）＋日期・閱讀時間。
+- **首頁（通用財經版面，全部由 `HOME` 控制）**：hero → 最新（頭條 ≥900 佔 2×2＋2 張）→ 精選工具（`HOME.highlights`，空陣列就唔出）→ 分類區塊（「最新」以外仲有 ≥ `categoryBlockMin` 篇嘅分類，每個 3 篇，最多 `categoryBlockMax` 個）→ 更多文章（未出現過嘅，`moreCount` 篇）→ 按範疇瀏覽（chips，由 `CATEGORIES` 生成）。模板入面唔好寫死任何主題（泊車、優惠…）或分類。
 - **文章**：≥1080 正文欄 720px（約 42 個中文字）＋ 280px 目錄側欄；960–1079 側欄 240px；640–959 單欄置中。
-- **Logo**：頁頭用 `public/images/brand/logo-header(.webp/.png)`（44px 高，含口號）；<640 用 `logo-header-m`（32px 高，去咗口號字）。Favicon／apple-touch／manifest icon 由 `brand-src/site-icon.png` 生成（`favicon.ico`、`favicon-32.png`、`apple-touch-icon.png`、`icon-192/512.png`、`site.webmanifest`）；JSON-LD logo = `/icon-512.png`。唔好改色或重畫。
+- **Logo／icon**：全部喺 `public/brand/`，路徑同 alt 喺 `site.config.mjs → BRAND`。頁頭 `logo-header`（≥640，44px 高，含口號）／`logo-header-m`（<640，32px 高，去咗口號字）；`icon-192/512.png`、`favicon-32.png`、`apple-touch-icon.png`（實色底）；`/favicon.ico`（16/32/48）留喺 `public/` 根目錄。`/site.webmanifest` 由 `src/pages/site.webmanifest.ts` 按 config 生成。唔好改色或重畫 Harold 提供嘅原圖。
 - **搜尋**：頁頭放大鏡開浮動搜尋（Header.astro，Pagefind 第一次打開先載入；最多 8 個結果，分類／日期來自文章 `data-pagefind-meta`）。無 JS 時照去 `/search/`。
 - **廣告**：publisherId 空白時無任何廣告 HTML；開通後 `.ad-slot` 只有上下 32px 中性間距，無底色無框。
+
+## 用呢個 repo 開第二個網站／換品牌（同一套 code，多個站）
+版面係通用財經新聞版（頁頭＋分類導航、頭條＋最新、分類區塊、文章＋目錄側欄、頁尾），所有品牌／題材嘢只喺 `site.config.mjs` 同 `public/brand/`：
+1. 複製 repo（GitHub「Use this template」或 fork 去新 repo，例如 `<org>/<org>.github.io`），Settings → Pages → Source 揀「GitHub Actions」。
+2. `site.config.mjs`：
+   - `SITE`：`name`、`tagline`、`description`、`url`、`contactEmail`、`contactUrl`、`foundedYear`。
+   - `BRAND`：logo（desktop／mobile 兩個尺寸＋`width`/`height`＋`alt`）、icon 路徑、`footerBlurb`。
+   - `HOME`：hero 文案同兩個掣、各區塊標題、`highlights`（精選工具，可以 `[]`）、`categoryBlocks`／`categoryBlockMin`／`categoryBlockMax`／`moreCount`。
+   - `CATEGORIES`：key = 網址 slug，`name`、`description`，可選 `icon`（24×24 stroke SVG path；冇就用通用圖示）。頁頭導航、手機選單、頁尾、首頁 chips、分類頁全部自動跟。
+   - `AUTHORS`／`DEFAULT_AUTHOR`、`FOOTER`（關於本站／法律資訊連結）、`THEME`（6 個配色預設揀一個，AA 對比自動計）、`ADSENSE`（新站留空，批核後先填）、`NEWSLETTER`（`provider: ''` = 唔出表格）。
+3. `public/brand/`：換晒 logo（透明底，裁走空邊；頁頭圖輸出 2 倍高度 WebP＋PNG）、`icon-192/512.png`、`favicon-32.png`、`apple-touch-icon.png`；`public/favicon.ico` 根目錄；`public/images/og-default.png`（1200×630）。
+4. 刪舊文章：`src/content/posts/*.md`、`public/images/covers/*`；按「新增文章流程」寫新站文章（frontmatter `category` 要對應新 `CATEGORIES` key）。
+5. 改 `src/pages/about.astro`、`contact.astro`、`privacy.astro`、`disclaimer.astro`、`terms.astro` 入面嘅網站描述；頁尾「重要提示」（`Footer.astro`）按新站題材調整合規字眼（唔好刪合規聲明）。
+6. `npm run check:content && npm run build`，兩個 exit 0 先 push；部署後跑「部署後檢查」。
+唔好喺 component 入面寫死品牌名、分類或題材文字——要加新嘢就加 config 欄位。
 
 ## 電郵訂閱（NEWSLETTER）
 - 設定喺 `site.config.mjs` → `NEWSLETTER`；**`provider: ''`（現時）= 全站唔顯示任何訂閱表格**（首頁 band、文章尾、側欄 CTA 全部唔出），`/subscribe/` 只顯示「電郵訂閱即將推出」＋ RSS，並設 `noindex`、唔入 sitemap。頁頭／hero「免費訂閱」掣照樣連去 `/subscribe/`。
