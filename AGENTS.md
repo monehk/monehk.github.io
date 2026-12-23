@@ -101,7 +101,7 @@ scripts/check-content.mjs  文章質素檢查
 - 字體：系統字（PingFang HK／Noto Sans HK…）；標題用 `"MHK Serif"`，只會用裝置本身已有嘅宋體／Noto Serif（`local()`，零下載），冇就自動用無襯線，保持 LCP。數字用 tabular-nums。
 
 ## 電郵訂閱（NEWSLETTER）
-- 設定喺 `site.config.mjs` → `NEWSLETTER`；**`provider: ''`（現時）= 全站唔顯示任何訂閱表格**（首頁 band、文章尾、頁尾、側欄 CTA 全部唔出），`/subscribe/` 只顯示「電郵訂閱即將推出」＋ RSS，並設 `noindex`、唔入 sitemap。頁頭／hero「免費訂閱」掣照樣連去 `/subscribe/`。
+- 設定喺 `site.config.mjs` → `NEWSLETTER`；**`provider: ''`（現時）= 全站唔顯示任何訂閱表格**（首頁 band、文章尾、側欄 CTA 全部唔出），`/subscribe/` 只顯示「電郵訂閱即將推出」＋ RSS，並設 `noindex`、唔入 sitemap。頁頭／hero「免費訂閱」掣照樣連去 `/subscribe/`。
 - 開通（揀一個，**由 Harold 自己開帳戶**，唔好代開、唔好作 ID）：
   - Buttondown：`provider: 'buttondown'`，`buttondown.username: '<用戶名>'` → 表格 POST `https://buttondown.com/api/emails/embed-subscribe/<用戶名>`（欄位 `email`，另加 `embed=1`）。
   - MailerLite：`provider: 'mailerlite'`，`mailerlite.action: '<嵌入表格 form action 完整網址>'`（欄位 `fields[email]`、`ml-submit=1`、`anticsrf=true`）。
@@ -110,7 +110,7 @@ scripts/check-content.mjs  文章質素檢查
 - 開通後：喺 `/subscribe/` 試一次真實訂閱、確認收到確認信；私隱政策第 2 節已寫好電郵訂閱資料處理（如供應商唔係上述三個，要改返名）。
 
 ## 聯絡電郵
-- `SITE.contactEmail = 'vvotzs@gmail.com'`：聯絡我們（主要聯絡方法卡）、頁尾、私隱政策第 9 節都會顯示。
+- `SITE.contactEmail = 'vvotzs@gmail.com'`：聯絡我們（主要聯絡方法卡）、私隱政策第 9 節都會顯示。
 - 輕度防爬：HTML 只有倒轉咗嘅字串，由 JS 砌返 `mailto:`；無 JS 顯示「vvotzs [at] gmail [dot] com」。GitHub Issues 只係次要選項。
 
 ## 合規字眼（唔好刪）

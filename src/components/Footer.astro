@@ -1,7 +1,6 @@
 ---
 import { SITE, CATEGORIES } from '../../site.config.mjs';
 import Newsletter from './Newsletter.astro';
-import ContactEmail from './ContactEmail.astro';
 const year = new Date().getFullYear();
 const { showNewsletter = true } = Astro.props;
 ---
@@ -15,7 +14,6 @@ const { showNewsletter = true } = Astro.props;
           <span class="logo-text"><span class="logo-name">{SITE.name}</span><span class="logo-sub">{SITE.tagline}</span></span>
         </a>
         <p>獨立編輯嘅香港理財資訊網站。每篇文章返查政府部門、法例及機構官方網頁，並列明最後核對日期。</p>
-        {SITE.contactEmail && <p class="footer-contact">編輯部電郵：<ContactEmail /></p>}
       </div>
       <nav aria-label="內容範疇">
         <h2>內容範疇</h2>
