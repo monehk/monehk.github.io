@@ -100,6 +100,15 @@ scripts/check-content.mjs  文章質素檢查
 - 其他按鈕：`.btn--outline`（白底深藍字＋細邊，hover 淺藍底）、`.btn--ghost`（深藍底上嘅白框按鈕）。唔好新增其他實色按鈕、唔好用珊瑚色／紅色做 accent。
 - 字體：系統字（PingFang HK／Noto Sans HK…）；標題用 `"MHK Serif"`，只會用裝置本身已有嘅宋體／Noto Serif（`local()`，零下載），冇就自動用無襯線，保持 LCP。數字用 tabular-nums。
 
+## 版面規範（2026-12-23 層級＋簡約版）
+- **字級（`global.css` → `--fs-*`）**：mobile／≥640／≥1080：display 26/36/44、h1 24/28/34、h2 20/22/24、h3 17.5/18.5/19.5、卡片標題 17（mobile 列表 17.5）、正文 16.5/17/17、small 14/14/14.5、meta 12.5/12.5/13。新元件一律用 token，唔好寫死 px。
+- **間距**：`--sp-section` 28/40/52、`--sp-head` 14/18/20、`--sp-card` 16/20/24。區塊之間用 1px 分隔線，唔再用交替底色 band；卡片無陰影、無框。
+- **卡片系統（PostCard）**：首頁／分類／彙整／相關文章同一款：封面（mobile 2:1、≥640 16:9）＋分類徽章疊喺封面左上＋標題＋（≥640 先有 2 行摘要）＋日期・閱讀時間。首頁「最新攻略」= 頭條（≥900 佔 2×2，封面填滿）＋ 2 張；「更多實用攻略」6 張（3×2／2×3）。
+- **文章**：≥1080 正文欄 720px（約 42 個中文字）＋ 280px 目錄側欄；960–1079 側欄 240px；640–959 單欄置中。
+- **Logo**：頁頭用 `public/images/brand/logo-header(.webp/.png)`（44px 高，含口號）；<640 用 `logo-header-m`（32px 高，去咗口號字）。Favicon／apple-touch／manifest icon 由 `brand-src/site-icon.png` 生成（`favicon.ico`、`favicon-32.png`、`apple-touch-icon.png`、`icon-192/512.png`、`site.webmanifest`）；JSON-LD logo = `/icon-512.png`。唔好改色或重畫。
+- **搜尋**：頁頭放大鏡開浮動搜尋（Header.astro，Pagefind 第一次打開先載入；最多 8 個結果，分類／日期來自文章 `data-pagefind-meta`）。無 JS 時照去 `/search/`。
+- **廣告**：publisherId 空白時無任何廣告 HTML；開通後 `.ad-slot` 只有上下 32px 中性間距，無底色無框。
+
 ## 電郵訂閱（NEWSLETTER）
 - 設定喺 `site.config.mjs` → `NEWSLETTER`；**`provider: ''`（現時）= 全站唔顯示任何訂閱表格**（首頁 band、文章尾、側欄 CTA 全部唔出），`/subscribe/` 只顯示「電郵訂閱即將推出」＋ RSS，並設 `noindex`、唔入 sitemap。頁頭／hero「免費訂閱」掣照樣連去 `/subscribe/`。
 - 開通（揀一個，**由 Harold 自己開帳戶**，唔好代開、唔好作 ID）：

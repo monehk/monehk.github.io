@@ -5,8 +5,12 @@ const { active } = Astro.props;
 <header class="site-header" data-header>
   <div class="wrap bar">
     <a class="logo" href="/" aria-label={`${SITE.name} 首頁`}>
-      <span class="logo-mark" aria-hidden="true">M</span>
-      <span class="logo-text"><span class="logo-name">{SITE.name}</span><span class="logo-sub">{SITE.tagline}</span></span>
+      <picture>
+        <source media="(max-width: 639px)" type="image/webp" srcset="/images/brand/logo-header-m.webp" width="169" height="32" />
+        <source media="(max-width: 639px)" srcset="/images/brand/logo-header-m.png" width="169" height="32" />
+        <source type="image/webp" srcset="/images/brand/logo-header.webp" width="221" height="44" />
+        <img class="logo-img" src="/images/brand/logo-header.png" width="221" height="44" alt="MoneHK 香港理財・慳錢・著數攻略" decoding="async" />
+      </picture>
     </a>
     <nav class="nav-main" aria-label="主要分類">
       <ul>
@@ -16,7 +20,7 @@ const { active } = Astro.props;
       </ul>
     </nav>
     <div class="bar-actions">
-      <a class="icon-btn" href="/search/" aria-label="搜尋文章">
+      <a class="icon-btn" href="/search/" aria-label="搜尋文章" aria-haspopup="dialog" aria-controls="search-ov" data-search-open>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       </a>
       <a class="btn btn--primary btn--sm header-cta" href="/subscribe/">免費訂閱</a>
@@ -50,6 +54,21 @@ const { active } = Astro.props;
       <a class="btn btn--primary btn--block" href="/subscribe/">免費訂閱</a>
     </div>
   </div>
+  <div class="search-ov" id="search-ov" hidden data-search data-pagefind-ignore>
+    <div class="search-scrim" data-search-close></div>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-ov-label">
+      <h2 class="sr-only" id="search-ov-label">搜尋文章</h2>
+      <form class="search-bar" action="/search/" method="get" role="search">
+        <svg class="search-bar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <label class="sr-only" for="search-ov-input">搜尋文章、標籤或分類</label>
+        <input class="search-input" id="search-ov-input" type="search" name="q" placeholder="搜尋文章、標籤或分類" autocomplete="off" enterkeyhint="search" spellcheck="false" aria-controls="search-ov-results" aria-describedby="search-ov-status" />
+        <button class="search-cancel" type="button" data-search-close>取消</button>
+      </form>
+      <p class="search-status" id="search-ov-status" aria-live="polite"></p>
+      <ul class="search-results" id="search-ov-results" aria-label="搜尋結果"></ul>
+      <a class="search-all" href="/search/" hidden data-search-all>查看全部結果 →</a>
+    </div>
+  </div>
 </header>
 <script is:inline>
   (function () {
@@ -63,5 +82,73 @@ const { active } = Astro.props;
     openBtn.addEventListener('click', function () { set(true); });
     d.querySelectorAll('[data-menu-close]').forEach(function (b) { b.addEventListener('click', function () { set(false); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) set(false); });
+  })();
+</script>
+<script is:inline>
+  // 浮動搜尋：撳放大鏡開 overlay（無 JS 時照常去 /search/）。Pagefind 第一次打開先載入。
+  (function () {
+    var ov = document.querySelector('[data-search]'), opener = document.querySelector('[data-search-open]');
+    if (!ov || !opener) return;
+    var input = ov.querySelector('.search-input'), list = ov.querySelector('.search-results'), status = ov.querySelector('.search-status'), all = ov.querySelector('[data-search-all]');
+    var pf = null, pfLoading = null, timer = 0, seq = 0, MAX = 8;
+    function loadPf() {
+      if (!pfLoading) pfLoading = import('/pagefind/pagefind.js').then(function (m) { pf = m; return m.init ? m.init().then(function () { return m; }) : m; });
+      return pfLoading;
+    }
+    function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function hl(t, q) {
+      var out = esc(t), terms = q.split(/\s+/).filter(Boolean).map(esc);
+      terms.forEach(function (w) { out = out.split(w).join('<mark>' + w + '</mark>'); });
+      return out;
+    }
+    function setStatus(t) { status.textContent = t; status.hidden = !t; }
+    function render(items, q) {
+      list.innerHTML = items.map(function (d) {
+        var m = d.meta || {}, bits = [m.category, m.date].filter(Boolean).map(esc).join('<span aria-hidden="true"> · </span>');
+        return '<li><a class="sr-item" href="' + esc(d.url) + '"><span class="sr-title">' + hl(m.title || d.url, q) + '</span>' + (bits ? '<span class="sr-meta">' + bits + '</span>' : '') + '</a></li>';
+      }).join('');
+    }
+    function run() {
+      var q = input.value.trim(), my = ++seq;
+      all.hidden = !q; all.href = '/search/' + (q ? '?q=' + encodeURIComponent(q) : '');
+      if (!q) { list.innerHTML = ''; setStatus(''); return; }
+      setStatus('搜尋中…');
+      loadPf().then(function () { return pf.search(q); }).then(function (r) {
+        if (my !== seq) return;
+        if (!r || !r.results.length) { list.innerHTML = ''; setStatus('搵唔到相關文章'); all.hidden = true; return; }
+        return Promise.all(r.results.slice(0, MAX).map(function (x) { return x.data(); })).then(function (items) {
+          if (my !== seq) return;
+          render(items, q); setStatus('找到 ' + r.results.length + ' 篇相關文章');
+        });
+      }).catch(function () { if (my === seq) { setStatus('搜尋暫時用唔到，請按 Enter 去搜尋頁'); } });
+    }
+    function open(e) {
+      if (e) e.preventDefault();
+      ov.hidden = false; document.documentElement.classList.add('no-scroll');
+      requestAnimationFrame(function () { ov.classList.add('is-open'); });
+      opener.setAttribute('aria-expanded', 'true');
+      input.focus(); loadPf().catch(function () {});
+      if (input.value) run();
+    }
+    function close() {
+      ov.classList.remove('is-open'); document.documentElement.classList.remove('no-scroll');
+      opener.setAttribute('aria-expanded', 'false'); ov.hidden = true; opener.focus();
+    }
+    opener.setAttribute('aria-expanded', 'false');
+    opener.addEventListener('click', open);
+    ov.querySelectorAll('[data-search-close]').forEach(function (b) { b.addEventListener('click', close); });
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 140); });
+    ov.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      var links = [].slice.call(list.querySelectorAll('a')), i = links.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { if (links.length) { e.preventDefault(); (links[i + 1] || links[0]).focus(); } }
+      else if (e.key === 'ArrowUp') { if (i >= 0) { e.preventDefault(); (i === 0 ? input : links[i - 1]).focus(); } }
+      else if (e.key === 'Tab') {
+        var f = [].slice.call(ov.querySelectorAll('input, button, a[href]:not([hidden])')).filter(function (x) { return x.offsetParent !== null; });
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   })();
 </script>

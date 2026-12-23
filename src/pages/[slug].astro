@@ -37,7 +37,7 @@ const jsonLd = [
     datePublished: isoDate(d.date), dateModified: isoDate(updated),
     articleSection: categoryName(d.category), keywords: d.tags.join(', '),
     author: { '@type': 'Person', name: author.name, url: absUrl(`/author/${author.slug}/`) },
-    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: absUrl('/favicon.svg') } },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: absUrl('/icon-512.png') } },
   },
   breadcrumbLd(crumbs),
 ];
@@ -58,7 +58,7 @@ if (d.faq?.length) {
         <span class="who"><span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span><a href={`/author/${author.slug}/`}>{author.name}</a></span>
         <span class="pub">發佈 <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></span>
         <span class="mins">{minutes} 分鐘閱讀</span>
-        <button type="button" class="share-btn" data-share data-title={d.title} data-url={url} data-pagefind-ignore>
+        <button type="button" class="share-btn" aria-label="分享文章" data-share data-title={d.title} data-url={url} data-pagefind-ignore>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
           <span class="share-label">分享</span>
         </button>
@@ -66,10 +66,10 @@ if (d.faq?.length) {
     </header></div>
   </div>
   <div class="wrap article-layout">
-    <article class="article-main" data-pagefind-body>
+    <article class="article-main" data-pagefind-body data-pagefind-meta={`category:${categoryName(d.category)}`}>
       <KeyTakeaways items={d.takeaways ?? []} updated={updated} />
 
-      <figure class="cover">
+      <figure class="cover" data-pagefind-meta={`date:${formatDate(d.date)}`}>
         <img src={d.cover} alt={d.coverAlt} width="1200" height="675" fetchpriority="high" decoding="async" />
         {d.coverCredit && <figcaption>{d.coverCreditUrl ? <a href={d.coverCreditUrl} rel="nofollow noopener" target="_blank">{d.coverCredit}</a> : d.coverCredit}</figcaption>}
       </figure>

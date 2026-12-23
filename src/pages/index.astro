@@ -7,8 +7,8 @@ import { SITE, CATEGORIES, newsletterForm } from '../../site.config.mjs';
 import { getPosts, postUrl, formatDate, absUrl } from '../lib/posts';
 const posts = await getPosts();
 const [featured, ...rest] = posts;
-const side = rest.slice(0, 4);
-const more = rest.slice(4, 4 + 6);
+const side = rest.slice(0, 2);   // 頭條旁邊兩張（同一款卡）
+const more = rest.slice(2, 2 + 6); // 更多：3 欄 × 2 行（平板 2 × 3）
 const nl = !!newsletterForm();
 // 真實統計：文章數、範疇數、最近一次核對日期（全部由文章 frontmatter 計出）
 const catCount = Object.keys(CATEGORIES).filter((k) => posts.some((p) => p.data.category === k)).length;
@@ -23,7 +23,7 @@ const tools = [
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: 'zh-HK', description: SITE.description,
     potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: absUrl('/favicon.svg') },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: absUrl('/icon-512.png') },
 ];
 ---
 <BaseLayout title={`${SITE.name}｜${SITE.tagline}`} rawTitle jsonLd={jsonLd} footerNewsletter={!nl}>
@@ -40,28 +40,25 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="wrap section" aria-labelledby="latest-h">
-    <div class="section-head">
-      <div><span class="eyebrow">最新</span><h2 id="latest-h">最新攻略</h2></div>
-      <a class="more" href="/archive/">全部文章</a>
-    </div>
-    <div class="home-latest">
-      {featured && <PostCard post={featured} feature eager />}
-      <div class="stack">
-        {side.map((p) => <PostCard post={p} row />)}
+  <section class="section" aria-labelledby="latest-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="latest-h">最新攻略</h2><a class="more" href="/archive/">全部文章</a></div>
+      <div class="grid grid--latest">
+        {featured && <PostCard post={featured} feature eager />}
+        {side.map((p) => <PostCard post={p} />)}
       </div>
     </div>
   </section>
 
   {tools.length > 0 && (
-    <section class="section section--alt" aria-labelledby="tools-h">
+    <section class="section" aria-labelledby="tools-h">
       <div class="wrap">
-        <div class="section-head"><div><span class="eyebrow">熱門計數</span><h2 id="tools-h">一步步教你計</h2></div></div>
+        <div class="section-head"><h2 id="tools-h">一步步教你計</h2></div>
         <div class="tools">
           {tools.map((t) => (
             <a class="tool" href={postUrl(bySlug[t.slug])}>
-              <span class="tool-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
-              <span><span class="tool-title">{t.title}</span><span class="tool-desc">{t.desc}</span></span>
+              <span class="tool-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
+              <span class="tool-text"><span class="tool-title">{t.title}</span><span class="tool-desc">{t.desc}</span></span>
               <span class="tool-go" aria-hidden="true">→</span>
             </a>
           ))}
@@ -70,37 +67,31 @@ const jsonLd = [
     </section>
   )}
 
-  <section class="wrap section" aria-labelledby="scope-h">
-    <div class="section-head"><div><span class="eyebrow">內容範疇</span><h2 id="scope-h">由泊車到置業，一站查清</h2></div></div>
-    <div class="scope-grid">
-      {Object.entries(CATEGORIES).map(([k, c]) => {
-        const n = posts.filter((p) => p.data.category === k).length;
-        return (
-          <a class="scope" href={`/category/${k}/`}>
-            <CategoryIcon cat={k} />
-            <span><span class="scope-name">{c.name}</span><span class="scope-desc">{c.description}</span><span class="scope-count">{n > 0 ? `${n} 篇攻略` : '整理中'}</span></span>
-          </a>
-        );
-      })}
-      <a class="scope" href="/archive/">
-        <svg class="cat-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>
-        <span><span class="scope-name">全部攻略</span><span class="scope-desc">按發佈日期瀏覽全站文章，每篇附官方來源同核對日期。</span><span class="scope-count">{posts.length} 篇攻略</span></span>
-      </a>
-    </div>
-  </section>
-
   {more.length > 0 && (
-    <section class="section section--alt" aria-labelledby="more-h">
+    <section class="section" aria-labelledby="more-h">
       <div class="wrap">
-        <div class="section-head"><div><span class="eyebrow">精選</span><h2 id="more-h">更多實用攻略</h2></div><a class="more" href="/archive/">文章彙整</a></div>
+        <div class="section-head"><h2 id="more-h">更多實用攻略</h2><a class="more" href="/archive/">文章彙整</a></div>
         <div class="grid">{more.map((p) => <PostCard post={p} />)}</div>
       </div>
     </section>
   )}
 
+  <section class="section" aria-labelledby="scope-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="scope-h">按範疇瀏覽</h2></div>
+      <ul class="chips">
+        {Object.entries(CATEGORIES).map(([k, c]) => {
+          const n = posts.filter((p) => p.data.category === k).length;
+          return <li><a class="chip" href={`/category/${k}/`}><CategoryIcon cat={k} size={18} /><span>{c.name}</span><span class="chip-count">{n > 0 ? n : '整理中'}</span></a></li>;
+        })}
+        <li><a class="chip" href="/archive/"><svg class="cat-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><span>全部攻略</span><span class="chip-count">{posts.length}</span></a></li>
+      </ul>
+    </div>
+  </section>
+
   {nl && (
-    <section class="wrap section" aria-label="電郵訂閱">
-      <Newsletter variant="band" id="nl-home" />
+    <section class="section" aria-label="電郵訂閱">
+      <div class="wrap"><Newsletter variant="band" id="nl-home" /></div>
     </section>
   )}
 </BaseLayout>
