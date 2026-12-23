@@ -33,7 +33,7 @@ const jsonLd = [
       <div class="section-head"><h2 id="newest-h">最新</h2></div>
       <ol class="latest-list">
         {posts.slice(0, 8).map((p) => (
-          <li><a href={postUrl(p)}>{p.data.title}</a><time datetime={isoDate((p.data.updated ?? p.data.date))}>{formatDate(p.data.updated ?? p.data.date)}</time></li>
+          <li><a href={postUrl(p)}>{p.data.title}</a><time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time></li>
         ))}
       </ol>
     </aside>

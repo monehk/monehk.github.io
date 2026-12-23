@@ -10,7 +10,7 @@ const d = post.data;
   <div class="card-body">
     <div class="meta">
       <a class="tag-label" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
-      <time datetime={isoDate((d.updated ?? d.date))}>{formatDate(d.updated ?? d.date)}</time>
+      <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
       <span>· {readingMinutes(post.body)} 分鐘</span>
     </div>
     <h3 class="card-title"><a href={postUrl(post)}>{d.title}</a></h3>
