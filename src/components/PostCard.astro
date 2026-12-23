@@ -1,0 +1,19 @@
+---
+import { postUrl, categoryUrl, categoryName, formatDate, readingMinutes, isoDate } from '../lib/posts';
+const { post, feature = false, eager = false } = Astro.props;
+const d = post.data;
+---
+<article class={`card${feature ? ' card--feature' : ''}`}>
+  <a class="card-img" href={postUrl(post)} tabindex="-1" aria-hidden="true">
+    <img src={d.cover} alt={d.coverAlt} width="1200" height="675" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </a>
+  <div class="card-body">
+    <div class="meta">
+      <a class="tag-label" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
+      <time datetime={isoDate((d.updated ?? d.date))}>{formatDate(d.updated ?? d.date)}</time>
+      <span>· {readingMinutes(post.body)} 分鐘</span>
+    </div>
+    <h3 class="card-title"><a href={postUrl(post)}>{d.title}</a></h3>
+    <p class="card-excerpt">{d.description}</p>
+  </div>
+</article>

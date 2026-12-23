@@ -1,7 +1,12 @@
 ---
-// /404.html (GitHub Pages serves it for unknown paths): a component tree like the other Tree pages.
-import H from '../components/H.astro';
-import { byOut } from '../lib/models';
-const model = byOut('404.html');
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, postUrl } from '../lib/posts';
+const posts = (await getPosts()).slice(0, 5);
 ---
-{model ? <H n={model.t} /> : null}
+<BaseLayout title="搵唔到呢個頁面（404）" description="你要搵嘅頁面可能已經搬走或者唔存在。" noindex>
+  <div class="wrap static">
+    <header class="page-head"><h1>搵唔到呢個頁面</h1><p>條連結可能打錯咗，或者文章已經搬咗位。試吓<a href="/search/">搜尋</a>，或者睇吓最新文章：</p></header>
+    <ul class="latest-list">{posts.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul>
+    <p style="margin-top:16px"><a href="/">返回首頁 ›</a></p>
+  </div>
+</BaseLayout>

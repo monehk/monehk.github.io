@@ -1,0 +1,12 @@
+---
+// 非文章內嘅廣告位（側欄、文章完結後）。publisherId 未設定時輸出空白（無任何 HTML）。
+import { ADSENSE, adsEnabled } from '../../site.config.mjs';
+const { position, slot = '' } = Astro.props;
+const on = adsEnabled();
+---
+{on && (
+  <div class={`ad-slot ad-slot--${position}`} data-ad-position={position}>
+    <span class="ad-label">廣告</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={ADSENSE.publisherId.trim()} data-ad-slot={slot || undefined} data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+)}

@@ -1,0 +1,13 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbLd } from '../lib/posts';
+const { title, description, path, updated } = Astro.props;
+const crumbs = [{ name: '首頁', href: '/' }, { name: title, href: path }];
+---
+<BaseLayout title={title} description={description} jsonLd={[breadcrumbLd(crumbs)]}>
+  <div class="wrap static">
+    <header class="page-head"><Breadcrumbs items={crumbs} /><h1>{title}</h1>{updated && <p>最後更新：{updated}</p>}</header>
+    <div class="prose"><slot /></div>
+  </div>
+</BaseLayout>

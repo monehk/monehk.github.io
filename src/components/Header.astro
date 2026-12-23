@@ -1,0 +1,23 @@
+---
+import { SITE, CATEGORIES } from '../../site.config.mjs';
+const { active } = Astro.props;
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label={`${SITE.name} 首頁`}>
+      <span class="logo-mark" aria-hidden="true">$</span>
+      <span>{SITE.name}</span>
+      <small>{SITE.tagline}</small>
+    </a>
+    <a class="header-search" href="/search/" aria-label="搜尋文章">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    </a>
+  </div>
+  <nav class="nav-cats" aria-label="文章分類">
+    <ul>
+      {Object.entries(CATEGORIES).map(([key, c]) => (
+        <li><a href={`/category/${key}/`} aria-current={active === key ? 'page' : undefined}>{c.name}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE, CATEGORIES } from '../../site.config.mjs';
+import { getPosts, postUrl, formatDate, absUrl, isoDate } from '../lib/posts';
+const posts = await getPosts();
+const latest = posts.slice(0, SITE.postsPerPage);
+const byCat = Object.entries(CATEGORIES).map(([key, c]) => ({ key, ...c, posts: posts.filter((p) => p.data.category === key).slice(0, 3) }));
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: 'zh-HK', description: SITE.description,
+    potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url + '/', logo: absUrl('/favicon.svg') },
+];
+---
+<BaseLayout title={`${SITE.name}｜${SITE.tagline}`} rawTitle jsonLd={jsonLd}>
+  <section class="wrap hero">
+    <h1>香港人慳錢理財，即睇最新攻略</h1>
+    <p>泊車優惠、信用卡、借貸、政府津貼、置業同報稅，每篇都附官方資料來源同核對日期。</p>
+    <ul class="cat-chips">
+      {Object.entries(CATEGORIES).map(([k, c]) => <li><a href={`/category/${k}/`}>{c.name}</a></li>)}
+    </ul>
+  </section>
+
+  <div class="wrap home-split section">
+    <section aria-labelledby="latest-h">
+      <div class="section-head"><h2 id="latest-h">最新文章</h2><a href="/archive/">全部文章 ›</a></div>
+      <div class="grid">
+        {latest.map((p, i) => <PostCard post={p} eager={i < 2} />)}
+      </div>
+      {posts.length > SITE.postsPerPage && <nav class="pagination" aria-label="更多文章"><a href="/archive/page/2/">更多文章 ›</a></nav>}
+    </section>
+    <aside aria-labelledby="newest-h">
+      <div class="section-head"><h2 id="newest-h">最新</h2></div>
+      <ol class="latest-list">
+        {posts.slice(0, 8).map((p) => (
+          <li><a href={postUrl(p)}>{p.data.title}</a><time datetime={isoDate((p.data.updated ?? p.data.date))}>{formatDate(p.data.updated ?? p.data.date)}</time></li>
+        ))}
+      </ol>
+    </aside>
+  </div>
+
+  <section class="wrap section" aria-labelledby="cats-h">
+    <div class="section-head"><h2 id="cats-h">分類瀏覽</h2></div>
+    <div class="grid">
+      {byCat.map((c) => (
+        <div class="cat-block">
+          <h3><a href={`/category/${c.key}/`}>{c.name}</a></h3>
+          <p>{c.description}</p>
+          {c.posts.length > 0 ? <ul>{c.posts.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul> : <p>文章整理中。</p>}
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

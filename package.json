@@ -1,15 +1,19 @@
 {
-  "name": "clmow",
+  "name": "monehk-site",
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "engines": {
-    "node": ">=22"
-  },
   "scripts": {
-    "build": "astro build"
+    "dev": "astro dev",
+    "build": "node -e \"require('fs').rmSync('node_modules/.astro',{recursive:true,force:true})\" && astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
-    "astro": "7.5.3"
+    "astro": "5.18.2",
+    "@astrojs/rss": "4.0.20"
+  },
+  "devDependencies": {
+    "pagefind": "1.4.0"
   }
 }

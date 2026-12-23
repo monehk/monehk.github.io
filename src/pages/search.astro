@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+const crumbs = [{ name: '首頁', href: '/' }, { name: '搜尋', href: '/search/' }];
+---
+<BaseLayout title="搜尋文章" description="搜尋 MoneHK 全站理財、慳錢、泊車優惠及津貼文章。" noindex>
+  <div class="wrap search-box">
+    <header class="page-head"><Breadcrumbs items={crumbs} /><h1>搜尋文章</h1><p>輸入關鍵字，例如「泊車」、「長生津」、「印花稅」。</p></header>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+    <div id="search" class="section"></div>
+    <noscript>搜尋功能需要啟用 JavaScript。你亦可以瀏覽<a href="/archive/">全部文章</a>。</noscript>
+  </div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.PagefindUI) return;
+      var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false,
+        translations: { placeholder: '搜尋文章…', zero_results: '搵唔到「[SEARCH_TERM]」嘅結果', clear_search: '清除', load_more: '載入更多', many_results: '找到 [COUNT] 個「[SEARCH_TERM]」結果', one_result: '找到 1 個「[SEARCH_TERM]」結果' } });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import StaticPage from '../layouts/StaticPage.astro';
+import { SITE } from '../../site.config.mjs';
+---
+<StaticPage title="聯絡我們" path="/contact/" description={`聯絡 ${SITE.name} 編輯部：資料更正、合作查詢及讀者意見。`} updated="2026年12月23日">
+  <p>多謝你瀏覽 {SITE.name}！無論係資料更正、讀者提問定合作查詢，都歡迎同我哋聯絡。</p>
+  <h2>聯絡方法</h2>
+  <ul>
+    {SITE.contactEmail && <li><strong>電郵</strong>：<a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></li>}
+    <li><strong>網上留言</strong>：<a href={SITE.contactUrl} rel="noopener" target="_blank">經 GitHub Issues 提交訊息</a>（需要 GitHub 帳戶，留言會公開顯示，請勿留下個人敏感資料）</li>
+  </ul>
+  <h2>資料更正</h2>
+  <p>如發現文章內容過時或有誤，請註明<strong>文章網址</strong>、<strong>有問題嘅段落</strong>，以及（如有）<strong>官方資料來源連結</strong>。我哋核實後會更新文章及「最後更新」日期。</p>
+  <h2>回覆時間</h2>
+  <p>我哋一般會喺 3 至 5 個工作天內回覆。請注意，我哋無法就個人財務、稅務或法律情況提供個別建議；如有需要，請向持牌專業人士查詢。</p>
+  <h2>合作查詢</h2>
+  <p>歡迎品牌或機構查詢合作。任何贊助內容都會清楚標明，並不影響編輯對資料準確性嘅要求。</p>
+</StaticPage>

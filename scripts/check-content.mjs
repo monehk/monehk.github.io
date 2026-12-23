@@ -1,0 +1,31 @@
+// 文章質素檢查：node scripts/check-content.mjs
+// 檢查：frontmatter 必填欄位、封面檔案存在、slug 唔撞靜態頁、正文＋FAQ 中文字數（只計漢字）≥1500、H2 數量
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const DIR = 'src/content/posts';
+const RESERVED = ['about', 'contact', 'privacy', 'disclaimer', 'terms', 'search', 'archive', 'category', 'tag', 'author', '404', 'rss.xml', 'sitemap.xml', 'robots.txt', 'images', 'pagefind'];
+const MIN_CJK = 1500;
+let failed = false;
+for (const f of readdirSync(DIR).filter((x) => x.endsWith('.md'))) {
+  const slug = f.replace(/\.md$/, '');
+  const src = readFileSync(join(DIR, f), 'utf8');
+  const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const problems = [];
+  if (!m) { console.log(`✗ ${f}: 無 frontmatter`); failed = true; continue; }
+  const [, fm, body] = m;
+  for (const key of ['title', 'description', 'date', 'category', 'cover', 'coverAlt']) if (!new RegExp(`^${key}:`, 'm').test(fm)) problems.push(`缺少 ${key}`);
+  const cover = (fm.match(/^cover:\s*"?([^"\n]+)"?/m) || [])[1];
+  if (cover && !existsSync(join('public', cover))) problems.push(`封面不存在 public${cover}`);
+  if (RESERVED.includes(slug)) problems.push('slug 與保留路徑衝突');
+  if (!/^[a-z0-9-]+$/.test(slug)) problems.push('檔名只可用細楷英文、數字及 -');
+  const faqText = fm.slice(Math.max(0, fm.indexOf('faq:')));
+  const cjk = ((body + (fm.includes('faq:') ? faqText : '')).match(/[\u3400-\u9fff]/g) || []).length;
+  const h2 = (body.match(/^## /gm) || []).length;
+  if (cjk < MIN_CJK) problems.push(`正文＋FAQ 中文字數 ${cjk} < ${MIN_CJK}`);
+  if (h2 < 4) problems.push(`H2 只有 ${h2} 個`);
+  if (!/^faq:/m.test(fm)) problems.push('未有 faq');
+  console.log(`${problems.length ? '✗' : '✓'} ${slug}  中文字數(正文+FAQ)=${cjk}  H2=${h2}${problems.length ? '  → ' + problems.join('；') : ''}`);
+  if (problems.length) failed = true;
+}
+process.exit(failed ? 1 : 0);

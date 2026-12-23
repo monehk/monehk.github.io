@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import { SITE, ADSENSE, adsEnabled } from '../../site.config.mjs';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  jsonLd?: object[];
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  activeCategory?: string;
+  rawTitle?: boolean;
+}
+const {
+  title, description = SITE.description, image = SITE.defaultOgImage, imageAlt = SITE.name,
+  type = 'website', jsonLd = [], noindex = false, publishedTime, modifiedTime, section, activeCategory, rawTitle = false,
+} = Astro.props;
+const fullTitle = rawTitle ? title : `${title}｜${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).toString();
+const ogImage = new URL(image, SITE.url).toString();
+const ads = adsEnabled();
+---
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex,follow" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
+  <meta name="theme-color" content="#0d6e63" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+  <link rel="sitemap" href="/sitemap.xml" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:locale" content={SITE.ogLocale} />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:alt" content={imageAlt} />
+  {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+  {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+  {section && <meta property="article:section" content={section} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+  {ads && (
+    <script is:inline define:vars={{ client: ADSENSE.publisherId.trim() }}>
+      (function () {
+        var c = null;
+        try { c = localStorage.getItem('cookie-consent'); } catch (e) {}
+        window.adsbygoogle = window.adsbygoogle || [];
+        // 未同意或拒絕個人化 cookies 時，只請求非個人化廣告
+        if (c !== 'all') { window.adsbygoogle.requestNonPersonalizedAds = 1; }
+        var s = document.createElement('script');
+        s.async = true; s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client);
+        document.head.appendChild(s);
+        document.addEventListener('DOMContentLoaded', function () {
+          document.querySelectorAll('ins.adsbygoogle').forEach(function () { (window.adsbygoogle = window.adsbygoogle || []).push({}); });
+        });
+      })();
+    </script>
+  )}
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+  <Header active={activeCategory} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+  <CookieConsent />
+</body>
+</html>

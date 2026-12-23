@@ -1,0 +1,128 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PostCard from '../components/PostCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { SITE, AUTHORS, ADSENSE } from '../../site.config.mjs';
+import { getPosts, postUrl, categoryUrl, categoryName, tagUrl, formatDate, readingMinutes, relatedPosts, absUrl, breadcrumbLd, isoDate } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
+}
+const { post, all } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+if (d.faq?.length) toc.push({ depth: 2, slug: 'faq', text: '常見問題 FAQ' });
+const author = AUTHORS[d.author];
+const related = relatedPosts(post, all, 3);
+const minutes = readingMinutes(post.body);
+const updated = d.updated ?? d.date;
+const url = absUrl(postUrl(post));
+const crumbs = [
+  { name: '首頁', href: '/' },
+  { name: categoryName(d.category), href: categoryUrl(d.category) },
+  { name: d.title, href: postUrl(post) },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article', mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    headline: d.title, description: d.description, image: [absUrl(d.cover)], inLanguage: 'zh-HK',
+    datePublished: isoDate(d.date), dateModified: isoDate(updated),
+    articleSection: categoryName(d.category), keywords: d.tags.join(', '),
+    author: { '@type': 'Person', name: author.name, url: absUrl(`/author/${author.slug}/`) },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: absUrl('/favicon.svg') } },
+  },
+  breadcrumbLd(crumbs),
+];
+if (d.faq?.length) {
+  jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+}
+---
+<BaseLayout title={d.title} description={d.description} image={d.cover} imageAlt={d.coverAlt} type="article" jsonLd={jsonLd}
+  publishedTime={isoDate(d.date)} modifiedTime={isoDate(updated)} section={categoryName(d.category)} activeCategory={d.category}>
+  <div class="wrap article-layout">
+    <article data-pagefind-body>
+      <header class="article-header">
+        <Breadcrumbs items={crumbs} />
+        <h1>{d.title}</h1>
+        <div class="byline">
+          <a class="tag-label" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
+          <span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span>
+          <a href={`/author/${author.slug}/`}>{author.name}</a>
+          <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+          <span>閱讀時間 {minutes} 分鐘</span>
+          <button type="button" class="share-btn" data-share data-title={d.title} data-url={url} data-pagefind-ignore>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span>分享</span>
+          </button>
+        </div>
+        <figure class="cover">
+          <img src={d.cover} alt={d.coverAlt} width="1200" height="675" fetchpriority="high" decoding="async" />
+          {d.coverCredit && <figcaption>{d.coverCreditUrl ? <a href={d.coverCreditUrl} rel="nofollow noopener" target="_blank">{d.coverCredit}</a> : d.coverCredit}</figcaption>}
+        </figure>
+      </header>
+
+      <p class="updated-note" style="margin-top:16px">最後更新：<time datetime={isoDate(updated)}>{formatDate(updated)}</time>｜資料以政府部門、機構或商場官方最新公布為準。</p>
+
+      {toc.length > 2 && (
+        <details class="toc" open data-pagefind-ignore>
+          <summary>文章目錄</summary>
+          <ol>{toc.map((h) => <li class={`h${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </details>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {d.faq?.length && (
+        <section class="faq prose" aria-labelledby="faq">
+          <h2 id="faq">常見問題 FAQ</h2>
+          {d.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      )}
+
+      <AdSlot position="after-content" slot={ADSENSE.slots.afterContent} />
+
+      {d.tags.length > 0 && (
+        <ul class="post-tags" aria-label="標籤" data-pagefind-ignore>{d.tags.map((t) => <li><a href={tagUrl(t)}>#{t}</a></li>)}</ul>
+      )}
+
+      <div class="author-box" data-pagefind-ignore>
+        <span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span>
+        <div><a href={`/author/${author.slug}/`}><strong>{author.name}</strong></a>｜{author.title}<p>{author.bio}</p></div>
+      </div>
+
+      {related.length > 0 && (
+        <section class="related" aria-labelledby="related-h" data-pagefind-ignore>
+          <h2 id="related-h">相關文章</h2>
+          <div class="grid">{related.map((p) => <PostCard post={p} />)}</div>
+        </section>
+      )}
+    </article>
+
+    <aside class="sidebar" data-pagefind-ignore>
+      <div class="box">
+        <h2>最新文章</h2>
+        <ul>{all.filter((p) => p.id !== post.id).slice(0, 6).map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul>
+      </div>
+      <AdSlot position="sidebar" slot={ADSENSE.slots.sidebar} />
+    </aside>
+  </div>
+  <script is:inline>
+    document.querySelectorAll('[data-share]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var data = { title: btn.dataset.title, url: btn.dataset.url };
+        if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+        var label = btn.querySelector('span');
+        var done = function () { label.textContent = '已複製連結'; setTimeout(function () { label.textContent = '分享'; }, 2000); };
+        if (navigator.clipboard) { navigator.clipboard.writeText(data.url).then(done, function () { window.prompt('複製呢條連結：', data.url); }); }
+        else { window.prompt('複製呢條連結：', data.url); }
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { SITE, CATEGORIES } from '../../../../site.config.mjs';
+import { getPosts, pagedPaths, breadcrumbLd } from '../../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return Object.keys(CATEGORIES).flatMap((cat) =>
+    pagedPaths(posts.filter((p) => p.data.category === cat), SITE.postsPerPage, { cat }, { cat }));
+}
+const { cat, items, current, last, total } = Astro.props;
+const c = CATEGORIES[cat];
+const crumbs = [{ name: '首頁', href: '/' }, { name: c.name, href: `/category/${cat}/` }];
+const title = current > 1 ? `${c.name}（第 ${current} 頁）` : `${c.name}攻略`;
+---
+<BaseLayout title={title} description={c.description} jsonLd={[breadcrumbLd(crumbs)]} activeCategory={cat}>
+  <div class="wrap">
+    <header class="page-head"><Breadcrumbs items={crumbs} /><h1>{title}</h1><p>{c.description}（共 {total} 篇）</p></header>
+    {items.length ? <div class="grid section">{items.map((p) => <PostCard post={p} />)}</div> : <p class="section">呢個分類嘅文章整理緊，遲啲再嚟睇吓。</p>}
+    <Pagination base={`/category/${cat}/`} current={current} last={last} />
+  </div>
+</BaseLayout>

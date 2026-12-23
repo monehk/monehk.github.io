@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+import { AUTHORS, SITE } from '../../../site.config.mjs';
+import { getPosts, breadcrumbLd, absUrl } from '../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return Object.values(AUTHORS).map((a) => ({ params: { slug: a.slug }, props: { author: a, posts: posts.filter((p) => p.data.author === Object.keys(AUTHORS).find((k) => AUTHORS[k].slug === a.slug)) } }));
+}
+const { author, posts } = Astro.props;
+const crumbs = [{ name: '首頁', href: '/' }, { name: author.name, href: `/author/${author.slug}/` }];
+const person = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: author.name, jobTitle: author.title, description: author.bio, url: absUrl(`/author/${author.slug}/`), worksFor: { '@type': 'Organization', name: SITE.name } } };
+---
+<BaseLayout title={`${author.name}｜作者`} description={author.bio} jsonLd={[person, breadcrumbLd(crumbs)]}>
+  <div class="wrap">
+    <header class="page-head">
+      <Breadcrumbs items={crumbs} />
+      <div class="author-box" style="margin-top:12px">
+        <span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span>
+        <div><h1 style="margin:0;font-size:22px">{author.name}</h1><span>{author.title}</span><p>{author.bio}</p></div>
+      </div>
+    </header>
+    <section class="section"><div class="section-head"><h2>{author.name} 嘅文章（{posts.length}）</h2></div>
+      <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div>
+    </section>
+  </div>
+</BaseLayout>

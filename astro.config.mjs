@@ -1,17 +1,33 @@
-// CLMOW — Astro renders every HTML page of the site (src/templates/ page shells, src/components/parts/
-// fragments and the other whole pages) from the view models written by scripts/build_site.py
-// (build/astro/models/; see scripts/view.py). Sitemaps and JSON indexes are written by Python.
+// @ts-check
 import { defineConfig } from 'astro/config';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { SITE, ADSENSE, adsEnabled } from './site.config.mjs';
+import { rehypeTableWrap, rehypeInArticleAds } from './src/lib/rehype-plugins.mjs';
+
+/** 只有 ADSENSE.publisherId 已填時先輸出 ads.txt */
+function adsTxt() {
+  return {
+    name: 'monehk-ads-txt',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        if (!adsEnabled()) return;
+        const pub = ADSENSE.publisherId.trim().replace(/^ca-/, '');
+        const out = fileURLToPath(new URL('ads.txt', dir));
+        writeFileSync(out, `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
+      },
+    },
+  };
+}
 
 export default defineConfig({
-  site: 'https://clmow.github.io',
-  outDir: process.env.CLMOW_ASTRO_OUT || './build/astro/dist',
-  // Static files are not served from Astro: assets / data files stay where they are in the repo.
-  publicDir: './build/astro/public-none',
-  trailingSlash: 'always',
-  build: { format: 'directory', assets: '_astro' },
-  // Keep markup exactly as generated: no HTML compression, no script hoisting / bundling
-  // (every <script>/<style> in the templates is passed through set:html verbatim).
-  compressHTML: false,
-  devToolbar: { enabled: false },
+  site: SITE.url,
+  trailingSlash: 'ignore',
+  build: { format: 'directory' },
+  integrations: [
+    adsTxt(),
+  ],
+  markdown: {
+    rehypePlugins: [rehypeTableWrap, rehypeInArticleAds],
+  },
 });

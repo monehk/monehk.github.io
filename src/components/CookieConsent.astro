@@ -1,0 +1,27 @@
+---
+import { SITE } from '../../site.config.mjs';
+---
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie 使用通知">
+  <p style="margin:0">{SITE.name} 使用 cookies 記住你嘅偏好及分析流量；如日後啟用 Google AdSense，第三方廣告商（包括 Google）亦可能使用 cookies 顯示廣告。詳情請看<a href="/privacy/">私隱政策</a>。</p>
+  <div class="actions">
+    <button type="button" class="primary" data-consent="all">接受全部</button>
+    <button type="button" data-consent="necessary">只用必要 cookies</button>
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var KEY = 'cookie-consent';
+    var b = document.getElementById('cookie-banner');
+    var get = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    if (!get()) b.classList.add('show');
+    b.addEventListener('click', function (e) {
+      var v = e.target && e.target.getAttribute('data-consent');
+      if (!v) return;
+      try { localStorage.setItem(KEY, v); } catch (err) {}
+      b.classList.remove('show');
+    });
+    document.querySelectorAll('[data-cookie-settings]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); b.classList.add('show'); });
+    });
+  })();
+</script>

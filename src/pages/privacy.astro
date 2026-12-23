@@ -1,0 +1,57 @@
+---
+import StaticPage from '../layouts/StaticPage.astro';
+import { SITE } from '../../site.config.mjs';
+---
+<StaticPage title="私隱政策" path="/privacy/" description={`${SITE.name} 私隱政策：說明我哋收集咩資料、cookies 用途、Google AdSense 第三方廣告及你嘅選擇。`} updated="2026年12月23日">
+  <p>{SITE.name}（下稱「本站」、「我哋」）重視你嘅私隱。本政策說明你瀏覽 {SITE.url.replace('https://', '')} 時，我哋及第三方可能收集嘅資料、用途，以及你可以點樣控制。本站會參考香港《個人資料（私隱）條例》（第486章）嘅原則處理個人資料。</p>
+
+  <h2>1. 我哋收集嘅資料</h2>
+  <ul>
+    <li><strong>你主動提供嘅資料</strong>：例如你經聯絡渠道傳送嘅姓名、電郵及訊息內容，只會用嚟回覆你嘅查詢。</li>
+    <li><strong>自動收集嘅技術資料</strong>：例如瀏覽器類型、裝置、瀏覽嘅頁面、到訪時間及大約地區。呢啲資料可能由網站寄存服務（GitHub Pages）嘅伺服器記錄，或者由日後加入嘅分析及廣告服務經 cookies 收集。</li>
+  </ul>
+  <p>本站唔會要求你登記帳戶，亦唔會收集身份證號碼、信用卡號碼等敏感資料。</p>
+
+  <h2>2. Cookies 及類似技術</h2>
+  <p>Cookies 係網站儲存喺你瀏覽器入面嘅細小文字檔。本站使用：</p>
+  <ul>
+    <li><strong>必要儲存</strong>：喺你瀏覽器嘅 localStorage 記住你對 Cookie 通知嘅選擇（「接受全部」或「只用必要 cookies」）。</li>
+    <li><strong>分析 cookies（如啟用）</strong>：用嚟了解讀者最常睇邊類文章，以改善內容。</li>
+    <li><strong>廣告 cookies（如啟用）</strong>：見下文第 3 節。</li>
+  </ul>
+  <p>你可以隨時按頁尾「Cookie 設定」重新選擇，亦可以喺瀏覽器設定中刪除或封鎖 cookies；封鎖 cookies 可能令部分功能未能正常運作。</p>
+
+  <h2>3. Google AdSense 及第三方廣告</h2>
+  <p>本站可能使用 Google AdSense 顯示廣告。有關安排如下：</p>
+  <ul>
+    <li>第三方供應商（包括 Google）會使用 cookies，根據用戶之前瀏覽本站或其他網站嘅紀錄投放廣告。</li>
+    <li>Google 使用廣告 cookies，令 Google 及其合作夥伴可以根據用戶瀏覽本站及／或互聯網上其他網站嘅情況，向用戶顯示廣告。</li>
+    <li>你可以前往 Google <a href="https://adssettings.google.com/" rel="noopener" target="_blank">廣告設定</a>停用個人化廣告；亦可以到 <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a> 停用第三方供應商用於個人化廣告嘅 cookies。</li>
+    <li>如你喺本站 Cookie 通知選擇「只用必要 cookies」，本站會要求 Google 只顯示<strong>非個人化廣告</strong>（非個人化廣告仍可能使用 cookies 作頻率上限、防欺詐等用途）。</li>
+    <li>了解 Google 如何使用合作網站資料：<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">Google 使用合作夥伴網站或應用程式資料的方式</a>。</li>
+  </ul>
+  <p>第三方廣告商嘅資料處理受其本身私隱政策約束，本站無法控制佢哋使用嘅 cookies。</p>
+
+  <h2>4. 資料用途</h2>
+  <ul>
+    <li>回覆你嘅查詢及處理資料更正要求；</li>
+    <li>分析網站流量、改善內容及版面；</li>
+    <li>顯示廣告以維持網站營運（如啟用）；</li>
+    <li>保障網站安全及遵守法律要求。</li>
+  </ul>
+
+  <h2>5. 資料披露及保留</h2>
+  <p>我哋唔會出售你嘅個人資料。除非法律要求，或者為提供上述服務而需要交由服務供應商（例如網站寄存、分析或廣告服務）處理，否則唔會向第三方披露。查詢資料只會保留至處理完畢所需時間。</p>
+
+  <h2>6. 外部連結</h2>
+  <p>本站文章會連結至政府、商場、銀行等外部網站。呢啲網站有自己嘅私隱政策，本站對其內容及做法不負責任。</p>
+
+  <h2>7. 兒童私隱</h2>
+  <p>本站內容並非針對 13 歲以下兒童，我哋亦唔會刻意收集兒童嘅個人資料。</p>
+
+  <h2>8. 查閱及更正資料</h2>
+  <p>你有權要求查閱或更正我哋持有關於你嘅個人資料，請經<a href="/contact/">聯絡我們</a>頁面提出。</p>
+
+  <h2>9. 政策更新</h2>
+  <p>我哋可能不時更新本政策，更新後會修改本頁「最後更新」日期。繼續使用本站即表示你接受更新後嘅政策。</p>
+</StaticPage>

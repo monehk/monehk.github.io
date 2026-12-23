@@ -1,0 +1,23 @@
+---
+import StaticPage from '../layouts/StaticPage.astro';
+import { SITE, AUTHORS, CATEGORIES } from '../../site.config.mjs';
+---
+<StaticPage title="關於我們" path="/about/" description={`認識 ${SITE.name}：一個專注香港理財、慳錢同著數資訊嘅網站，內容以官方來源為本。`} updated="2026年12月23日">
+  <p>{SITE.name} 係一個以香港讀者為對象嘅理財生活網站，主力整理<strong>日常慳錢、政府津貼、借貸知識、置業稅務同商場優惠</strong>等實用資訊。我哋希望用簡單直接嘅廣東話，幫你喺幾分鐘內搞清楚「幾錢、點申請、要留意咩」。</p>
+  <h2>我哋寫咩</h2>
+  <ul>{Object.values(CATEGORIES).map((c) => <li><strong>{c.name}</strong>：{c.description}</li>)}</ul>
+  <h2>編輯原則</h2>
+  <ul>
+    <li><strong>官方來源優先</strong>：金額、限額、日期一律返查政府部門（例如社會福利署、稅務局、房屋委員會）、法例或商場官方網頁，並喺文中註明。</li>
+    <li><strong>標明核對日期</strong>：每篇文章頂部都有「最後更新」日期；政策或優惠有變，我哋會更新內容。</li>
+    <li><strong>唔確定就講明</strong>：未有官方公布或者可能隨時變動嘅數字，會寫明「以官方最新公布為準」，唔會估數。</li>
+    <li><strong>獨立撰寫</strong>：文章由編輯自行搜集資料及撰寫；本站並非任何銀行、財務公司或商場嘅代理。</li>
+    <li><strong>不構成建議</strong>：內容只供一般參考，詳情請參閱<a href="/disclaimer/">免責聲明</a>。</li>
+  </ul>
+  <h2>編輯團隊</h2>
+  {Object.values(AUTHORS).map((a) => <p><a href={`/author/${a.slug}/`}><strong>{a.name}</strong></a>（{a.title}）：{a.bio}</p>)}
+  <h2>廣告及收入</h2>
+  <p>為維持網站營運，本站日後可能透過 Google AdSense 等廣告服務顯示廣告。廣告內容由第三方提供，與編輯內容分開處理，不會影響文章立場。有關 cookies 及廣告嘅詳情，請參閱<a href="/privacy/">私隱政策</a>。</p>
+  <h2>聯絡我們</h2>
+  <p>發現資料過時或者有錯？歡迎經<a href="/contact/">聯絡我們</a>頁面話我哋知，我哋會盡快核實及更正。</p>
+</StaticPage>
