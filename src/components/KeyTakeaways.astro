@@ -1,0 +1,14 @@
+---
+// 「30秒重點」fact sheet：frontmatter takeaways（3–4 點）
+import { formatDate, isoDate } from '../lib/posts';
+const { items = [], updated } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="facts" aria-labelledby="facts-h">
+    <header class="facts-head">
+      <h2 id="facts-h"><span aria-hidden="true">◆</span> 30秒重點</h2>
+      {updated && <span class="facts-date">核對：<time datetime={isoDate(updated)}>{formatDate(updated)}</time></span>}
+    </header>
+    <ol class="facts-list">{items.map((t) => <li set:html={t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')} />)}</ol>
+  </section>
+)}

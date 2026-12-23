@@ -4,7 +4,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PostCard from '../components/PostCard.astro';
 import AdSlot from '../components/AdSlot.astro';
-import { SITE, AUTHORS, ADSENSE } from '../../site.config.mjs';
+import KeyTakeaways from '../components/KeyTakeaways.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SITE, AUTHORS, ADSENSE, newsletterForm } from '../../site.config.mjs';
 import { getPosts, postUrl, categoryUrl, categoryName, tagUrl, formatDate, readingMinutes, relatedPosts, absUrl, breadcrumbLd, isoDate } from '../lib/posts';
 
 export async function getStaticPaths() {
@@ -21,6 +23,8 @@ const related = relatedPosts(post, all, 3);
 const minutes = readingMinutes(post.body);
 const updated = d.updated ?? d.date;
 const url = absUrl(postUrl(post));
+const nl = !!newsletterForm();
+const changelog = [...(d.changelog ?? [])].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 const crumbs = [
   { name: '首頁', href: '/' },
   { name: categoryName(d.category), href: categoryUrl(d.category) },
@@ -44,33 +48,36 @@ if (d.faq?.length) {
 ---
 <BaseLayout title={d.title} description={d.description} image={d.cover} imageAlt={d.coverAlt} type="article" jsonLd={jsonLd}
   publishedTime={isoDate(d.date)} modifiedTime={isoDate(updated)} section={categoryName(d.category)} activeCategory={d.category}>
+  <div class="article-top">
+    <div class="wrap"><header class="article-header">
+      <Breadcrumbs items={crumbs} />
+      <a class="eyebrow" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
+      <h1>{d.title}</h1>
+      <p class="article-deck">{d.description}</p>
+      <div class="byline">
+        <span class="checked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>最後核對：<time datetime={isoDate(updated)}>{formatDate(updated)}</time></span>
+        <span class="who"><span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span><a href={`/author/${author.slug}/`}>{author.name}</a></span>
+        <span>發佈 <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></span>
+        <span>閱讀時間 {minutes} 分鐘</span>
+        <button type="button" class="share-btn" data-share data-title={d.title} data-url={url} data-pagefind-ignore>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>分享</span>
+        </button>
+      </div>
+    </header></div>
+  </div>
   <div class="wrap article-layout">
-    <article data-pagefind-body>
-      <header class="article-header">
-        <Breadcrumbs items={crumbs} />
-        <h1>{d.title}</h1>
-        <div class="byline">
-          <a class="tag-label" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
-          <span class="avatar" aria-hidden="true">{author.name.slice(0, 1)}</span>
-          <a href={`/author/${author.slug}/`}>{author.name}</a>
-          <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
-          <span>閱讀時間 {minutes} 分鐘</span>
-          <button type="button" class="share-btn" data-share data-title={d.title} data-url={url} data-pagefind-ignore>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-            <span>分享</span>
-          </button>
-        </div>
-        <figure class="cover">
-          <img src={d.cover} alt={d.coverAlt} width="1200" height="675" fetchpriority="high" decoding="async" />
-          {d.coverCredit && <figcaption>{d.coverCreditUrl ? <a href={d.coverCreditUrl} rel="nofollow noopener" target="_blank">{d.coverCredit}</a> : d.coverCredit}</figcaption>}
-        </figure>
-      </header>
+    <article class="article-main" data-pagefind-body>
+      <KeyTakeaways items={d.takeaways ?? []} updated={updated} />
 
-      <p class="updated-note" style="margin-top:16px">最後更新：<time datetime={isoDate(updated)}>{formatDate(updated)}</time>｜資料以政府部門、機構或商場官方最新公布為準。</p>
+      <figure class="cover">
+        <img src={d.cover} alt={d.coverAlt} width="1200" height="675" fetchpriority="high" decoding="async" />
+        {d.coverCredit && <figcaption>{d.coverCreditUrl ? <a href={d.coverCreditUrl} rel="nofollow noopener" target="_blank">{d.coverCredit}</a> : d.coverCredit}</figcaption>}
+      </figure>
 
       {toc.length > 2 && (
-        <details class="toc" open data-pagefind-ignore>
-          <summary>文章目錄</summary>
+        <details class="toc toc-mobile" data-pagefind-ignore>
+          <summary>文章目錄（{toc.filter((h) => h.depth === 2).length} 節）</summary>
           <ol>{toc.map((h) => <li class={`h${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
         </details>
       )}
@@ -80,13 +87,22 @@ if (d.faq?.length) {
       </div>
 
       {d.faq?.length && (
-        <section class="faq prose" aria-labelledby="faq">
+        <section class="faq" aria-labelledby="faq">
           <h2 id="faq">常見問題 FAQ</h2>
           {d.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
         </section>
       )}
 
+      {changelog.length > 0 && (
+        <aside class="changelog" aria-label="更新紀錄">
+          <strong>更新紀錄</strong>
+          <ul>{changelog.map((c) => <li><time datetime={isoDate(c.date)}>{formatDate(c.date)}</time>：{c.note}</li>)}</ul>
+        </aside>
+      )}
+
       <AdSlot position="after-content" slot={ADSENSE.slots.afterContent} />
+
+      <Newsletter variant="inline" id="nl-article" />
 
       {d.tags.length > 0 && (
         <ul class="post-tags" aria-label="標籤" data-pagefind-ignore>{d.tags.map((t) => <li><a href={tagUrl(t)}>#{t}</a></li>)}</ul>
@@ -100,15 +116,28 @@ if (d.faq?.length) {
       {related.length > 0 && (
         <section class="related" aria-labelledby="related-h" data-pagefind-ignore>
           <h2 id="related-h">相關文章</h2>
-          <div class="grid">{related.map((p) => <PostCard post={p} />)}</div>
+          <div class="grid">{related.map((p) => <PostCard post={p} hideExcerpt />)}</div>
         </section>
       )}
     </article>
 
     <aside class="sidebar" data-pagefind-ignore>
+      {toc.length > 2 && (
+        <nav class="box toc toc-side" aria-label="文章目錄">
+          <h2>本文目錄</h2>
+          <ol>{toc.map((h) => <li class={`h${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      {nl && (
+        <div class="box side-cta">
+          <h2>電郵訂閱</h2>
+          <p>每星期一封，香港最新慳錢著數，資料有變第一時間通知。</p>
+          <a class="btn btn--cta btn--block" href="#nl-article-email">免費訂閱</a>
+        </div>
+      )}
       <div class="box">
         <h2>最新文章</h2>
-        <ul>{all.filter((p) => p.id !== post.id).slice(0, 6).map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul>
+        <ul>{all.filter((p) => p.id !== post.id).slice(0, 5).map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul>
       </div>
       <AdSlot position="sidebar" slot={ADSENSE.slots.sidebar} />
     </aside>
@@ -124,5 +153,15 @@ if (d.faq?.length) {
         else { window.prompt('複製呢條連結：', data.url); }
       });
     });
+    // 桌面目錄：標示目前閱讀位置
+    (function () {
+      var links = [].slice.call(document.querySelectorAll('.toc-side a'));
+      if (!links.length || !('IntersectionObserver' in window)) return;
+      var map = {}; links.forEach(function (a) { map[decodeURIComponent(a.hash.slice(1))] = a; });
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting && map[e.target.id]) { links.forEach(function (l) { l.classList.remove('is-active'); }); map[e.target.id].classList.add('is-active'); } });
+      }, { rootMargin: '-80px 0px -70% 0px' });
+      Object.keys(map).forEach(function (id) { var el = document.getElementById(id); el && io.observe(el); });
+    })();
   </script>
 </BaseLayout>

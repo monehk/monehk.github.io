@@ -14,8 +14,8 @@ const crumbs = [{ name: '首頁', href: '/' }, { name: '文章彙整', href: '/a
 const title = current > 1 ? `全部文章（第 ${current} 頁）` : '全部文章';
 ---
 <BaseLayout title={title} description={`${SITE.name} 全部 ${total} 篇理財慳錢文章，按發佈日期排列。`} jsonLd={[breadcrumbLd(crumbs)]}>
+  <div class="page-hero"><header class="wrap page-head"><Breadcrumbs items={crumbs} /><h1>{title}</h1><p>共 {total} 篇文章，最新排先。</p></header></div>
   <div class="wrap">
-    <header class="page-head"><Breadcrumbs items={crumbs} /><h1>{title}</h1><p>共 {total} 篇文章，最新排先。</p></header>
     <div class="grid section">{items.map((p) => <PostCard post={p} />)}</div>
     <Pagination base="/archive/" current={current} last={last} />
   </div>

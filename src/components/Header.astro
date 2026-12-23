@@ -2,22 +2,66 @@
 import { SITE, CATEGORIES } from '../../site.config.mjs';
 const { active } = Astro.props;
 ---
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="wrap bar">
     <a class="logo" href="/" aria-label={`${SITE.name} 首頁`}>
-      <span class="logo-mark" aria-hidden="true">$</span>
-      <span>{SITE.name}</span>
-      <small>{SITE.tagline}</small>
+      <span class="logo-mark" aria-hidden="true">M</span>
+      <span class="logo-text"><span class="logo-name">{SITE.name}</span><span class="logo-sub">{SITE.tagline}</span></span>
     </a>
-    <a class="header-search" href="/search/" aria-label="搜尋文章">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-    </a>
+    <nav class="nav-main" aria-label="主要分類">
+      <ul>
+        {Object.entries(CATEGORIES).map(([key, c]) => (
+          <li><a href={`/category/${key}/`} aria-current={active === key ? 'page' : undefined}>{c.name}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="bar-actions">
+      <a class="icon-btn" href="/search/" aria-label="搜尋文章">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      </a>
+      <a class="btn btn--primary btn--sm header-cta" href="/subscribe/">免費訂閱</a>
+      <button class="icon-btn menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer" data-menu-open>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
-  <nav class="nav-cats" aria-label="文章分類">
-    <ul>
-      {Object.entries(CATEGORIES).map(([key, c]) => (
-        <li><a href={`/category/${key}/`} aria-current={active === key ? 'page' : undefined}>{c.name}</a></li>
-      ))}
-    </ul>
-  </nav>
+  <div class="drawer" id="drawer" hidden data-drawer>
+    <div class="drawer-backdrop" data-menu-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="網站選單">
+      <div class="drawer-head">
+        <span class="logo-name">{SITE.name}</span>
+        <button class="icon-btn" type="button" aria-label="關閉選單" data-menu-close>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="drawer-label">內容範疇</p>
+      <ul class="drawer-list">
+        {Object.entries(CATEGORIES).map(([key, c]) => (
+          <li><a href={`/category/${key}/`} aria-current={active === key ? 'page' : undefined}>{c.name}<span aria-hidden="true">›</span></a></li>
+        ))}
+      </ul>
+      <p class="drawer-label">更多</p>
+      <ul class="drawer-list drawer-list--small">
+        <li><a href="/archive/">全部文章</a></li>
+        <li><a href="/search/">搜尋</a></li>
+        <li><a href="/about/">關於我們</a></li>
+        <li><a href="/contact/">聯絡我們</a></li>
+      </ul>
+      <a class="btn btn--primary btn--block" href="/subscribe/">免費訂閱</a>
+    </div>
+  </div>
 </header>
+<script is:inline>
+  (function () {
+    var d = document.querySelector('[data-drawer]'); if (!d) return;
+    var openBtn = document.querySelector('[data-menu-open]');
+    function set(open) {
+      if (open) { d.hidden = false; requestAnimationFrame(function () { d.classList.add('is-open'); }); document.documentElement.classList.add('no-scroll'); var f = d.querySelector('a,button'); f && f.focus(); }
+      else { d.classList.remove('is-open'); document.documentElement.classList.remove('no-scroll'); setTimeout(function () { d.hidden = true; }, 200); openBtn.focus(); }
+      openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    openBtn.addEventListener('click', function () { set(true); });
+    d.querySelectorAll('[data-menu-close]').forEach(function (b) { b.addEventListener('click', function () { set(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) set(false); });
+  })();
+</script>

@@ -1,19 +1,20 @@
 ---
 import { postUrl, categoryUrl, categoryName, formatDate, readingMinutes, isoDate } from '../lib/posts';
-const { post, feature = false, eager = false } = Astro.props;
+const { post, feature = false, eager = false, hideExcerpt = false, row = false } = Astro.props;
 const d = post.data;
 ---
-<article class={`card${feature ? ' card--feature' : ''}`}>
+<article class={`card${feature ? ' card--feature' : ''}${row ? ' card--row' : ''}`}>
   <a class="card-img" href={postUrl(post)} tabindex="-1" aria-hidden="true">
-    <img src={d.cover} alt={d.coverAlt} width="1200" height="675" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <img src={d.cover} alt={d.coverAlt} width="1200" height="675" loading={eager ? 'eager' : 'lazy'} fetchpriority={feature && eager ? 'high' : undefined} decoding="async" />
   </a>
   <div class="card-body">
-    <div class="meta">
-      <a class="tag-label" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
-      <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
-      <span>· {readingMinutes(post.body)} 分鐘</span>
-    </div>
+    <a class="eyebrow" href={categoryUrl(d.category)}>{categoryName(d.category)}</a>
     <h3 class="card-title"><a href={postUrl(post)}>{d.title}</a></h3>
-    <p class="card-excerpt">{d.description}</p>
+    {!hideExcerpt && <p class="card-excerpt">{d.description}</p>}
+    <div class="meta">
+      <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingMinutes(post.body)} 分鐘閱讀</span>
+    </div>
   </div>
 </article>

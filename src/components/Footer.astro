@@ -1,32 +1,49 @@
 ---
 import { SITE, CATEGORIES } from '../../site.config.mjs';
+import Newsletter from './Newsletter.astro';
+import ContactEmail from './ContactEmail.astro';
 const year = new Date().getFullYear();
+const { showNewsletter = true } = Astro.props;
 ---
 <footer class="site-footer">
+  {showNewsletter && <div class="footer-nl"><div class="wrap"><Newsletter variant="footer" id="nl-footer" /></div></div>}
   <div class="wrap">
     <div class="footer-grid">
-      <div>
-        <h2>{SITE.name}</h2>
-        <p style="margin:0">{SITE.tagline}。本站內容只供一般參考，不構成任何財務、法律或投資建議；數字及優惠以官方最新公布為準。</p>
+      <div class="footer-brand">
+        <a class="logo logo--light" href="/" aria-label={`${SITE.name} 首頁`}>
+          <span class="logo-mark" aria-hidden="true">M</span>
+          <span class="logo-text"><span class="logo-name">{SITE.name}</span><span class="logo-sub">{SITE.tagline}</span></span>
+        </a>
+        <p>獨立編輯嘅香港理財資訊網站。每篇文章返查政府部門、法例及機構官方網頁，並列明最後核對日期。</p>
+        {SITE.contactEmail && <p class="footer-contact">編輯部電郵：<ContactEmail /></p>}
       </div>
-      <div>
-        <h2>分類</h2>
+      <nav aria-label="內容範疇">
+        <h2>內容範疇</h2>
         <ul>{Object.entries(CATEGORIES).map(([k, c]) => <li><a href={`/category/${k}/`}>{c.name}</a></li>)}</ul>
-      </div>
-      <div>
+      </nav>
+      <nav aria-label="關於本站">
         <h2>關於本站</h2>
         <ul>
           <li><a href="/about/">關於我們</a></li>
           <li><a href="/contact/">聯絡我們</a></li>
+          <li><a href="/subscribe/">電郵訂閱</a></li>
+          <li><a href="/archive/">文章彙整</a></li>
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="法律資訊">
+        <h2>法律資訊</h2>
+        <ul>
           <li><a href="/privacy/">私隱政策</a></li>
           <li><a href="/disclaimer/">免責聲明</a></li>
           <li><a href="/terms/">使用條款</a></li>
-          <li><a href="/archive/">文章彙整</a></li>
-          <li><a href="/rss.xml">RSS</a></li>
           <li><a href="#" data-cookie-settings>Cookie 設定</a></li>
         </ul>
-      </div>
+      </nav>
     </div>
-    <p class="copyright">© {SITE.foundedYear === year ? year : `${SITE.foundedYear}–${year}`} {SITE.name}. All rights reserved.</p>
+    <div class="footer-legal">
+      <p><strong>重要提示：</strong>{SITE.name} 係獨立資訊網站，並非銀行、保險公司、證券商或財務公司，<strong>未獲香港金融管理局（HKMA）或證券及期貨事務監察委員會（SFC）發牌或註冊，亦不是根據《放債人條例》領有牌照嘅放債人</strong>；本站不提供借貸、投資或保險產品，亦不代任何機構招攬客戶。所有內容只供一般參考，不構成任何財務、投資、稅務或法律建議；數字及優惠以有關機構最新公布為準，作重要決定前請向持牌專業人士查詢。</p>
+      <p class="copyright">© {SITE.foundedYear === year ? year : `${SITE.foundedYear}–${year}`} {SITE.name}. All rights reserved.</p>
+    </div>
   </div>
 </footer>

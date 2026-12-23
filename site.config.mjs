@@ -17,7 +17,7 @@ export const SITE = {
   ogLocale: 'zh_HK',
   // 聯絡電郵（聯絡我們、私隱政策會顯示）。⚠️ 申請 AdSense 前請填入你可收信嘅地址；
   // 留空時，聯絡頁只會顯示下面嘅 contactUrl（GitHub Issues）。
-  contactEmail: '',
+  contactEmail: 'ociaez@gmail.com',
   contactUrl: 'https://github.com/monehk/monehk.github.io/issues',
   // 每頁文章數（首頁「最新」、分類、標籤、彙整分頁）
   postsPerPage: 9,
@@ -67,3 +67,63 @@ export const ADSENSE = {
 };
 
 export const adsEnabled = () => /^ca-pub-\d{10,20}$/.test(ADSENSE.publisherId.trim());
+
+// =============================================================
+//  配色主題（THEME）
+//  改 THEME 一個字就換晒全站顏色。所有顏色會變成 CSS 變數（--c-primary、--c-accent…），
+//  衍生色（淺色底、文字用嘅深色 accent、accent 按鈕上嘅字色）由 src/lib/theme.mjs
+//  按 WCAG AA（4.5:1）自動計算，唔使手動調。
+// =============================================================
+export const THEMES = {
+  'navy-gold':        { label: '1 海軍藍・金',   primary: '#0B1F3A', accent: '#C9A227', bg: '#F5F7FA', text: '#1A2433', muted: '#5B6B80' },
+  'forest-champagne': { label: '2 森林綠・香檳', primary: '#0F3D33', accent: '#D4B26A', bg: '#F4F6F3', text: '#17231F', muted: '#5E6E68' },
+  'midnight-teal':    { label: '3 午夜藍・青綠', primary: '#0A1A2F', accent: '#14B8A6', bg: '#F3F7F9', text: '#0F1C2B', muted: '#5A6B7D' },
+  'burgundy-stone':   { label: '4 酒紅・石色',   primary: '#6B1E2E', accent: '#B8946A', bg: '#F7F4F2', text: '#2A1A1E', muted: '#76666A' },
+  'graphite-amber':   { label: '5 石墨・琥珀',   primary: '#1C1F24', accent: '#F59E0B', bg: '#F6F6F4', text: '#16181C', muted: '#6B6F76' },
+  // 6：白底＋信任藍＋橙（Harold 2026-12-23 核准嘅顏色角色）：
+  //    primary #0B3B60 = 導航／頁頭／表格標題列（配白字）
+  //    cta #C2410C = 全站唯一實色白字按鈕（訂閱／立即申請／睇優惠），hover #9A3412、active #7C2D12
+  //    deal = 優惠／最低價／優惠碼框：底 #ECFDF5、字 #047857、邊 #A7F3D0
+  //    tag  = 限時／折扣標籤：底 #FEF3C7、字 #92400E
+  //    accent #F97316 只用作細小非文字裝飾（圖示、底線、進度條），永遠唔放喺文字底
+  'trust-blue-orange': { label: '6 信任藍・橙', primary: '#0B3B60', accent: '#F97316', bg: '#FFFFFF', alt: '#F8FAFC', text: '#1E293B', muted: '#5B6B80',
+    accentInk: '#C2410C', success: '#10B981', successInk: '#047857',
+    cta: '#C2410C', ctaHover: '#9A3412', ctaActive: '#7C2D12',
+    dealBg: '#ECFDF5', dealFg: '#047857', dealBorder: '#A7F3D0', tagBg: '#FEF3C7', tagFg: '#92400E' },
+};
+// 現用主題（Harold 2026-12-23 最終揀 6 trust-blue-orange；之前試過 4 burgundy-stone）。build 時可用環境變數 MONEHK_THEME 臨時覆蓋（只供預覽截圖）。
+export const THEME = 'trust-blue-orange';
+
+// =============================================================
+//  電郵訂閱（Newsletter）
+//  provider 留空 = 全站唔顯示任何訂閱表格（首頁、文章尾、頁尾都唔出），
+//  /subscribe/ 頁只顯示「電郵訂閱即將推出」+ RSS，並設 noindex；唔會有壞咗嘅表格。
+//  開通方法（揀一個，填好對應欄位）：
+//   • buttondown：provider: 'buttondown'，buttondown.username = 你嘅 Buttondown 用戶名
+//       → 表格 POST 去 https://buttondown.com/api/emails/embed-subscribe/<username>
+//   • mailerlite：provider: 'mailerlite'，mailerlite.action = MailerLite 嵌入表格 HTML 入面
+//       <form action="…"> 嘅完整網址（https://assets.mailerlite.com/jsonp/<帳戶ID>/forms/<表格ID>/subscribe）
+//   • formspree：provider: 'formspree'，formspree.formId = Formspree 表格 ID（https://formspree.io/f/<formId>）
+//  ⚠️ 唔好作一個用戶名／ID；未開帳戶就保持留空。
+// =============================================================
+export const NEWSLETTER = {
+  provider: '', // '' | 'buttondown' | 'mailerlite' | 'formspree'
+  buttondown: { username: '' },
+  mailerlite: { action: '' },
+  formspree: { formId: '' },
+  heading: '每星期一封，香港最新慳錢著數',
+  blurb: '泊車優惠、津貼限額、稅務同借貸新規，有變動第一時間話你知。免費訂閱，隨時一撳取消。',
+};
+
+/** 根據 NEWSLETTER 設定，回傳表格設定；未設定好就回傳 null（即唔顯示表格） */
+export function newsletterForm() {
+  const n = NEWSLETTER;
+  const p = (n.provider || '').trim();
+  if (p === 'buttondown' && /^[A-Za-z0-9_-]+$/.test(n.buttondown.username.trim()))
+    return { provider: p, action: `https://buttondown.com/api/emails/embed-subscribe/${n.buttondown.username.trim()}`, emailName: 'email', hidden: { embed: '1' }, mode: 'no-cors' };
+  if (p === 'mailerlite' && /^https:\/\/[^\s"]+$/.test(n.mailerlite.action.trim()))
+    return { provider: p, action: n.mailerlite.action.trim(), emailName: 'fields[email]', hidden: { 'ml-submit': '1', anticsrf: 'true' }, mode: 'no-cors' };
+  if (p === 'formspree' && /^[A-Za-z0-9]+$/.test(n.formspree.formId.trim()))
+    return { provider: p, action: `https://formspree.io/f/${n.formspree.formId.trim()}`, emailName: 'email', hidden: {}, mode: 'cors', honeypotName: '_gotcha' };
+  return null;
+}

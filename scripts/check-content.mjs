@@ -1,10 +1,11 @@
 // 文章質素檢查：node scripts/check-content.mjs
-// 檢查：frontmatter 必填欄位、封面檔案存在、slug 唔撞靜態頁、正文＋FAQ 中文字數（只計漢字）≥1500、H2 數量
+// 檢查：frontmatter 必填欄位、封面檔案存在、slug 唔撞靜態頁、正文＋FAQ 中文字數（只計漢字）≥1500、H2 數量、
+//       「30秒重點」3–4 點、更新紀錄、唔可以用其他網站嘅套語（例如「本文截至…為你全面整理」）
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIR = 'src/content/posts';
-const RESERVED = ['about', 'contact', 'privacy', 'disclaimer', 'terms', 'search', 'archive', 'category', 'tag', 'author', '404', 'rss.xml', 'sitemap.xml', 'robots.txt', 'images', 'pagefind'];
+const RESERVED = ['about', 'contact', 'privacy', 'disclaimer', 'terms', 'search', 'archive', 'category', 'tag', 'author', '404', 'rss.xml', 'sitemap.xml', 'robots.txt', 'images', 'pagefind', 'subscribe'];
 const MIN_CJK = 1500;
 let failed = false;
 for (const f of readdirSync(DIR).filter((x) => x.endsWith('.md'))) {
@@ -25,7 +26,12 @@ for (const f of readdirSync(DIR).filter((x) => x.endsWith('.md'))) {
   if (cjk < MIN_CJK) problems.push(`正文＋FAQ 中文字數 ${cjk} < ${MIN_CJK}`);
   if (h2 < 4) problems.push(`H2 只有 ${h2} 個`);
   if (!/^faq:/m.test(fm)) problems.push('未有 faq');
-  console.log(`${problems.length ? '✗' : '✓'} ${slug}  中文字數(正文+FAQ)=${cjk}  H2=${h2}${problems.length ? '  → ' + problems.join('；') : ''}`);
+  const tk = (fm.match(/^takeaways:\n((?:  - .*\n?)+)/m) || [, ''])[1].split('\n').filter((l) => l.startsWith('  - ')).length;
+  if (tk < 3 || tk > 4) problems.push(`30秒重點（takeaways）要 3–4 點，而家 ${tk} 點`);
+  if (!/^changelog:/m.test(fm)) problems.push('未有 changelog（更新紀錄）');
+  if (!/^updated:/m.test(fm)) problems.push('未有 updated（最後核對日期）');
+  for (const banned of ['本文截至', '為你全面整理', '為你整理', '資料核對日期：']) if (body.includes(banned)) problems.push(`用咗套語「${banned}」`);
+  console.log(`${problems.length ? '✗' : '✓'} ${slug}  中文字數(正文+FAQ)=${cjk}  H2=${h2}  重點=${tk}${problems.length ? '  → ' + problems.join('；') : ''}`);
   if (problems.length) failed = true;
 }
 process.exit(failed ? 1 : 0);

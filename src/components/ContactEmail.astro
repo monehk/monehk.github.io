@@ -1,0 +1,11 @@
+---
+// 輕度防爬：HTML 只有倒轉咗嘅字串，由 JS 砌返 mailto；無 JS 時顯示「[at] [dot]」文字
+import { SITE } from '../../site.config.mjs';
+const { label } = Astro.props;
+const email = (SITE.contactEmail || '').trim();
+const [u = '', d = ''] = email.split('@');
+const rev = (s) => s.split('').reverse().join('');
+---
+{email && (
+  <span class="email-obf" data-u={rev(u)} data-d={rev(d)} data-label={label || ''}><noscript>{u} [at] {d.replace(/\./g, ' [dot] ')}</noscript></span>
+)}

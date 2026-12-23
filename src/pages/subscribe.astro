@@ -1,0 +1,33 @@
+---
+import StaticPage from '../layouts/StaticPage.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { SITE, NEWSLETTER, newsletterForm } from '../../site.config.mjs';
+const on = !!newsletterForm();
+---
+<StaticPage title="電郵訂閱" path="/subscribe/" noindex={!on}
+  description={`訂閱 ${SITE.name} 電子報：${NEWSLETTER.heading}。泊車優惠、政府津貼、稅務及借貸規管有更新即通知你。`}>
+  {on ? (
+    <Fragment>
+      <p>{NEWSLETTER.blurb}</p>
+      <Newsletter variant="page" id="nl-page" />
+      <h2>你會收到咩</h2>
+      <ul>
+        <li><strong>每星期最多一封</strong>：精選本週新文章同重要更新，唔會日日轟炸你。</li>
+        <li><strong>數字有變即提你</strong>：例如津貼限額、免稅額、商場泊車條款調整，我哋核實官方公布後先寄出。</li>
+        <li><strong>唔賣產品</strong>：{SITE.name} 係獨立資訊網站，電子報唔會推銷貸款、保險或投資產品。</li>
+      </ul>
+      <h2>私隱同取消訂閱</h2>
+      <p>我哋只會用你嘅電郵寄送電子報，唔會出售或轉交第三方作推廣用途。每封電郵底部都有「取消訂閱」連結，一撳即退。詳情請睇<a href="/privacy/#newsletter">私隱政策</a>。</p>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <div class="notice"><strong>電郵訂閱即將推出。</strong>我哋準備緊每星期一封嘅電子報——「{NEWSLETTER.heading}」。開通之後呢度會有訂閱表格。</div>
+      <h2>未開通之前，可以點追？</h2>
+      <ul>
+        <li>用 RSS 閱讀器訂閱 <a href="/rss.xml">{SITE.name} RSS</a>，新文章一出就收到。</li>
+        <li>收藏<a href="/archive/">全部文章</a>頁面，每篇都標明最後核對日期。</li>
+        <li>有題目想我哋寫？經<a href="/contact/">聯絡我們</a>話我哋知。</li>
+      </ul>
+    </Fragment>
+  )}
+</StaticPage>

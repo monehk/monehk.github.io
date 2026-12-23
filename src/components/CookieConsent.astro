@@ -13,15 +13,21 @@ import { SITE } from '../../site.config.mjs';
     var KEY = 'cookie-consent';
     var b = document.getElementById('cookie-banner');
     var get = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-    if (!get()) b.classList.add('show');
+    var root = document.documentElement;
+    // 只喺 banner 真係顯示時，先喺頁尾底部預留位置（banner 高度），收起後即刻移除
+    var reserve = function () { root.style.setProperty('--banner-h', (b.offsetHeight + 24) + 'px'); root.classList.add('has-cookie-banner'); };
+    var show = function () { b.classList.add('show'); reserve(); };
+    var hide = function () { b.classList.remove('show'); root.classList.remove('has-cookie-banner'); root.style.removeProperty('--banner-h'); };
+    if (!get()) show();
+    window.addEventListener('resize', function () { if (b.classList.contains('show')) reserve(); });
     b.addEventListener('click', function (e) {
       var v = e.target && e.target.getAttribute('data-consent');
       if (!v) return;
       try { localStorage.setItem(KEY, v); } catch (err) {}
-      b.classList.remove('show');
+      hide();
     });
     document.querySelectorAll('[data-cookie-settings]').forEach(function (a) {
-      a.addEventListener('click', function (e) { e.preventDefault(); b.classList.add('show'); });
+      a.addEventListener('click', function (e) { e.preventDefault(); show(); });
     });
   })();
 </script>

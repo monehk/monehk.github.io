@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { SITE, ADSENSE, adsEnabled } from '../../site.config.mjs';
+import { SITE, ADSENSE, adsEnabled, newsletterForm } from '../../site.config.mjs';
+import { themeCss, themeName } from '../lib/theme.mjs';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
@@ -18,26 +19,31 @@ interface Props {
   section?: string;
   activeCategory?: string;
   rawTitle?: boolean;
+  footerNewsletter?: boolean;
 }
 const {
   title, description = SITE.description, image = SITE.defaultOgImage, imageAlt = SITE.name,
-  type = 'website', jsonLd = [], noindex = false, publishedTime, modifiedTime, section, activeCategory, rawTitle = false,
+  type = 'website', jsonLd = [], noindex = false, publishedTime, modifiedTime, section, activeCategory, rawTitle = false, footerNewsletter = true,
 } = Astro.props;
 const fullTitle = rawTitle ? title : `${title}｜${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImage = new URL(image, SITE.url).toString();
 const ads = adsEnabled();
+const nl = !!newsletterForm();
+const theme = themeName();
+function themeVarsPrimary(n) { return themeCss(n).match(/--c-primary:(#[0-9A-F]{6})/i)[1]; }
 ---
 <!doctype html>
 <html lang="zh-HK">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   {noindex ? <meta name="robots" content="noindex,follow" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
-  <meta name="theme-color" content="#0d6e63" />
+  <meta name="theme-color" content={themeVarsPrimary(theme)} />
+  <style is:inline set:html={themeCss(theme)}></style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
   <link rel="sitemap" href="/sitemap.xml" />
@@ -76,13 +82,46 @@ const ads = adsEnabled();
     </script>
   )}
 </head>
-<body>
+<body data-theme={theme}>
   <a class="skip" href="#main">跳到主要內容</a>
   <Header active={activeCategory} />
   <main id="main">
     <slot />
   </main>
-  <Footer />
+  <Footer showNewsletter={footerNewsletter} />
   <CookieConsent />
+  {SITE.contactEmail && (
+    <script is:inline>
+      document.querySelectorAll('.email-obf').forEach(function (el) {
+        var r = function (s) { return s.split('').reverse().join(''); };
+        var e = r(el.dataset.u) + '@' + r(el.dataset.d), a = document.createElement('a');
+        a.href = 'mailto:' + e; a.textContent = el.dataset.label || e; el.textContent = ''; el.appendChild(a);
+      });
+    </script>
+  )}
+  {nl && (
+    <script is:inline>
+      document.querySelectorAll('form[data-nl]').forEach(function (f) {
+        var st = f.querySelector('.nl-status');
+        var say = function (cls, msg) { f.classList.remove('is-error', 'is-done', 'is-busy'); if (cls) f.classList.add(cls); st.textContent = msg; };
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var email = f.querySelector('input[type=email]'), ok = f.querySelector('input[name=consent]'), hp = f.querySelector('input[name="' + f.dataset.hp + '"]');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { say('is-error', '請輸入有效嘅電郵地址。'); email.focus(); return; }
+          if (!ok.checked) { say('is-error', '請先剔選同意私隱政策，先可以訂閱。'); ok.focus(); return; }
+          if (hp && hp.value) { say('is-done', '多謝訂閱！'); return; }
+          var fd = new FormData(f); fd.delete('consent'); if (f.dataset.hp !== '_gotcha') fd.delete(f.dataset.hp);
+          say('is-busy', '提交緊…');
+          var cors = f.dataset.mode === 'cors';
+          var opts = cors ? { method: 'POST', body: fd, headers: { Accept: 'application/json' } } : { method: 'POST', body: new URLSearchParams(fd), mode: 'no-cors' };
+          fetch(f.action, opts).then(function (res) {
+            if (cors && !res.ok) throw new Error('bad');
+            say('is-done', '差少少就完成！請去 ' + email.value.trim() + ' 嘅收件箱撳確認連結（無收到記得睇埋垃圾郵件）。');
+            f.reset();
+          }).catch(function () { say('is-error', '暫時未能提交，請稍後再試；如果一直唔得，可以經「聯絡我們」話我哋知。'); });
+        });
+      });
+    </script>
+  )}
 </body>
 </html>

@@ -1,0 +1,30 @@
+---
+// 電郵訂閱表格。NEWSLETTER.provider 未設定好（newsletterForm() 回傳 null）時乜都唔輸出。
+import { NEWSLETTER, newsletterForm, SITE } from '../../site.config.mjs';
+const { variant = 'inline', id = 'nl' } = Astro.props;
+const f = newsletterForm();
+const hp = f?.honeypotName || 'website';
+const headingTag = variant === 'page' ? 'h2' : 'h2';
+---
+{f && (
+  <form class={`nl nl--${variant}`} action={f.action} method="post" target="_blank" novalidate
+    data-nl data-mode={f.mode} data-email={f.emailName} data-hp={hp} data-provider={f.provider} aria-labelledby={`${id}-title`} data-pagefind-ignore>
+    <div class="nl-copy">
+      <p class="nl-eyebrow">電郵訂閱・免費</p>
+      <h2 class="nl-title" id={`${id}-title`}>{NEWSLETTER.heading}</h2>
+      <p class="nl-blurb">{NEWSLETTER.blurb}</p>
+    </div>
+    <div class="nl-body">
+      <div class="nl-row">
+        <label class="sr-only" for={`${id}-email`}>電郵地址</label>
+        <input class="nl-input" type="email" id={`${id}-email`} name={f.emailName} required autocomplete="email" inputmode="email" placeholder="你嘅電郵地址" />
+        {Object.entries(f.hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+        <button class="btn btn--accent nl-btn" type="submit">免費訂閱</button>
+      </div>
+      <div class="nl-hp" aria-hidden="true"><label>請留空<input type="text" name={hp} tabindex="-1" autocomplete="off" /></label></div>
+      <label class="nl-consent"><input type="checkbox" name="consent" value="yes" required />
+        <span>我同意 {SITE.name} 按<a href="/privacy/#newsletter">私隱政策</a>用我嘅電郵寄送電子報；每封信都有取消訂閱連結。</span></label>
+      <p class="nl-status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+)}
