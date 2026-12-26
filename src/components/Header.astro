@@ -26,7 +26,7 @@ const ctaLabel = nlOn ? '免費訂閱' : '電郵訂閱';
       <a class="icon-btn" href="/search/" aria-label="搜尋文章" aria-haspopup="dialog" aria-controls="search-ov" data-search-open>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       </a>
-      <a class="btn btn--primary btn--sm header-cta" href="/subscribe/">{ctaLabel}</a>
+      <a class="btn btn--primary btn--sm header-cta" href="/subscribe/" aria-label={ctaLabel}><span class="cta-long">{ctaLabel}</span><span class="cta-short" aria-hidden="true">訂閱</span></a>
       <button class="icon-btn menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer" data-menu-open>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>

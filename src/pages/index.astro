@@ -1,35 +1,26 @@
 ---
-// 通用財經首頁：所有文案、區塊、精選工具都由 site.config.mjs → HOME 控制（見 AGENTS.md「換品牌／換主題」）。
+// MoneHK 首頁 — 理性記帳與著數看板骨架（2026-12-26 去模板化）：深色金融首屏 + 3 張常用算賬工具數字卡 + 行情式緊湊列表行
+import '../styles/home.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
 import CategoryIcon from '../components/CategoryIcon.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { SITE, BRAND, HOME, CATEGORIES, newsletterForm } from '../../site.config.mjs';
-import { getPosts, postUrl, categoryUrl, absUrl } from '../lib/posts';
+import { getPosts, postUrl, categoryUrl, categoryName, readingMinutes, isoDate, absUrl } from '../lib/posts';
+
 const posts = await getPosts();
 const nl = !!newsletterForm();
-const shown = new Set();
-const take = (list, n) => { const out = list.filter((p) => !shown.has(p.id)).slice(0, n); out.forEach((p) => shown.add(p.id)); return out; };
-
-// 最新：頭條 + 2
-const [featured, ...side] = take(posts, 3);
-// 精選工具／指南
 const bySlug = Object.fromEntries(posts.map((p) => [p.id, p]));
-const highlights = (HOME.highlights ?? []).filter((t) => bySlug[t.slug]);
-highlights.forEach((t) => shown.add(t.slug)); // 精選工具用咗封面縮圖，唔好再喺下面卡片重複同一張圖
-// 分類區塊
-const blockMin = HOME.categoryBlockMin ?? 3;
-const blocks = [];
-for (const k of (HOME.categoryBlocks?.length ? HOME.categoryBlocks : Object.keys(CATEGORIES))) {
-  if (blocks.length >= (HOME.categoryBlockMax ?? 3) || !CATEGORIES[k]) continue;
-  const pool = posts.filter((p) => p.data.category === k && !shown.has(p.id));
-  if (pool.length < blockMin) continue; // 未出現過嘅文章唔夠就唔出（避免得一兩張卡嘅空區塊）
-  blocks.push({ key: k, cat: CATEGORIES[k], items: take(pool, 3) });
-}
-// 更多：未出現過嘅最新文章
-const more = take(posts, HOME.moreCount ?? 6);
 const counts = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, posts.filter((p) => p.data.category === k).length]));
 const h = HOME.hero;
+// 3 張常用算賬工具數字卡（連去對應攻略）
+const tools = [
+  { name: 'APR 實算', value: '4.7%', note: '月平息 0.2%', href: postUrl(bySlug['personal-loan-apr-explained'] ?? posts[0]) },
+  { name: '稅階速查', value: '$145,000', note: '2026/27 免稅額', href: postUrl(bySlug['salaries-tax-allowances-deductions-2026-27'] ?? posts[0]) },
+  { name: '津貼門檻', value: '$415,000', note: '長生津資產上限', href: postUrl(bySlug['old-age-living-allowance-2027'] ?? posts[0]) },
+];
+const latest = posts.slice(0, 8);
+const more = posts.slice(8, 16);
+const mmdd = (d: Date) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: SITE.locale, description: SITE.description,
     potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
@@ -37,81 +28,85 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title={`${SITE.name}｜${SITE.tagline}`} rawTitle jsonLd={jsonLd} footerNewsletter={!nl}>
-  <section class="hero" aria-labelledby="hero-h">
-    <div class="wrap">
-      {h.eyebrow && <p class="hero-eyebrow">{h.eyebrow}</p>}
-      <h1 id="hero-h">{h.title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
-      {h.sub && <p class="hero-sub">{h.sub}</p>}
-      <div class="hero-actions">
-        {h.primary && <a class="btn btn--cta" href={h.primary.href}>{h.primary.label}</a>}
-        {h.secondary && <a class="btn btn--ghost" href={h.secondary.href}>{h.secondary.label}</a>}
+  <section class="mh-hero" aria-labelledby="hero-h">
+    <div class="wrap mh-hero-in">
+      <p class="mh-kicker">香港日常開支・記帳・著數看板</p>
+      <h1 id="hero-h" class="mh-h1">{h.title.join('')}</h1>
+      <p class="mh-sub">{h.sub.split('——')[0]}</p>
+      <div class="mh-tools" aria-label="常用算賬工具">
+        {tools.map((t) => (
+          <a class="mh-tool" href={t.href}>
+            <span class="mh-tool-name">{t.name}<span class="mh-tool-arrow" aria-hidden="true"> →</span></span>
+            <span class="mh-tool-val num">{t.value}</span>
+            <span class="mh-tool-note">{t.note}</span>
+          </a>
+        ))}
       </div>
-      {h.note && <p class="hero-note">{h.note}</p>}
     </div>
   </section>
 
-  {featured && (
-    <section class="section" aria-labelledby="latest-h">
-      <div class="wrap">
-        <div class="section-head"><h2 id="latest-h">{HOME.latestTitle}</h2><a class="more" href="/archive/">全部文章</a></div>
-        <div class="grid grid--latest">
-          <PostCard post={featured} feature eager />
-          {side.map((p) => <PostCard post={p} />)}
-        </div>
-      </div>
-    </section>
-  )}
-
-  {highlights.length > 0 && (
-    <section class="section" aria-labelledby="tools-h">
-      <div class="wrap">
-        <div class="section-head"><h2 id="tools-h">{HOME.highlightsTitle}</h2></div>
-        <div class="tools">
-          {highlights.map((t) => (
-            <a class="tool" href={postUrl(bySlug[t.slug])}>
-              <img class="tool-thumb" src={bySlug[t.slug].data.cover} alt={bySlug[t.slug].data.coverAlt} width="168" height="94" loading="lazy" decoding="async" />
-              <span class="tool-text"><span class="tool-title">{t.title}</span><span class="tool-desc">{t.desc}</span></span>
-              <span class="tool-go" aria-hidden="true">→</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
-
-  {blocks.map((b) => (
-    <section class="section" aria-labelledby={`cat-${b.key}-h`}>
-      <div class="wrap">
-        <div class="section-head"><h2 id={`cat-${b.key}-h`}>{b.cat.name}</h2><a class="more" href={categoryUrl(b.key)}>更多{b.cat.name}</a></div>
-        <div class="grid">{b.items.map((p) => <PostCard post={p} />)}</div>
-      </div>
-    </section>
-  ))}
-
-  {more.length > 0 && (
-    <section class="section" aria-labelledby="more-h">
-      <div class="wrap">
-        <div class="section-head"><h2 id="more-h">{HOME.moreTitle}</h2><a class="more" href="/archive/">文章彙整</a></div>
-        <div class="grid">{more.map((p) => <PostCard post={p} />)}</div>
-      </div>
-    </section>
-  )}
-
-  <section class="section" aria-labelledby="scope-h">
+  <section class="mh-sec" aria-labelledby="mh-latest-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="scope-h">{HOME.browseTitle}</h2></div>
-      <ul class="chips">
-        {Object.entries(CATEGORIES).map(([k, c]) => (
-          <li><a class="chip" href={categoryUrl(k)}><CategoryIcon cat={k} size={18} /><span>{c.name}</span><span class="chip-count">{counts[k] > 0 ? counts[k] : '整理中'}</span></a></li>
+      <div class="mh-head"><h2 id="mh-latest-h">{HOME.latestTitle}</h2><a href="/archive/">全部文章 →</a></div>
+      <div class="mh-legend" aria-hidden="true"><span>日期 · 類別</span><span>標題 · 一句要點</span></div>
+      <ul class="mh-list">
+        {latest.map((p) => (
+          <li class="mh-row">
+            <div class="mh-row-side">
+              <time class="mh-date" datetime={isoDate(p.data.date)}>{mmdd(p.data.date)}</time>
+              <span class="mh-cat">{categoryName(p.data.category)}</span>
+            </div>
+            <div class="mh-row-main">
+              <h3 class="mh-row-title"><a href={postUrl(p)}>{p.data.title}</a></h3>
+              <p class="mh-row-desc">{p.data.description}</p>
+            </div>
+            <span class="mh-row-meta">{readingMinutes(p.body)} 分鐘</span>
+          </li>
         ))}
-        <li><a class="chip" href="/archive/"><svg class="cat-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><span>全部文章</span><span class="chip-count">{posts.length}</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mh-sec mh-sec--more" aria-labelledby="mh-more-h">
+    <div class="wrap">
+      <div class="mh-head"><h2 id="mh-more-h">{HOME.moreTitle}</h2><a href="/archive/">文章彙整 →</a></div>
+      <ul class="mh-list">
+        {more.map((p) => (
+          <li class="mh-row">
+            <div class="mh-row-side">
+              <time class="mh-date" datetime={isoDate(p.data.date)}>{mmdd(p.data.date)}</time>
+              <span class="mh-cat">{categoryName(p.data.category)}</span>
+            </div>
+            <div class="mh-row-main">
+              <h3 class="mh-row-title"><a href={postUrl(p)}>{p.data.title}</a></h3>
+              <p class="mh-row-desc">{p.data.description}</p>
+            </div>
+            <span class="mh-row-meta">{readingMinutes(p.body)} 分鐘</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mh-sec mh-browse" aria-labelledby="mh-browse-h">
+    <div class="wrap">
+      <div class="mh-head"><h2 id="mh-browse-h">{HOME.browseTitle}</h2></div>
+      <ul class="mh-chips">
+        {Object.entries(CATEGORIES).map(([k, c]) => (
+          <li><a class="mh-chip" href={categoryUrl(k)}><CategoryIcon cat={k} size={17} /><span>{c.name}</span><span class="mh-chip-n">{counts[k]}</span></a></li>
+        ))}
+        <li><a class="mh-chip" href="/archive/"><span>全部文章</span><span class="mh-chip-n">{posts.length}</span></a></li>
       </ul>
     </div>
   </section>
 
   {nl && (
-    <section class="section" aria-label="電郵訂閱">
+    <section class="mh-sec mh-nl" aria-label="電郵訂閱">
       <div class="wrap"><Newsletter variant="band" id="nl-home" /></div>
     </section>
   )}
+
+  <section class="mh-sec mh-about">
+    <div class="wrap"><p class="mh-note">{h.note}</p></div>
+  </section>
 </BaseLayout>

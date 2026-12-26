@@ -722,3 +722,20 @@ h1, h2, h3 { letter-spacing: 0; }
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; }
 body > .site-header, body > .site-footer { flex: none; }
+
+/* ---- Mobile header fit (2026-12-26): 4-item bar (logo + search + CTA + menu) fits 360px & 390px ---- */
+.cta-short { display: none; }
+@media (max-width: 430px) {
+  .site-header .bar { padding-left: 14px; padding-right: 14px; gap: 6px; }
+  .logo-img { height: 30px; }
+  .bar-actions { gap: 0; }
+  .icon-btn { width: 38px; height: 38px; }
+  .header-cta { padding: 0 10px; font-size: 13px; min-height: 36px; letter-spacing: 0; }
+  .cta-long { display: none; }
+  .cta-short { display: inline; }
+}
+@media (max-width: 360px) {
+  .site-header .bar { padding-left: 12px; padding-right: 12px; }
+  .logo-img { height: 26px; }
+  .header-cta { padding: 0 9px; }
+}
