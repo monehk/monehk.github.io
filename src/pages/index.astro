@@ -1,5 +1,5 @@
 ---
-// MoneHK 首頁 — 理性記帳與著數看板骨架（2026-12-26 去模板化）：深色金融首屏 + 3 張常用算賬工具數字卡 + 行情式緊湊列表行
+// MoneHK 首頁 — 理性記帳與著數看板骨架（2026-12-26）：深色金融首屏 + 3 張常用算賬工具數字卡 + 大圖文章卡片列表（最新 8 篇）
 import '../styles/home.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryIcon from '../components/CategoryIcon.astro';
@@ -19,7 +19,6 @@ const tools = [
   { name: '津貼門檻', value: '$415,000', note: '長生津資產上限', href: postUrl(bySlug['old-age-living-allowance-2027'] ?? posts[0]) },
 ];
 const latest = posts.slice(0, 8);
-const more = posts.slice(8, 16);
 const mmdd = (d: Date) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: SITE.locale, description: SITE.description,
@@ -48,43 +47,27 @@ const jsonLd = [
   <section class="mh-sec" aria-labelledby="mh-latest-h">
     <div class="wrap">
       <div class="mh-head"><h2 id="mh-latest-h">{HOME.latestTitle}</h2><a href="/archive/">全部文章 →</a></div>
-      <div class="mh-legend" aria-hidden="true"><span>日期 · 類別</span><span>標題 · 一句要點</span></div>
-      <ul class="mh-list">
+      <ul class="mh-cards">
         {latest.map((p) => (
-          <li class="mh-row">
-            <div class="mh-row-side">
-              <time class="mh-date" datetime={isoDate(p.data.date)}>{mmdd(p.data.date)}</time>
-              <span class="mh-cat">{categoryName(p.data.category)}</span>
+          <li class="mh-card">
+            <h3 class="mh-card-title"><a href={postUrl(p)}>{p.data.title}</a></h3>
+            <div class="mh-card-thumb">
+              <img src={p.data.cover} alt="" width="172" height="97" loading="lazy" decoding="async" />
             </div>
-            <div class="mh-row-main">
-              <h3 class="mh-row-title"><a href={postUrl(p)}>{p.data.title}</a></h3>
-              <p class="mh-row-desc">{p.data.description}</p>
+            <div class="mh-card-main">
+              <p class="mh-card-desc">{p.data.description}</p>
+              <p class="mh-card-meta">
+                <time datetime={isoDate(p.data.date)}>{mmdd(p.data.date)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{categoryName(p.data.category)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{readingMinutes(p.body)} 分鐘</span>
+              </p>
             </div>
-            <span class="mh-row-meta">{readingMinutes(p.body)} 分鐘</span>
           </li>
         ))}
       </ul>
-    </div>
-  </section>
-
-  <section class="mh-sec mh-sec--more" aria-labelledby="mh-more-h">
-    <div class="wrap">
-      <div class="mh-head"><h2 id="mh-more-h">{HOME.moreTitle}</h2><a href="/archive/">文章彙整 →</a></div>
-      <ul class="mh-list">
-        {more.map((p) => (
-          <li class="mh-row">
-            <div class="mh-row-side">
-              <time class="mh-date" datetime={isoDate(p.data.date)}>{mmdd(p.data.date)}</time>
-              <span class="mh-cat">{categoryName(p.data.category)}</span>
-            </div>
-            <div class="mh-row-main">
-              <h3 class="mh-row-title"><a href={postUrl(p)}>{p.data.title}</a></h3>
-              <p class="mh-row-desc">{p.data.description}</p>
-            </div>
-            <span class="mh-row-meta">{readingMinutes(p.body)} 分鐘</span>
-          </li>
-        ))}
-      </ul>
+      <div class="mh-all"><a class="btn btn--outline" href="/archive/">瀏覽全部文章（{posts.length} 篇）→</a></div>
     </div>
   </section>
 
