@@ -2,10 +2,10 @@
 import { SITE } from '../../site.config.mjs';
 ---
 <div class="cookie-banner" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie 使用通知">
-  <p style="margin:0">{SITE.name} 使用 cookies 記住你嘅偏好及分析流量；如日後啟用 Google AdSense，第三方廣告商（包括 Google）亦可能使用 cookies 顯示廣告。詳情請看<a href="/privacy/">私隱政策</a>。</p>
+  <p>我哋用 cookies 記住你嘅選擇，同統計最多人睇嘅著數同津貼攻略。詳情見<a href="/privacy/">私隱政策</a>。</p>
   <div class="actions">
-    <button type="button" class="primary" data-consent="all">接受全部</button>
-    <button type="button" data-consent="necessary">只用必要 cookies</button>
+    <button type="button" class="primary" data-consent="all">接受</button>
+    <button type="button" data-consent="necessary">只限必要</button>
   </div>
 </div>
 <script is:inline>
@@ -15,7 +15,7 @@ import { SITE } from '../../site.config.mjs';
     var get = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
     var root = document.documentElement;
     // 只喺 banner 真係顯示時，先喺頁尾底部預留位置（banner 高度），收起後即刻移除
-    var reserve = function () { root.style.setProperty('--banner-h', (b.offsetHeight + 24) + 'px'); root.classList.add('has-cookie-banner'); };
+    var reserve = function () { root.style.setProperty('--banner-h', (b.offsetHeight + 16) + 'px'); root.classList.add('has-cookie-banner'); };
     var show = function () { b.classList.add('show'); reserve(); };
     var hide = function () { b.classList.remove('show'); root.classList.remove('has-cookie-banner'); root.style.removeProperty('--banner-h'); };
     if (!get()) show();

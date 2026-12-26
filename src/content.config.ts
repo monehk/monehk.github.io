@@ -22,7 +22,7 @@ const posts = defineCollection({
     coverCreditUrl: z.string().url().optional(),
     author: z.enum(authorKeys).default('editor'),
     draft: z.boolean().default(false),
-    // 「30秒重點」：3–4 點，可用 **粗體** 標關鍵數字（文章頂 fact sheet）
+    // 「文章摘要」：3–4 點，可用 **粗體** 標關鍵數字（文章頂 fact sheet）
     takeaways: z.array(z.string().min(8)).min(3).max(4).optional(),
     // 「更新紀錄」：文末顯示，每次改內容加一行
     changelog: z.array(z.object({ date: z.coerce.date(), note: z.string() })).optional(),

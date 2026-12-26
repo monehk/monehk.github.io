@@ -15,7 +15,7 @@ const base = `/tag/${tagSlug(tagName)}/`;
 const crumbs = [{ name: '首頁', href: '/' }, { name: `#${tagName}`, href: base }];
 const title = current > 1 ? `#${tagName}（第 ${current} 頁）` : `#${tagName} 相關文章`;
 ---
-<BaseLayout title={title} description={`${SITE.name} 有關「${tagName}」嘅 ${total} 篇文章。`} jsonLd={[breadcrumbLd(crumbs)]}>
+<BaseLayout title={title} description={`${SITE.name} 有關「${tagName}」嘅 ${total} 篇文章。`} noindex jsonLd={[breadcrumbLd(crumbs)]}>
   <div class="page-hero"><header class="wrap page-head"><Breadcrumbs items={crumbs} /><h1>{title}</h1><p>共 {total} 篇</p></header></div>
   <div class="wrap">
     <div class="grid section">{items.map((p) => <PostCard post={p} />)}</div>

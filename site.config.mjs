@@ -42,7 +42,7 @@ export const BRAND = {
   favicon32: '/brand/favicon-32.png',
   appleTouchIcon: '/brand/apple-touch-icon.png', // 180×180，實色底
   footerIcon: '/brand/icon-72.png', // 頁尾細 icon（36px 顯示）
-  footerBlurb: '獨立編輯嘅香港理財資訊網站。每篇文章返查政府部門、法例及機構官方網頁，並列明最後核對日期。',
+  footerBlurb: 'MoneHK 計算香港日常開支同著數：泊車、政府津貼、稅務、信用卡同貸款。每篇文章返查政府部門、法例同機構官方網頁，並列明最後核對日期；數字同優惠以官方最新公布為準。',
 };
 
 // 頁尾連結（分類一欄自動由 CATEGORIES 生成）
@@ -57,18 +57,18 @@ export const FOOTER = {
 // =============================================================
 export const HOME = {
   hero: {
-    eyebrow: '獨立編輯・香港理財資訊',
-    title: ['睇清每一個數，', '先至做每一個理財決定。'], // 每個元素一行（桌面換行）
-    sub: '泊車收費、政府津貼、印花稅、貸款利率同報稅扣除——每篇攻略都附官方資料來源，並標明最後核對日期。',
-    note: '本站為獨立資訊網站，並非持牌金融機構。數字以各官方機構最新公布為準。',
+    eyebrow: '香港日常開支・津貼、稅務、泊車、卡數逐項計',
+    title: ['泊車、交稅、津貼、卡數，', '計清條數先至唔會蝕。'], // 每個元素一行（桌面換行）
+    sub: '商場泊車收費、政府津貼、印花稅、貸款利率同報稅扣除——每篇攻略都列明官方資料來源同最後核對日期，計法、例子同中伏位一次講晒。',
+    note: 'MoneHK 唔係持牌銀行、保險公司、證券商或財務公司；內容只供一般參考，數字同優惠以各官方機構最新公布為準。',
     primary: { label: '免費訂閱', href: '/subscribe/' },
     secondary: { label: '瀏覽全部攻略', href: '/archive/' },
   },
-  latestTitle: '最新攻略',
-  moreTitle: '更多實用攻略',
+  latestTitle: '最新慳錢攻略',
+  moreTitle: '更多香港日常開支攻略',
   moreCount: 6,
   // 精選工具／指南（留空陣列 = 唔顯示呢個區塊）。slug = 文章檔名；icon = 24×24 SVG path（stroke 線條）。
-  highlightsTitle: '一步步教你計',
+  highlightsTitle: '逐個數字教你計',
   highlights: [
     { slug: 'stamp-duty-calculation-2026', title: '印花稅計算', desc: '樓價 × 稅率表、邊際寬減逐級計', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>' },
     { slug: 'personal-loan-apr-explained', title: '貸款 APR 換算', desc: '月平息點樣換算成實際年利率', icon: '<path d="M4 19 19 4"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' },
@@ -78,16 +78,16 @@ export const HOME = {
   categoryBlocks: [],
   categoryBlockMin: 3,
   categoryBlockMax: 3, // 最多幾多個分類區塊
-  browseTitle: '按範疇瀏覽',
+  browseTitle: '按省錢題目瀏覽',
 };
 
 // 作者（佔位編輯名，可自由修改；slug 會成為 /author/<slug>/ 網址）
 export const AUTHORS = {
   'editor': {
     name: '陳理財',
-    slug: 'editor',
-    title: 'MoneHK 編輯',
-    bio: 'MoneHK 編輯，專寫香港日常慳錢、政府津貼同個人理財題目。每篇文章都會返查政府部門、商場及銀行官方網頁，並標明資料核對日期；遇到未公布或者會變動嘅數字，會清楚寫明「以官方最新公布為準」。',
+    slug: 'chan-li-chai',
+    title: 'MoneHK 理財主筆',
+    bio: '陳理財專寫香港日常慳錢、政府津貼同個人理財題目。每篇文章都會返查政府部門、商場及銀行官方網頁，並標明資料核對日期；遇到未公布或者會變動嘅數字，會清楚寫明「以官方最新公布為準」。陳理財唔係持牌財務策劃師或投資顧問，文章只供一般參考，不構成財務、投資或稅務建議。',
   },
 };
 export const DEFAULT_AUTHOR = 'editor';
@@ -173,8 +173,8 @@ export const NEWSLETTER = {
   buttondown: { username: '' },
   mailerlite: { action: 'https://assets.mailerlite.com/jsonp/2884528/forms/207659602569856178/subscribe' },
   formspree: { formId: '' },
-  heading: '每星期一封，香港最新慳錢著數',
-  blurb: '泊車優惠、津貼限額、稅務同借貸新規，有變動第一時間話你知。免費訂閱，隨時一撳取消。',
+  heading: '每星期一封，慳錢著數同政府收費更新',
+  blurb: '泊車優惠、津貼限額、稅務同借貸新規，一有變動就話你知。免費訂閱，隨時一撳取消。',
 };
 
 /** 根據 NEWSLETTER 設定，回傳表格設定；未設定好就回傳 null（即唔顯示表格） */

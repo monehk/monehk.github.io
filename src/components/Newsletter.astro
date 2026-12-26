@@ -21,7 +21,7 @@ const headingTag = variant === 'page' ? 'h2' : 'h2';
         {Object.entries(f.hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
         <button class="btn btn--accent nl-btn" type="submit">免費訂閱</button>
       </div>
-      <div class="nl-hp" aria-hidden="true"><label>請留空<input type="text" name={hp} tabindex="-1" autocomplete="off" /></label></div>
+      <div class="nl-hp" aria-hidden="true"><input type="text" name={hp} tabindex="-1" autocomplete="off" /></div>
       <label class="nl-consent"><input type="checkbox" name="consent" value="yes" required />
         <span>我同意 {SITE.name} 按<a href="/privacy/#newsletter">私隱政策</a>用我嘅電郵寄送電子報；每封信都有取消訂閱連結。</span></label>
       <p class="nl-status" role="status" aria-live="polite"></p>

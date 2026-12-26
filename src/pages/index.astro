@@ -16,6 +16,7 @@ const [featured, ...side] = take(posts, 3);
 // 精選工具／指南
 const bySlug = Object.fromEntries(posts.map((p) => [p.id, p]));
 const highlights = (HOME.highlights ?? []).filter((t) => bySlug[t.slug]);
+highlights.forEach((t) => shown.add(t.slug)); // 精選工具用咗封面縮圖，唔好再喺下面卡片重複同一張圖
 // 分類區塊
 const blockMin = HOME.categoryBlockMin ?? 3;
 const blocks = [];
@@ -68,7 +69,7 @@ const jsonLd = [
         <div class="tools">
           {highlights.map((t) => (
             <a class="tool" href={postUrl(bySlug[t.slug])}>
-              <span class="tool-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} /></span>
+              <img class="tool-thumb" src={bySlug[t.slug].data.cover} alt={bySlug[t.slug].data.coverAlt} width="168" height="94" loading="lazy" decoding="async" />
               <span class="tool-text"><span class="tool-title">{t.title}</span><span class="tool-desc">{t.desc}</span></span>
               <span class="tool-go" aria-hidden="true">→</span>
             </a>

@@ -65,7 +65,7 @@ function themeVarsPrimary(n) { return themeCss(n).match(/--c-primary:(#[0-9A-F]{
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {noindex ? <meta name="robots" content="noindex,follow" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
+  {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index,follow,max-image-preview:large" />}
   <meta name="theme-color" content={themeVarsPrimary(theme)} />
   <style is:inline set:html={themeCss(theme)}></style>
   <link rel="icon" href="/favicon.ico" sizes="48x48" />

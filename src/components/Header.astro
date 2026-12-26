@@ -1,7 +1,9 @@
 ---
-import { SITE, BRAND, CATEGORIES } from '../../site.config.mjs';
+import { SITE, BRAND, CATEGORIES, newsletterForm } from '../../site.config.mjs';
 const { active } = Astro.props;
 const L = BRAND.logo;
+const nlOn = !!newsletterForm();
+const ctaLabel = nlOn ? '免費訂閱' : '電郵訂閱';
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
@@ -24,7 +26,7 @@ const L = BRAND.logo;
       <a class="icon-btn" href="/search/" aria-label="搜尋文章" aria-haspopup="dialog" aria-controls="search-ov" data-search-open>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       </a>
-      <a class="btn btn--primary btn--sm header-cta" href="/subscribe/">免費訂閱</a>
+      <a class="btn btn--primary btn--sm header-cta" href="/subscribe/">{ctaLabel}</a>
       <button class="icon-btn menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer" data-menu-open>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -51,7 +53,7 @@ const L = BRAND.logo;
         <li><a href="/about/">關於我們</a></li>
         <li><a href="/contact/">聯絡我們</a></li>
       </ul>
-      <a class="btn btn--primary btn--block" href="/subscribe/">免費訂閱</a>
+      <a class="btn btn--primary btn--block" href="/subscribe/">{ctaLabel}</a>
     </div>
   </div>
   <div class="search-ov" id="search-ov" hidden data-search data-pagefind-ignore>
