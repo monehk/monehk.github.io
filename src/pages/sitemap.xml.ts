@@ -1,5 +1,5 @@
 import { SITE, CATEGORIES, AUTHORS, newsletterForm } from '../../site.config.mjs';
-import { getPosts, postUrl, allTags, tagUrl, isoDate } from '../lib/posts';
+import { getPosts, postUrl, isoDate } from '../lib/posts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -14,7 +14,6 @@ export async function GET() {
       return { loc: `/category/${k}/`, lastmod: ps[0] ? (ps[0].data.updated ?? ps[0].data.date) : undefined, priority: '0.8' };
     }),
     ...posts.map((p) => ({ loc: postUrl(p), lastmod: p.data.updated ?? p.data.date, priority: '0.9' })),
-    ...allTags(posts).map(([t]) => ({ loc: tagUrl(t) })),
     ...Object.values(AUTHORS).map((a) => ({ loc: `/author/${a.slug}/` })),
     ...['/about/', '/contact/', '/privacy/', '/disclaimer/', '/terms/', ...(newsletterForm() ? ['/subscribe/'] : [])].map((loc) => ({ loc, priority: '0.3' })),
   ];

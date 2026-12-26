@@ -1,0 +1,81 @@
+/* =============================================================
+   MoneHK 首頁 v2（2026-12-26）— 理性記帳與著數看板骨架
+   保留深色金融首屏，首屏直接突出 3 張「常用算賬工具」數字卡 → 無大圖行情式緊湊列表行
+   所有 class 以 mh- 前綴，只喺首頁用。
+   ============================================================= */
+.mh-hero { background: var(--c-primary); color: #fff; position: relative; overflow: hidden; }
+.mh-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 58%, rgba(255,255,255,.05) 58%, rgba(255,255,255,.05) 72%, transparent 72%); }
+.mh-hero-in { position: relative; z-index: 1; padding-top: 22px; padding-bottom: 20px; }
+.mh-kicker { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--c-on-primary-muted); }
+.mh-h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: 24px; line-height: 1.32; font-weight: 800; color: #fff; max-width: 19em; }
+.mh-sub { margin: 0 0 14px; font-size: 12.5px; line-height: 1.6; color: var(--c-on-primary-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 44em; }
+
+.mh-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mh-tool { display: flex; flex-direction: column; gap: 1px; padding: 10px 9px 9px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.22); border-top: 2px solid var(--c-accent-on-primary, var(--c-accent)); border-radius: 6px; text-decoration: none; color: #fff; min-width: 0; transition: background-color .15s, border-color .15s; }
+.mh-tool:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.5); color: #fff; }
+.mh-tool:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mh-tool-name { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--c-accent-on-primary, var(--c-accent)); white-space: nowrap; }
+.mh-tool-arrow { display: none; }
+.mh-tool-val { font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; line-height: 1.25; color: #fff; letter-spacing: -.01em; white-space: nowrap; }
+.mh-tool-note { font-size: 10.5px; line-height: 1.35; color: var(--c-on-primary-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mh-sec { padding: 20px 0 24px; }
+.mh-sec--more { border-top: 1px solid var(--c-line); }
+.mh-browse { border-top: 1px solid var(--c-line); }
+.mh-nl { padding-top: 8px; border-top: 0; }
+.mh-about { border-top: 1px solid var(--c-line); padding: 14px 0 22px; }
+.mh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.mh-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.35; font-weight: 800; color: var(--c-primary); }
+.mh-head a { font-size: 12.5px; font-weight: 700; color: var(--c-primary); text-decoration: none; white-space: nowrap; }
+.mh-head a:hover { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
+
+.mh-legend { display: flex; justify-content: space-between; gap: 12px; padding: 0 0 5px; border-bottom: 2px solid var(--c-primary); font-size: 10.5px; letter-spacing: .08em; color: var(--c-muted); }
+.mh-list { list-style: none; margin: 0; padding: 0; }
+.mh-row { position: relative; display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 10px 0 10px; border-bottom: 1px solid var(--c-line); }
+.mh-row:hover { background: var(--c-alt); }
+.mh-row-side { display: flex; flex-direction: column; gap: 1px; padding-top: 1px; }
+.mh-date { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; color: var(--c-primary); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.mh-cat { font-size: 10.5px; line-height: 1.3; color: var(--c-muted); }
+.mh-row-main { min-width: 0; }
+.mh-row-title { margin: 0 0 2px; font-size: 15px; line-height: 1.42; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mh-row-title a { color: var(--c-text); text-decoration: none; }
+.mh-row-title a::after { content: ""; position: absolute; inset: 0; }
+.mh-row:hover .mh-row-title a { color: var(--c-primary); }
+.mh-row-desc { margin: 0; font-size: 12px; line-height: 1.55; color: var(--c-muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.mh-row-meta { font-size: 11px; color: var(--c-muted); white-space: nowrap; padding-top: 2px; font-variant-numeric: tabular-nums; }
+
+.mh-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mh-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 11px; border: 1px solid var(--c-line); border-radius: 4px; background: var(--c-surface); color: var(--c-text); font-size: 13px; font-weight: 600; text-decoration: none; }
+.mh-chip .cat-icon { color: var(--c-primary); }
+.mh-chip-n { font-size: 11px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.mh-chip:hover { border-color: var(--c-primary); background: var(--c-primary-soft); color: var(--c-primary); }
+.mh-note { margin: 0; font-size: 12px; line-height: 1.7; color: var(--c-muted); }
+
+@media (min-width: 640px) {
+  .mh-hero-in { padding-top: 34px; padding-bottom: 30px; }
+  .mh-h1 { font-size: 34px; }
+  .mh-sub { font-size: 14px; -webkit-line-clamp: 1; }
+  .mh-tools { gap: 12px; max-width: 760px; }
+  .mh-tool { padding: 14px 16px 13px; }
+  .mh-tool-name { font-size: 12.5px; }
+  .mh-tool-arrow { display: inline; }
+  .mh-tool-val { font-size: 28px; }
+  .mh-tool-note { font-size: 12px; }
+  .mh-sec { padding: 26px 0 30px; }
+  .mh-head h2 { font-size: 23px; }
+  .mh-row { grid-template-columns: 84px minmax(0, 1fr) auto; padding: 12px 0; }
+  .mh-row-title { font-size: 16.5px; }
+  .mh-row-desc { font-size: 13px; }
+  .mh-date { font-size: 14px; }
+  .mh-cat { font-size: 11.5px; }
+}
+@media (min-width: 960px) {
+  .mh-sec .wrap { max-width: 980px; }
+  .mh-hero .wrap { max-width: 980px; }
+  .mh-h1 { font-size: 38px; }
+  .mh-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .mh-legend { display: none; }
+  .mh-sec { padding: 30px 0 34px; }
+  .mh-row { grid-template-columns: 74px minmax(0, 1fr) auto; }
+}

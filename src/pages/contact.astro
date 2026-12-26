@@ -3,11 +3,11 @@ import StaticPage from '../layouts/StaticPage.astro';
 import ContactEmail from '../components/ContactEmail.astro';
 import { SITE } from '../../site.config.mjs';
 ---
-<StaticPage title="聯絡我們" path="/contact/" description={`聯絡 ${SITE.name} 編輯部：資料更正、讀者提問及合作查詢。`} updated="2026年12月23日">
-  <p>多謝你瀏覽 {SITE.name}！資料更正、讀者提問定合作查詢，都歡迎直接寫信俾編輯部。</p>
+<StaticPage title="聯絡我們" path="/contact/" description={`聯絡 ${SITE.name} 理財資料更正、題目提問同合作查詢。`} updated="2026年12月23日">
+  <p>數字想更正、有省錢題目想我哋寫，或者想傾合作，都可以直接電郵俾 MoneHK。</p>
   {SITE.contactEmail && (
     <div class="contact-card">
-      <span class="label">編輯部電郵</span>
+      <span class="label">MoneHK 聯絡電郵</span>
       <ContactEmail />
       <span style="font-size:14px;color:var(--c-muted)">一般 3 至 5 個工作天內回覆。</span>
     </div>
@@ -19,7 +19,7 @@ import { SITE } from '../../site.config.mjs';
   <h2>資料更正</h2>
   <p>如發現文章內容過時或有誤，請註明<strong>文章網址</strong>、<strong>有問題嘅段落</strong>，以及（如有）<strong>官方資料來源連結</strong>。我哋核實後會更新文章，並喺文末「更新紀錄」寫低改動。</p>
   <h2>我哋唔可以做嘅事</h2>
-  <p>{SITE.name} 係獨立資訊網站，並非持牌金融機構或放債人，<strong>唔會提供借貸、投資或保險產品，亦無法就個人財務、稅務或法律情況提供個別建議</strong>；如有需要，請向持牌專業人士查詢。任何人以 {SITE.name} 名義向你推銷貸款或收取費用，都同本站無關。</p>
+  <p>{SITE.name} 係香港理財生活資訊網站，並非持牌金融機構或放債人，<strong>唔會提供借貸、投資或保險產品，亦無法就個人財務、稅務或法律情況提供個別建議</strong>；如有需要，請向持牌專業人士查詢。任何人以 {SITE.name} 名義向你推銷貸款或收取費用，都同本站無關。</p>
   <h2>合作查詢</h2>
-  <p>歡迎品牌或機構查詢合作。任何贊助內容都會清楚標明，並不影響編輯對資料準確性嘅要求。</p>
+  <p>歡迎品牌或機構查詢合作。任何贊助內容都會清楚標明，並不影響我哋對資料準確性嘅要求。</p>
 </StaticPage>

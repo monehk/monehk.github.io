@@ -2,23 +2,24 @@
 import StaticPage from '../layouts/StaticPage.astro';
 import { SITE, AUTHORS, CATEGORIES } from '../../site.config.mjs';
 ---
-<StaticPage title="關於我們" path="/about/" description={`認識 ${SITE.name}：一個專注香港理財、慳錢同著數資訊嘅網站，內容以官方來源為本。`} updated="2026年12月23日">
-  <p>{SITE.name} 係一個以香港讀者為對象嘅理財生活網站，主力整理<strong>日常慳錢、政府津貼、借貸知識、置業稅務同商場優惠</strong>等實用資訊。我哋希望用簡單直接嘅廣東話，幫你喺幾分鐘內搞清楚「幾錢、點申請、要留意咩」。</p>
-  <div class="notice"><strong>獨立資訊網站，唔係金融機構。</strong>{SITE.name} 並非銀行、保險公司、證券商、財務公司或放債人，<strong>未獲香港金融管理局（HKMA）或證券及期貨事務監察委員會（SFC）發牌或註冊，亦不是《放債人條例》下嘅持牌放債人</strong>（牌照由公司註冊處放債人註冊處處長簽發）。本站唔提供、亦唔轉介任何借貸、投資或保險產品；內容只供一般參考，不構成財務、投資、稅務或法律建議。</div>
-  <h2>我哋寫咩</h2>
+<StaticPage title="關於 MoneHK" path="/about/" description="認識 ${SITE.name}：香港日常開支與著數網站——泊車、政府津貼、稅務、信用卡同貸款，逐個數字返查官方來源。" updated="2026年12月26日">
+  <p>MoneHK 計嘅係香港人每月都會遇到嘅數：泊車幾多錢、津貼幾時出、印花稅點計、卡數同貸款實際年利率點樣比較。題目跟住官方公布更新，文章會列出來源同最後核對日期，方便你自己再查一次。</p>
+  <div class="notice"><strong>MoneHK 唔係金融機構或放債人。</strong>本站並非銀行、保險公司、證券商、財務公司或放債人，<strong>未獲香港金融管理局（HKMA）或證券及期貨事務監察委員會（SFC）發牌或註冊，亦不是《放債人條例》下嘅持牌放債人</strong>（牌照由公司註冊處放債人註冊處處長簽發）。本站唔提供、亦唔轉介任何借貸、投資或保險產品；內容只供一般參考，不構成財務、投資、稅務或法律建議。</div>
+  <h2>MoneHK 覆蓋嘅範疇</h2>
   <ul>{Object.values(CATEGORIES).map((c) => <li><strong>{c.name}</strong>：{c.description}</li>)}</ul>
-  <h2>編輯原則</h2>
+  <h2>我哋核數嘅規矩</h2>
   <ul>
-    <li><strong>官方來源優先</strong>：金額、限額、日期一律返查政府部門（例如社會福利署、稅務局、房屋委員會）、法例或商場官方網頁，並喺文中註明。</li>
-    <li><strong>標明核對日期</strong>：每篇文章頂部都有「最後核對」日期同「30秒重點」，文末有「更新紀錄」；政策或優惠有變，我哋會更新內容並記低改咗咩。</li>
-    <li><strong>唔確定就講明</strong>：未有官方公布或者可能隨時變動嘅數字，會寫明「以官方最新公布為準」，唔會估數。</li>
-    <li><strong>獨立撰寫</strong>：文章由編輯自行搜集資料及撰寫；本站並非任何銀行、財務公司或商場嘅代理。</li>
-    <li><strong>不構成建議</strong>：內容只供一般參考，詳情請參閱<a href="/disclaimer/">免責聲明</a>。</li>
+    <li><strong>金額、限額、日期返查原文</strong>：政府部門（例如社會福利署、稅務局、房屋委員會）、法例或商場官方網頁有寫先會用，並喺文中同來源表註明。</li>
+    <li><strong>計數自己再計一次</strong>：文章入面嘅百分比、稅階、分期同例子會逐個覆核，唔會將網上口耳相傳嘅算法照抄。</li>
+    <li><strong>對得埋兩個來源先寫</strong>：關鍵數字至少用兩個獨立來源核對；未有官方公布或者可能隨時變動嘅數字，會寫明「以官方最新公布為準」。</li>
+    <li><strong>睇得清幾時做功課</strong>：每篇頂部有「最後核對」日期同「一睇就明嘅數字」摘要，文末有「更新紀錄」；政策或優惠一變，我哋會更新並記低改咗咩。</li>
+    <li><strong>自己寫，唔做代理</strong>：文章由 MoneHK 自行搜集資料及撰寫；本站並非任何銀行、財務公司或商場嘅代理。</li>
+    <li><strong>只供參考</strong>：內容只供一般參考，詳情請參閱<a href="/disclaimer/">免責聲明</a>。</li>
   </ul>
-  <h2>編輯團隊</h2>
-  {Object.values(AUTHORS).map((a) => <p><a href={`/author/${a.slug}/`}><strong>{a.name}</strong></a>（{a.title}）：{a.bio}</p>)}
-  <h2>廣告及收入</h2>
-  <p>為維持網站營運，本站日後可能透過 Google AdSense 等廣告服務顯示廣告。廣告內容由第三方提供，與編輯內容分開處理，不會影響文章立場。有關 cookies 及廣告嘅詳情，請參閱<a href="/privacy/">私隱政策</a>。</p>
-  <h2>聯絡我們</h2>
-  <p>發現資料過時或者有錯？歡迎經<a href="/contact/">聯絡我們</a>頁面話我哋知，我哋會盡快核實及更正。</p>
+  <h2>主筆</h2>
+  {Object.values(AUTHORS).map((a) => <p><a href={`/author/${a.slug}/`}><strong>{a.name}</strong></a>，{a.title}。{a.bio}</p>)}
+  <h2>廣告</h2>
+  <p>MoneHK 可能展示第三方廣告以支持營運；廣告內容由第三方提供，同我們嘅內容分開，不會影響文章立場。有關 cookies 及廣告嘅詳情，請參閱<a href="/privacy/">私隱政策</a>。</p>
+  <h2>搵 MoneHK</h2>
+  <p>發現數字過時或有錯？歡迎經<a href="/contact/">聯絡我們</a>頁面告訴我們，我哋會盡快核實及更正。</p>
 </StaticPage>
