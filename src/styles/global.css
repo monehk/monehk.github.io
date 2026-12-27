@@ -739,3 +739,38 @@ body > .site-header, body > .site-footer { flex: none; }
   .logo-img { height: 26px; }
   .header-cta { padding: 0 9px; }
 }
+
+/* =============================================================
+   P1 搶修（2026-12-27）：寬表自適應＋橫滑提示、頁腳行寬、390 觸控熱區
+   ============================================================= */
+.table-scroll { position: relative; margin: 1.4em 0; max-width: 100%; }
+.table-scroll > .table-wrap { margin: 0; max-width: 100%; }
+.table-scroll .table-hint { display: none; }
+.table-scroll.is-scrollable .table-hint { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin: 0 0 5px; font-size: 12px; line-height: 1; letter-spacing: .02em; color: var(--c-muted); }
+.table-scroll.is-scrollable .table-wrap { box-shadow: inset -22px 0 16px -16px rgba(15, 23, 42, .35); }
+.table-scroll.is-scrollable.at-end .table-wrap { box-shadow: none; }
+.table-wrap td, .table-wrap th { overflow-wrap: anywhere; word-break: break-word; }
+.table-wrap th:last-child, .table-wrap td:last-child { min-width: 7em; }
+.footer-legal p { max-width: 900px; }
+@media (max-width: 639px) {
+  .logo, .logo--light { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .header-cta, .btn--sm { min-height: 44px; }
+  .btn, .hero-actions .btn { min-height: 44px; }
+  .breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
+  .byline a, .author-box a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .share-btn { min-height: 44px; min-width: 44px; justify-content: center; }
+  .toc a { display: flex; align-items: center; min-height: 44px; padding-top: 0; padding-bottom: 0; }
+  .toc li.h3 a { min-height: 44px; }
+  .post-tags a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+  .card-badge { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+  .card-title a { display: inline-block; min-height: 44px; padding: 3px 0; }
+  .site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 2px 0; }
+  .cookie-banner button { min-height: 44px; }
+  .nl-consent { min-height: 44px; }
+  .mh-head a, .ht-metrics-head a, .ht-block-head a, .hw-head a { display: inline-flex; align-items: center; min-height: 44px; }
+  .mh-chip, .hw-pill { display: inline-flex; align-items: center; min-height: 44px; }
+  .mh-card-title a, .ht-entry-title a { display: inline-block; min-height: 44px; padding: 3px 0; }
+  .toc-mobile > summary { display: flex; align-items: center; min-height: 44px; }
+  .card-badge { min-width: 44px; justify-content: center; }
+}

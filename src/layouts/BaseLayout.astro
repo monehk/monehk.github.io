@@ -40,6 +40,16 @@ function themeVarsPrimary(n) { return themeCss(n).match(/--c-primary:(#[0-9A-F]{
   {ANALYTICS.ga4Id && (
     <script is:inline define:vars={{ ga4: ANALYTICS.ga4Id, host: ANALYTICS.productionHost, regions: ANALYTICS.deniedRegions }}>
       (function () {
+        // ?noga=1 熄 GA（記入 localStorage，?noga=0 還原）；網址本身帶 noga=1 就算 storage 被封都照熄
+        var nv = '';
+        try { nv = new URLSearchParams(location.search).get('noga') || ''; } catch (e) {}
+        var noGA = nv === '1';
+        try {
+          if (nv === '1') localStorage.setItem('noga', '1');
+          else if (nv === '0') localStorage.removeItem('noga');
+          if (localStorage.getItem('noga') === '1') noGA = true;
+        } catch (e) {}
+        if (noGA) { window.__dhNoGA = 1; return; }
         if (location.hostname !== host) return; // 只喺正式網域上報
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
@@ -150,5 +160,34 @@ function themeVarsPrimary(n) { return themeCss(n).match(/--c-primary:(#[0-9A-F]{
       });
     </script>
   )}
+  <script is:inline>
+    // 表格橫滑提示：只有真正溢出（scrollWidth > clientWidth）先標記 is-scrollable；
+    // 桌面 1440 表格已收窄到欄寬內，唔會出提示或漸隱。
+    (function () {
+      function mark() {
+        document.querySelectorAll('.table-scroll').forEach(function (box) {
+          var wrap = box.querySelector('.table-wrap');
+          if (!wrap) return;
+          var scrollable = wrap.scrollWidth > wrap.clientWidth + 2;
+          box.classList.toggle('is-scrollable', scrollable);
+          box.classList.toggle('at-end', !scrollable || wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 2);
+        });
+      }
+      function bind() {
+        mark();
+        document.querySelectorAll('.table-wrap').forEach(function (wrap) {
+          if (wrap.dataset.swBound) return;
+          wrap.dataset.swBound = '1';
+          wrap.addEventListener('scroll', function () {
+            var box = wrap.closest('.table-scroll');
+            if (box) box.classList.toggle('at-end', wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 2);
+          }, { passive: true });
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+      window.addEventListener('resize', mark);
+      window.addEventListener('load', mark);
+    })();
+  </script>
 </body>
 </html>

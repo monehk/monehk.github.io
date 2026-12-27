@@ -11,8 +11,16 @@ export function rehypeTableWrap() {
           return {
             type: 'element',
             tagName: 'div',
-            properties: { className: ['table-wrap'], tabIndex: 0, role: 'region', ariaLabel: '表格（可左右捲動）' },
-            children: [child],
+            properties: { className: ['table-scroll'] },
+            children: [
+              { type: 'element', tagName: 'span', properties: { className: ['table-hint'], ariaHidden: 'true' }, children: [{ type: 'text', value: '← 左右滑動睇全表 →' }] },
+              {
+                type: 'element',
+                tagName: 'div',
+                properties: { className: ['table-wrap'], tabIndex: 0, role: 'region', ariaLabel: '表格（可左右捲動）' },
+                children: [child],
+              },
+            ],
           };
         }
         walk(child);
