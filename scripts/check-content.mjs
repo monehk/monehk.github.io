@@ -31,6 +31,10 @@ for (const f of readdirSync(DIR).filter((x) => x.endsWith('.md'))) {
   if (!/^changelog:/m.test(fm)) problems.push('未有 changelog（更新紀錄）');
   if (!/^updated:/m.test(fm)) problems.push('未有 updated（最後核對日期）');
   for (const banned of ['本文截至', '為你全面整理', '為你整理', '資料核對日期：']) if (body.includes(banned)) problems.push(`用咗套語「${banned}」`);
+  // 壞鏈護欄（2026-12-27）：URL 尾吞咗中文標點（例如 https://x.gov.hk）； 或 www.x.gov.hk。）會令 href 404；用 <https://...> 自動連結令標點留喺連結外
+  const visibleBody = body.replace(/\[[^\]]*\]\([^)]*\)/g, '').replace(/<https?:\/\/[^>]+>/g, '');
+  const swallow = visibleBody.match(/(?:https?:\/\/|www\.)[^\s<>"]*?(?:[。，；、））」]|%EF%BC%89|%E3%80%82)/);
+  if (swallow) problems.push(`網址尾吞咗中文標點：…${swallow[0].slice(-32)}`);
   console.log(`${problems.length ? '✗' : '✓'} ${slug}  中文字數(正文+FAQ)=${cjk}  H2=${h2}  重點=${tk}${problems.length ? '  → ' + problems.join('；') : ''}`);
   if (problems.length) failed = true;
 }
