@@ -3,7 +3,8 @@ import StaticPage from '../layouts/StaticPage.astro';
 import { SITE } from '../../site.config.mjs';
 import ContactEmail from '../components/ContactEmail.astro';
 ---
-<StaticPage title="私隱政策" path="/privacy/" description={`${SITE.name} 私隱政策：說明我哋收集咩資料、電郵訂閱、cookies 用途、Google AdSense 第三方廣告及你嘅選擇。`} updated="2026年12月23日">
+<StaticPage title="私隱政策" path="/privacy/" description={`${SITE.name} 私隱政策：說明我哋收集咩資料、電郵訂閱、cookies 用途、Google AdSense 第三方廣告及你嘅選擇。`} updated="2026年12月29日">
+  <p><strong>最後更新：2026年12月29日</strong></p>
   <p>{SITE.name}（下稱「本站」、「我哋」）重視你嘅私隱。本政策說明你瀏覽 {SITE.url.replace('https://', '')} 時，我哋及第三方可能收集嘅資料、用途，以及你可以點樣控制。本站會參考香港《個人資料（私隱）條例》（第486章）嘅原則處理個人資料。</p>
 
   <h2>1. 我哋收集嘅資料</h2>
@@ -18,11 +19,10 @@ import ContactEmail from '../components/ContactEmail.astro';
   <ul>
     <li><strong>收集咩</strong>：你嘅電郵地址、訂閱時間、你剔選同意嘅紀錄，以及電郵服務供應商為防濫用及統計而記錄嘅技術資料（例如 IP 地址、電郵有冇被打開或連結有冇被撳）。表格入面有一個對讀者隱藏嘅防垃圾欄位，只用嚟攔截自動程式，唔會儲存。</li>
     <li><strong>用嚟做咩</strong>：只用嚟寄送 {SITE.name} 電子報（每星期最多一封）同訂閱相關通知（例如確認訂閱電郵）。我哋唔會出售、出租或轉交你嘅電郵畀第三方作推廣用途。</li>
-    <li><strong>邊個處理</strong>：電子報由第三方電郵服務供應商（例如 Buttondown、MailerLite 或 Formspree，以本站實際採用者為準）代為儲存及寄送，資料可能儲存喺香港以外地方；供應商受其本身私隱政策約束，只可按我哋指示處理資料。</li>
+    <li><strong>邊個處理</strong>：電子報由 <strong>MailerLite</strong> 代為儲存及寄送，你嘅電郵地址及訂閱紀錄會傳送至 MailerLite 並可能儲存喺香港以外地方；MailerLite 受其本身私隱政策約束，只可按我哋指示處理資料。你取消訂閱後，我哋會按上文「保留多耐」處理刪除或匿名化。</li>
     <li><strong>保留多耐</strong>：直至你取消訂閱；取消後我哋會停止寄信，並喺合理時間內刪除或匿名化你嘅電郵（供應商可能為防止再次誤寄而保留已退訂名單）。</li>
     <li><strong>點樣取消</strong>：每封電子報底部都有「取消訂閱」連結；你亦可以寫信要求我哋刪除你嘅資料。</li>
   </ul>
-  <p>如本站未開通電郵訂閱，網站唔會顯示訂閱表格，亦唔會收集上述資料。</p>
 
   <h2>3. Cookies 及類似技術</h2>
   <p>Cookies 係網站儲存喺你瀏覽器入面嘅細小文字檔。本站使用：</p>
