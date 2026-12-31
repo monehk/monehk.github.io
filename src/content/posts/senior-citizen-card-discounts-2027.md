@@ -111,7 +111,7 @@ faq:
 - [海洋公園常見問題](https://www.oceanpark.com.hk/tc/faq)
 - [康文署博物館通行證](https://www.museums.gov.hk/tc/web/portal/museum-pass.html)
 
-資料核對日期：2026-12-29。優惠條款及到期日以商戶及官方最新公布為準。
+核對日期：2026-12-29。優惠條款及到期日以商戶及官方最新公布為準。
 
 ## 一句講晒
 
