@@ -6,9 +6,9 @@ updated: 2027-01-01
 category: deals
 tags: ["公眾假期", "請假攻略", "2027", "旅行"]
 cover: "/images/covers/hong-kong-public-holidays-2027.webp"
-coverAlt: "放在黑色背景前的白色月曆"
-coverCredit: "Photo via Unsplash（Unsplash License）"
-coverCreditUrl: "https://unsplash.com/photos/VkmDIP2KOmM"
+coverAlt: "有人用藍色原子筆喺枱頭月曆上圈出 30 號，旁邊有鍵盤同平板電腦"
+coverCredit: "Photo by Towfiqu barbhuiya / Pexels（Pexels License）"
+coverCreditUrl: "https://www.pexels.com/photo/a-person-holding-black-pen-pointing-on-calendar-11773871/"
 takeaways:
   - "2027 年除星期日外共 **17 日**公眾假期，其中 **4 日落喺星期六**。"
   - "按**公眾假期全放到**計，最抵：**復活節連清明請 4 日放 11 日**（3月26日至4月5日）；國慶至重陽請 4 日放 10 日；聖誕請 4 日放 9 日。只放勞工假者冇3月26、27日兩日假，同一段要請 5 日（請5放11），或只請 4 日（請4放10）。"
